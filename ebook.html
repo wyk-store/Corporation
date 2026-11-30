@@ -842,6 +842,24 @@ html{-webkit-text-size-adjust:100%}
 .lb .rc2:hover{transform:translateY(-6px);box-shadow:0 34px 50px -22px rgba(20,10,3,.7),0 0 0 1px rgba(184,138,45,.5)}
 .lb .rc2 .go{transition:transform .35s var(--ease),background .25s}.lb .rc2:hover .go{transform:translateX(4px)}
 @media (max-width:700px){.lb .ry{min-height:200px;padding:30px 22px;border-radius:24px}.lb .tab{padding:10px 16px;font-size:14px}}
+/* ===== mobile ===== */
+@media (max-width:700px){
+.lb .tabs{display:flex;width:100%;gap:3px;padding:4px}
+.lb .tab{flex:1 1 0;min-width:0;justify-content:center;padding:11px 4px;gap:0;font-size:13px;text-align:center}
+.lb .tab svg{display:none}
+.tb{padding:0 14px}
+.sr2{grid-template-columns:minmax(0,1fr) 126px;gap:8px}
+.sr2 .sortsel{min-width:0;width:100%;padding:0 10px;font-size:13px;height:100%;min-height:46px}
+.srch input{font-size:14px;padding:13px 14px 13px 40px;text-overflow:ellipsis}
+body .cbtn,body .cbtn#spbtn{width:46px;height:46px;padding:0;gap:0;font-size:0;justify-content:center;border-radius:50%;left:12px;right:auto}
+body .cbtn svg{width:21px;height:21px}
+body .cbtn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+body .cbtn#spbtn{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
+.lb .chips{padding-left:2px}
+.lb .rc2{min-height:170px}
+.lb .sec h2{font-size:22px}
+}
+@media (max-width:360px){.lb .tab{font-size:12px}.sr2{grid-template-columns:minmax(0,1fr) 112px}}
 </style>
 
 <style id="ssl-badge-css">
