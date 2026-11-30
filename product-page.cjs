@@ -144,9 +144,9 @@ function buildPage(p, ctx) {
 <meta name="twitter:title" content="${esc(p.name + ' — ' + fmt(p.price))}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(ogimg)}">
-<link rel="icon" type="image/png" sizes="any" href="${SITE}/assets/brand/wyk-icon.png">
-<link rel="icon" type="image/png" sizes="any" href="${SITE}/assets/brand/wyk-icon-dark.png" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="${SITE}/assets/brand/wyk-icon.png">
+<link rel="icon" href="${SITE}/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="512x512" href="${SITE}/favicon-512.png">
+<link rel="apple-touch-icon" href="${SITE}/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
 <script type="application/ld+json">${ld}</script>
