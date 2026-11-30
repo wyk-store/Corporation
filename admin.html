@@ -2226,26 +2226,30 @@ async function wykCompress(file,maxSide){
   }finally{URL.revokeObjectURL(src)}
 }
 
+// Envoie une image et renvoie son lien https (lève une erreur en cas d'échec)
+async function wykSend(file,folder){
+  var small=await wykCompress(file,IMG_MAX[folder]||1600);
+  if(small.size>10*1024*1024)throw new Error('Image de plus de 10 Mo');
+  var sig=await db.functions.invoke('cloudinary-sign',{body:{folder:folder}});
+  if(sig.error){
+    var detail=sig.error.message;
+    try{detail=(await sig.error.context.json()).error||detail}catch(e){}
+    throw new Error('Autorisation : '+detail);
+  }
+  var form=new FormData();
+  Object.keys(sig.data.fields).forEach(function(k){form.append(k,sig.data.fields[k])});
+  form.append('file',small);
+  var res=await fetch(sig.data.url,{method:'POST',body:form});
+  var json=await res.json().catch(function(){return{}});
+  if(!res.ok||!json.secure_url)throw new Error('Cloudinary : '+((json.error&&json.error.message)||res.status));
+  console.log('Image '+Math.round(file.size/1024)+' Ko → '+Math.round(small.size/1024)+' Ko');
+  return json.secure_url;
+}
+
 // Renvoie le lien https de l'image, ou null (avec un message) en cas d'échec
 async function wykUploadImage(file,folder){
-  try{
-    var small=await wykCompress(file,IMG_MAX[folder]||1600);
-    if(small.size>10*1024*1024)throw new Error('Image de plus de 10 Mo');
-    var sig=await db.functions.invoke('cloudinary-sign',{body:{folder:folder}});
-    if(sig.error){
-      var detail=sig.error.message;
-      try{detail=(await sig.error.context.json()).error||detail}catch(e){}
-      throw new Error('Autorisation : '+detail);
-    }
-    var form=new FormData();
-    Object.keys(sig.data.fields).forEach(function(k){form.append(k,sig.data.fields[k])});
-    form.append('file',small);
-    var res=await fetch(sig.data.url,{method:'POST',body:form});
-    var json=await res.json().catch(function(){return{}});
-    if(!res.ok||!json.secure_url)throw new Error('Cloudinary : '+((json.error&&json.error.message)||res.status));
-    console.log('Image '+Math.round(file.size/1024)+' Ko → '+Math.round(small.size/1024)+' Ko');
-    return json.secure_url;
-  }catch(e){
+  try{return await wykSend(file,folder)}
+  catch(e){
     alert('Image « '+file.name+' » non envoyée.\n'+e.message);
     return null;
   }
@@ -3422,6 +3426,151 @@ document.addEventListener('keydown',function(e){
 // INIT
 // ══════════════════════════════════════════
 checkExistingSession();
+</script>
+<script>
+// ══════════════════════════════════════════
+// MIGRATION des anciennes images vers Cloudinary
+// Ne supprime AUCUN fichier : seuls les liens changent (annulable).
+// ══════════════════════════════════════════
+(function(){
+  var OLD=SUPA_URL+'/storage/v1/object/public/'+BUCKET+'/';
+  var KEY='wyk_migration_journal';
+  var TARGETS=[
+    {table:'product_images',col:'url',folder:'products',label:'Produits'},
+    {table:'categories',col:'image_url',folder:'categories',label:'Catégories'},
+    {table:'categories',col:'icon_url',folder:'categories',label:'Icônes de catégories'},
+    {table:'promos',col:'image_url',folder:'promos',label:'Promos'},
+    {table:'slides',col:'image_url',folder:'slides',label:'Slides'},
+    {table:'about_content',col:'value',folder:'hero',label:'Bannières d\'accueil'},
+    {table:'fete_pages',col:'hero_image',folder:'fetes',label:'Fêtes'}
+  ];
+  var busy=false,stop=false,todo=null,logBox;
+
+  function journal(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+  function saveJournal(j){localStorage.setItem(KEY,JSON.stringify(j))}
+  function log(t){logBox.textContent+=t+'\n';logBox.scrollTop=logBox.scrollHeight}
+
+  async function scan(){
+    var list=[];
+    for(var t of TARGETS){
+      var seen={},from=0;
+      while(true){
+        var r=await db.from(t.table).select(t.col).like(t.col,OLD+'%').order(t.col).range(from,from+999);
+        if(r.error){log('⚠️ '+t.label+' : lecture impossible ('+r.error.message+')');break}
+        r.data.forEach(function(row){var u=row[t.col];if(!seen[u]){seen[u]=1;list.push({t:t,url:u})}});
+        if(r.data.length<1000)break;
+        from+=1000;
+      }
+    }
+    return list;
+  }
+
+  async function analyse(){
+    log('Analyse…');
+    todo=await scan();
+    var n={};todo.forEach(function(x){n[x.t.label]=(n[x.t.label]||0)+1});
+    Object.keys(n).forEach(function(k){log('• '+k+' : '+n[k])});
+    log('Total à migrer : '+todo.length+(todo.length?'':' ✅'));
+  }
+
+  // Remplace un lien, et vérifie qu'au moins une ligne a vraiment changé
+  async function swap(table,col,from,to){
+    var patch={};patch[col]=to;
+    var r=await db.from(table).update(patch).eq(col,from).select(col);
+    if(r.error)throw new Error(r.error.message);
+    if(!r.data||!r.data.length)throw new Error('aucune ligne modifiée (droits ou lien déjà changé)');
+  }
+
+  async function migrate(limit){
+    todo=await scan();
+    var batch=limit?todo.slice(0,limit):todo;
+    if(!batch.length){log('Rien à migrer ✅');return}
+    // Vérifie que le journal peut être enregistré AVANT de toucher à quoi que ce soit
+    saveJournal(journal());
+    var done=0,failed=0,streak=0;
+    for(var i=0;i<batch.length&&!stop;i++){
+      var x=batch[i],name=decodeURIComponent(x.url.split('?')[0].split('/').pop());
+      try{
+        var prev=journal().find(function(e){return e.from===x.url});
+        var link=prev&&prev.to;
+        if(!link){
+          var res=await fetch(x.url);
+          if(!res.ok)throw new Error('ancien fichier introuvable ('+res.status+')');
+          var blob=await res.blob();
+          if(!/^image\/(jpeg|png|webp|gif)$/.test(blob.type))throw new Error('ignoré, format '+(blob.type||'inconnu'));
+          link=await wykSend(new File([blob],name,{type:blob.type}),x.t.folder);
+        }
+        // Journal écrit avant le changement : on peut toujours revenir en arrière
+        var j=journal();j.push({table:x.t.table,col:x.t.col,from:x.url,to:link});saveJournal(j);
+        try{await swap(x.t.table,x.t.col,x.url,link)}
+        catch(e){
+          // changement refusé : on retire la ligne du journal
+          var k=journal();k.pop();saveJournal(k);throw e;
+        }
+        done++;streak=0;log('✅ '+(i+1)+'/'+batch.length+' '+x.t.label);
+      }catch(e){
+        failed++;streak++;log('❌ '+(i+1)+'/'+batch.length+' '+name+' : '+e.message);
+        if(streak>=3){log('Arrêt : 3 échecs de suite.');break}
+      }
+    }
+    log('Terminé : '+done+' migrée(s), '+failed+' échec(s).'+(stop?' (arrêté)':''));
+    await checkSnapshot();
+  }
+
+  // Le site lit peut-être un catalogue pré-généré qui garde les anciens liens
+  async function checkSnapshot(){
+    try{
+      var r=await fetch(SUPA_URL+'/storage/v1/object/public/public-data/catalog.json?v='+Date.now(),{cache:'no-store'});
+      if(!r.ok){log('Pas de catalog.json trouvé.');return}
+      var n=(await r.text()).split(BUCKET+'/').length-1;
+      log(n?'ℹ️ catalog.json contient encore '+n+' ancien(s) lien(s).':'catalog.json : aucun ancien lien.');
+    }catch(e){log('catalog.json non vérifié.')}
+  }
+
+  async function undo(){
+    var j=journal();
+    if(!j.length){log('Rien à annuler sur cet appareil.');return}
+    if(!confirm('Remettre les '+j.length+' anciens liens ?'))return;
+    var left=[],ok=0;
+    for(var i=j.length-1;i>=0;i--){
+      try{await swap(j[i].table,j[i].col,j[i].to,j[i].from);ok++}
+      catch(e){left.unshift(j[i]);log('❌ '+j[i].table+' : '+e.message)}
+    }
+    saveJournal(left);log('Annulation : '+ok+' lien(s) remis, '+left.length+' non remis.');
+  }
+
+  function download(){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(journal(),null,2)],{type:'application/json'}));
+    a.download='wykht-journal-migration.json';a.click();
+  }
+
+  function run(fn){
+    return async function(){
+      if(busy)return;busy=true;stop=false;
+      try{await fn()}catch(e){log('❌ '+e.message)}
+      busy=false;
+    };
+  }
+
+  var box=document.createElement('div');
+  box.style.cssText='margin:12px;padding:12px;border:2px dashed #e8192c;border-radius:14px';
+  box.innerHTML='<details><summary style="cursor:pointer;font-weight:700">🖼️ Migrer les anciennes images</summary><div data-btns style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div><pre data-log style="white-space:pre-wrap;word-break:break-word;font-size:.72rem;max-height:260px;overflow:auto"></pre></details>';
+  logBox=box.querySelector('[data-log]');
+  [['1. Analyser',run(analyse)],
+   ['2. Tester sur 3',run(function(){return migrate(3)})],
+   ['3. Tout migrer',run(async function(){if(confirm('Migrer toutes les anciennes images ? Gardez cette page ouverte.'))await migrate(0)})],
+   ['Arrêter',function(){stop=true}],
+   ['Annuler la migration',run(undo)],
+   ['Télécharger le journal',download]
+  ].forEach(function(b){
+    var el=document.createElement('button');el.type='button';el.textContent=b[0];el.onclick=b[1];
+    el.style.cssText='padding:9px 12px;border-radius:10px;border:1px solid #e8192c;background:transparent;color:inherit;font:inherit;font-size:.78rem';
+    box.querySelector('[data-btns]').appendChild(el);
+  });
+  window.addEventListener('beforeunload',function(e){if(busy){e.preventDefault();e.returnValue=''}});
+  document.getElementById('adminMain').prepend(box);
+})();
 </script>
 </body>
        </html>
