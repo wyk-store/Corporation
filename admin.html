@@ -2190,15 +2190,74 @@ function addImgPreview(url,idx,type){
   wrap.appendChild(div);
 }
 function removeImg(btn){var div=btn.parentElement;var idx=parseInt(div.dataset.idx);var type=div.dataset.type;if(type==='new')selectedImages[idx]=null;else existingImages[idx]=null;div.remove()}
+// ══════════════════════════════════════════
+// IMAGES : compression + envoi Cloudinary
+// ══════════════════════════════════════════
+const IMG_MAX={products:1600,categories:800,promos:1920,slides:1920,hero:1920,fetes:1920};
+
+async function wykCompress(file,maxSide){
+  // GIF et WebP animés : envoyés tels quels pour garder l'animation
+  if(file.type==='image/gif')return file;
+  if(file.type==='image/webp'){
+    var head=new TextDecoder('latin1').decode(await file.slice(0,64).arrayBuffer());
+    if(head.indexOf('ANIM')>-1)return file;
+  }
+  var src=URL.createObjectURL(file);
+  try{
+    var img=new Image();
+    await new Promise(function(ok,ko){img.onload=ok;img.onerror=function(){ko(new Error('Format illisible : choisissez une photo JPG, PNG ou WebP'))};img.src=src});
+    var ratio=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+    var c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.naturalWidth*ratio));
+    c.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+    var ctx=c.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(img,0,0,c.width,c.height);
+    var toBlob=function(type,q){return new Promise(function(ok){c.toBlob(ok,type,q)})};
+    var out=await toBlob('image/webp',0.82);
+    if(!out||out.type!=='image/webp'){
+      // Navigateur sans WebP : PNG si l'original peut être transparent, sinon JPEG
+      out=await toBlob(file.type==='image/jpeg'?'image/jpeg':'image/png',0.84);
+    }
+    if(!out)throw new Error('Compression impossible sur ce téléphone');
+    // Ne jamais envoyer un fichier plus lourd que l'original
+    if(ratio===1&&out.size>=file.size&&/^image\/(jpeg|png|webp)$/.test(file.type))return file;
+    return out;
+  }finally{URL.revokeObjectURL(src)}
+}
+
+// Renvoie le lien https de l'image, ou null (avec un message) en cas d'échec
+async function wykUploadImage(file,folder){
+  try{
+    var small=await wykCompress(file,IMG_MAX[folder]||1600);
+    if(small.size>10*1024*1024)throw new Error('Image de plus de 10 Mo');
+    var sig=await db.functions.invoke('cloudinary-sign',{body:{folder:folder}});
+    if(sig.error){
+      var detail=sig.error.message;
+      try{detail=(await sig.error.context.json()).error||detail}catch(e){}
+      throw new Error('Autorisation : '+detail);
+    }
+    var form=new FormData();
+    Object.keys(sig.data.fields).forEach(function(k){form.append(k,sig.data.fields[k])});
+    form.append('file',small);
+    var res=await fetch(sig.data.url,{method:'POST',body:form});
+    var json=await res.json().catch(function(){return{}});
+    if(!res.ok||!json.secure_url)throw new Error('Cloudinary : '+((json.error&&json.error.message)||res.status));
+    console.log('Image '+Math.round(file.size/1024)+' Ko → '+Math.round(small.size/1024)+' Ko');
+    return json.secure_url;
+  }catch(e){
+    alert('Image « '+file.name+' » non envoyée.\n'+e.message);
+    return null;
+  }
+}
+
 async function uploadImages(productId){
   var urls=[];
   existingImages.filter(Boolean).forEach(function(u){urls.push(u.url)});
   for(var i=0;i<selectedImages.length;i++){
     var item=selectedImages[i];if(!item)continue;
-    var ext=item.file.name.split('.').pop();
-    var path='products/'+productId+'/'+Date.now()+'_'+i+'.'+ext;
-    var {data,error}=await db.storage.from(BUCKET).upload(path,item.file,{upsert:true,contentType:item.file.type});
-    if(!error){var {data:{publicUrl}}=db.storage.from(BUCKET).getPublicUrl(path);urls.push(publicUrl);}
+    var link=await wykUploadImage(item.file,'products');
+    if(link)urls.push(link);
   }
   return urls;
 }
@@ -2397,7 +2456,7 @@ async function feSave(){
   if(!orig&&FE.list.some(function(f){return f.slug===slug}))return showToast('Une fête utilise déjà cette adresse',true);
   btn.classList.add('loading');
   var img=g('fe-img'),file=document.getElementById('fe-file').files[0];
-  if(file){var ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path='fetes/'+slug+'/'+Date.now()+'.'+ext;var up=await db.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type});if(up.error){showToast('Image non envoyée : '+up.error.message,true)}else img=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}
+  if(file){var link=await wykUploadImage(file,'fetes');if(link)img=link}
   var row={slug:slug,title:title,subtitle:g('fe-sub')||null,description:g('fe-desc')||null,emoji:g('fe-emoji')||null,accent:document.getElementById('fe-accent').value||'#e8192c',hero_image:img||null,starts_on:g('fe-start')||null,ends_on:g('fe-end')||null,product_ids:Object.keys(FE.sel),is_active:document.getElementById('fe-active').checked,updated_at:new Date().toISOString()};
   var r;
   if(orig){r=await db.from('fete_pages').update(row).eq('slug',orig)}else{row.position=FE.list.length+1;r=await db.from('fete_pages').insert(row)}
@@ -2543,7 +2602,7 @@ async function saveCat(){
   for(var col of ['image_url','slug','is_resto','is_ebook']){if(error&&new RegExp(col,'i').test(error.message||'')&&payload[col]!==undefined){delete payload[col];dropped.push(col);var pr=await persist(payload);error=pr.error;if(!catId)catId=pr.data&&pr.data[0]&&pr.data[0].id}}
   if(!error&&dropped.length)showToast('Catégorie enregistrée, mais une colonne manque ('+dropped.join(', ')+') : exécutez le SQL indiqué dans le formulaire',true);
   if(error){showToast('Erreur: '+error.message,true);btn.classList.remove('loading');return}
-  if(catImgFile&&catId){var ext=catImgFile.name.split('.').pop();var cpath='categories/'+catId+'/'+Date.now()+'.'+ext;var up=await db.storage.from(BUCKET).upload(cpath,catImgFile,{upsert:true,contentType:catImgFile.type});if(up.error){showToast('Image non envoyée : '+up.error.message,true)}else{var pu=db.storage.from(BUCKET).getPublicUrl(cpath).data.publicUrl;var r3=await db.from('categories').update({image_url:pu}).eq('id',catId);if(r3.error)showToast("Catégorie enregistrée, mais la colonne image_url manque : exécutez le SQL indiqué dans le formulaire",true)}}
+  if(catImgFile&&catId){var pu=await wykUploadImage(catImgFile,'categories');if(pu){var r3=await db.from('categories').update({image_url:pu}).eq('id',catId);if(r3.error)showToast("Catégorie enregistrée, mais la colonne image_url manque : exécutez le SQL indiqué dans le formulaire",true)}}
   catImgFile=null;
   showToast(existingId?'Catégorie modifiée ✓':'Catégorie ajoutée ✓ — sa page est en ligne automatiquement');closeModal('catModal');loadCategories();loadAll();
   btn.classList.remove('loading');
@@ -2615,10 +2674,8 @@ async function savePromo(){
   if(error&&Object.keys(extra).length&&/image_url|link/i.test(error.message||'')){res=await persist(payload);error=res.error;promoId=existingId||(res.data&&res.data[0]&&res.data[0].id);if(!error)showToast("Bannière enregistrée, mais une colonne manque (image_url / link) : exécutez le SQL indiqué dans le formulaire",true)}
   if(error){showToast('Erreur: '+error.message,true);btn.classList.remove('loading');return}
   if(promoImgFile&&promoId){
-    var ext=promoImgFile.name.split('.').pop();var path='promos/'+promoId+'/'+Date.now()+'.'+ext;
-    var up=await db.storage.from(BUCKET).upload(path,promoImgFile,{upsert:true,contentType:promoImgFile.type});
-    if(up.error){showToast('Image non envoyée : '+up.error.message,true)}
-    else{var publicUrl=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;var r2=await db.from('promos').update({image_url:publicUrl}).eq('id',promoId);if(r2.error)showToast("Bannière enregistrée, mais la colonne image_url manque : exécutez le SQL indiqué dans le formulaire",true)}
+    var publicUrl=await wykUploadImage(promoImgFile,'promos');
+    if(publicUrl){var r2=await db.from('promos').update({image_url:publicUrl}).eq('id',promoId);if(r2.error)showToast("Bannière enregistrée, mais la colonne image_url manque : exécutez le SQL indiqué dans le formulaire",true)}
   }
   promoImgFile=null;promoImgBlob='';
   showToast(existingId?'Bannière modifiée ✓':'Bannière ajoutée ✓');closeModal('promoModal');loadPromos();btn.classList.remove('loading');
@@ -2686,10 +2743,8 @@ async function saveSlide(){
   if(error&&extra.link!==undefined&&/link/i.test(error.message||'')){var ex2=Object.assign({},extra);delete ex2.link;res=await persist(Object.assign({},payload,ex2));error=res.error;slideId=existingId||(res.data&&res.data[0]&&res.data[0].id);if(!error)showToast("Slide enregistré, mais la colonne link manque : exécutez le SQL indiqué dans le formulaire",true)}
   if(error){showToast('Erreur: '+error.message,true);btn.classList.remove('loading');return}
   if(slideImgFile&&slideId){
-    var ext=slideImgFile.name.split('.').pop();var path='slides/'+slideId+'/'+Date.now()+'.'+ext;
-    var up=await db.storage.from(BUCKET).upload(path,slideImgFile,{upsert:true,contentType:slideImgFile.type});
-    if(up.error){showToast('Image non envoyée : '+up.error.message,true)}
-    else{var publicUrl=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;await db.from('slides').update({image_url:publicUrl}).eq('id',slideId)}
+    var publicUrl=await wykUploadImage(slideImgFile,'slides');
+    if(publicUrl){await db.from('slides').update({image_url:publicUrl}).eq('id',slideId)}
   }
   slideImgFile=null;slideImgBlob='';
   showToast(existingId?'Slide modifié ✓':'Slide ajouté ✓');closeModal('slideModal');loadSlides();loadAll();btn.classList.remove('loading');
@@ -2791,13 +2846,8 @@ async function saveHomeSection(section){
     for(var i=1;i<=3;i++){
       var file=heroImgFiles[i];
       if(!file)continue;
-      var ext=file.name.split('.').pop();
-      var path='hero/img'+i+'_'+Date.now()+'.'+ext;
-      var {error:upErr}=await db.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type});
-      if(!upErr){
-        var {data:{publicUrl}}=db.storage.from(BUCKET).getPublicUrl(path);
-        rows.push({key:'home_hero_img'+i,value:publicUrl});
-      }
+      var publicUrl=await wykUploadImage(file,'hero');
+      if(publicUrl)rows.push({key:'home_hero_img'+i,value:publicUrl});
     }
   }
   var {error}=await db.from('about_content').upsert(rows,{onConflict:'key'});
