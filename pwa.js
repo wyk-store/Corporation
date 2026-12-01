@@ -2,7 +2,7 @@
    API publique : window.WYKApp (utilisée par la page « Mon compte »). */
 (function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var LS = (function () { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return localStorage; } catch (e) { return { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} }; } })();
   var ua = navigator.userAgent || '';
   var App = window.WYKApp = { version: VERSION, updateReady: false, reg: null };
