@@ -128,7 +128,9 @@ svg.i.f{fill:currentColor;stroke:none}
 .pm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .pmb{position:relative;text-align:left;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);transition:.2s;display:flex;flex-direction:column;gap:8px;min-height:94px}
 .pmb:hover:not(:disabled){border-color:var(--ac,var(--red))}
-.pmb .lg{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;background:var(--ac,var(--red));font:800 12px var(--fd)}
+.pmb .lg{width:36px;height:36px;border-radius:11px;position:relative;overflow:hidden;display:grid;place-items:center;color:#fff;background:var(--ac,var(--red));font:800 12px var(--fd)}
+.pmb .lg img,.pm-h img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.how h4 .pm-h{position:relative;display:inline-grid;place-items:center;width:26px;height:26px;margin-right:9px;border-radius:8px;overflow:hidden;vertical-align:-7px;background:var(--ac,var(--red));color:#fff;font:800 10px var(--fd)}
 .pmb b{font:700 15px var(--fd);display:block;line-height:1.1}.pmb small{color:var(--mut);font-size:12px}
 .pmb .tick{position:absolute;right:10px;top:10px;width:20px;height:20px;border-radius:50%;background:var(--ac,var(--red));color:#fff;display:none;place-items:center}
 .pmb.on{border-color:var(--ac,var(--red));background:color-mix(in srgb,var(--ac,var(--red)) 8%,var(--surface))}
@@ -254,6 +256,9 @@ html,body{overflow-x:clip;width:100%}
 }
 @media(min-width:1280px){.wrap,.steps,.top-in{max-width:1240px}}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WYKHT"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="/pwa.js" defer></script>
 </head>
 <body>
 
@@ -538,14 +543,15 @@ function renderZones(){
 }
 
 /* ── paiement ── */
-var PM={moncash:{n:'MonCash',op:'Digicel',c:'#d9232d',l:'MC'},natcash:{n:'NatCash',op:'Natcom',c:'#e8710a',l:'NC'}};
+var PM={moncash:{n:'MonCash',op:'Digicel',c:'#d9232d',l:'MC',i:'/assets/brand/icon-moncash.png'},natcash:{n:'NatCash',op:'Natcom',c:'#e8710a',l:'NC',i:'/assets/brand/icon-natcash.png'}};
+function pmImg(k){return '<img src="'+PM[k].i+'" alt="" onerror="this.remove()">'}
 function payCfg(k){return(S.cfg.payment||{})[k]||{}}
 function proofCfg(){var p=(S.cfg.payment||{}).proof||{};return{name:p.require_name!==false,phone:p.require_phone!==false,ref:p.require_ref!==false,shot:p.require_screenshot!==false,extra:Array.isArray(p.extra)?p.extra:[],notice:p.notice||'Votre paiement sera vérifié manuellement. Vous recevrez une réponse dans Mon compte.'}}
 function digits(s){return String(s||'').replace(/\D/g,'')}
 function renderMethods(){
   var h='';
   ['moncash','natcash'].forEach(function(k){var c=payCfg(k);if(c.enabled===false)return;var ok=!!digits(c.number);
-    h+='<button type="button" class="pmb'+(S.method===k?' on':'')+'" data-p="'+k+'"'+(ok?'':' disabled')+' style="--ac:'+PM[k].c+'"><span class="tick">'+ic('check')+'</span><span class="lg">'+PM[k].l+'</span><span><b>'+PM[k].n+'</b><small>'+(ok?PM[k].op+' · avec preuve':'Bientôt disponible')+'</small></span></button>'});
+    h+='<button type="button" class="pmb'+(S.method===k?' on':'')+'" data-p="'+k+'"'+(ok?'':' disabled')+' style="--ac:'+PM[k].c+'"><span class="tick">'+ic('check')+'</span><span class="lg">'+PM[k].l+pmImg(k)+'</span><span><b>'+PM[k].n+'</b><small>'+(ok?PM[k].op+' · avec preuve':'Bientôt disponible')+'</small></span></button>'});
   if((S.cfg.payment||{}).whatsapp_enabled!==false)h+='<button type="button" class="pmb'+(S.method==='whatsapp'?' on':'')+'" data-p="whatsapp" style="--ac:#25d366"><span class="tick">'+ic('check')+'</span><span class="lg">'+ic('wa')+'</span><span><b>WhatsApp</b><small>Paiement assisté, sans compte</small></span></button>';
   $('pm').innerHTML=h||'<div class="hint">'+ic('info')+'Aucun mode de paiement disponible pour le moment.</div>';
 }
@@ -560,7 +566,7 @@ function renderHow(){
     $('lock').style.display='none';$('proof').style.display='none';return}
   var a=PM[S.method],c=payCfg(S.method),num=c.number||'';
   how.style.setProperty('--ac',a.c);
-  how.innerHTML='<h4>Instructions '+a.n+'</h4><ol><li>Ouvrez votre application <b>'+a.n+'</b>.</li><li>Envoyez <span class="amt" id="amt">'+fmt(totalNow())+'</span> à :</li></ol>'+
+  how.innerHTML='<h4><span class="pm-h">'+a.l+pmImg(S.method)+'</span>Instructions '+a.n+'</h4><ol><li>Ouvrez votre application <b>'+a.n+'</b>.</li><li>Envoyez <span class="amt" id="amt">'+fmt(totalNow())+'</span> à :</li></ol>'+
     '<div class="acct"><div><small>Bénéficiaire</small><span class="nm">'+esc(c.name||'—')+'</span><div class="no">'+(String(num).charAt(0)==='+'?'':'+509 ')+esc(num)+'</div></div><button type="button" class="cp" id="cp">'+ic('copy')+'Copier</button></div>'+
     '<ol start="3"><li>Notez l\'<b>ID de transaction</b> reçu par SMS.</li><li>Faites une <b>capture d\'écran</b> du reçu.</li><li>Remplissez la fiche ci-dessous pour joindre la preuve à votre commande.</li></ol>';
   $('cp').onclick=function(){var d=digits(num);if(d.length===8)d='509'+d;try{navigator.clipboard.writeText(d)}catch(e){}var b=$('cp');b.innerHTML=ic('check')+'Copié';b.classList.add('ok');setTimeout(function(){b.innerHTML=ic('copy')+'Copier';b.classList.remove('ok')},1800)};

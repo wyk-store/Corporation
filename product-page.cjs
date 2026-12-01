@@ -151,6 +151,9 @@ function buildPage(p, ctx) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
 <script type="application/ld+json">${ld}</script>
 <style>${CSS}</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WYKHT"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="/pwa.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="/" aria-label="WYK — accueil"><img class="lg-l" src="/assets/brand/wyk-logo.png" alt="WYK" width="36" height="36"><img class="lg-d" src="/assets/brand/wyk-logo-dark.png" alt="" width="36" height="36"></a><nav aria-label="Navigation"><a href="/">Boutique</a><a href="/categories">Catégories</a><a href="/apropos">À propos</a></nav></div></header>
