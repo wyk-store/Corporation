@@ -97,23 +97,24 @@ setTimeout(function(){document.documentElement.style.visibility=''},4000)})();
 .ni-x{display:none;position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;background:var(--nk2);color:var(--nm);font-size:14px;line-height:1}
 @media(hover:hover){.ni:hover .ni-x{display:grid;place-items:center}.ni:hover .ni-d{opacity:0}}
 .ni-x:hover{background:#ff3b30;color:#fff}
-.ann{position:relative;margin-top:10px;border-radius:24px;overflow:hidden;background:var(--nk);box-shadow:0 0 0 1px var(--nl) inset,0 14px 34px -18px rgba(0,0,0,.28);cursor:pointer}
-.ann .cv{position:relative;height:170px;background:linear-gradient(135deg,#1c1c1e,#4a1119) center/cover no-repeat}
-.ann .cv:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.72))}
-.ann .cv .tg{position:absolute;z-index:1;left:16px;bottom:14px;right:16px;color:#fff}
-.ann .tg small{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
-.ann .tg h3{margin-top:5px;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2;text-shadow:0 1px 10px rgba(0,0,0,.35)}
-.ann .in{padding:15px 18px 17px}
-.ann .in.nocv h3{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
-.ann .in small.k{display:block;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--nr)}
-.ann .tx{font-size:14.5px;line-height:1.5;color:var(--nm);white-space:pre-line}
+.ann{position:relative;margin-top:10px;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#141210 0%,#241012 55%,#3a1218 100%);color:#fff;box-shadow:0 18px 40px -24px rgba(0,0,0,.65);cursor:pointer;transition:transform .2s}
+.ann:active{transform:scale(.99)}
+.ann:before{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(232,25,44,.3),transparent 70%);pointer-events:none}
+.ann .cv{position:relative;height:150px;background:#1a1012 center/cover no-repeat}
+.ann .cv:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,.05) 30%,#1d0f12)}
+.ann .in{position:relative;padding:18px 18px 16px}
+.ann.hc .in{padding-top:6px}
+.ann .top{display:flex;align-items:center;gap:10px}
+.ann .pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border-radius:11px;background:rgba(232,25,44,.16);border:1px solid rgba(232,25,44,.4);color:#ff7a86;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.ann .dt{font-size:12.5px;color:rgba(255,255,255,.55)}
+.ann h3{margin-top:11px;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.25;color:#fff}
+.ann .tx{margin-top:7px;font-size:14.5px;line-height:1.55;color:rgba(255,255,255,.72);white-space:pre-line}
 .ann .short{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.ann.open .short{display:block}
-.ann .meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:12.5px;color:var(--nm)}
-.ann .go{display:inline-flex;align-items:center;height:34px;padding:0 16px;border-radius:17px;background:var(--nr);color:#fff;font-size:13.5px;font-weight:600;text-decoration:none}
-.ann.u .cv:before,.ann.u .in.nocv:before{content:"";position:absolute;z-index:2;top:14px;right:14px;width:10px;height:10px;border-radius:50%;background:var(--nr);box-shadow:0 0 0 4px rgba(255,255,255,.85)}
-.ann .in.nocv{position:relative}
-.ann.u .in.nocv:before{top:18px;box-shadow:0 0 0 4px var(--nrs)}
+.ann .meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.ann .of{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.55)}
+.ann .of svg{width:15px;height:15px;fill:none;stroke:#ff5a68;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ann .go{display:inline-flex;align-items:center;height:34px;padding:0 17px;border-radius:17px;background:#fff;color:#141210;font-size:13.5px;font-weight:700;text-decoration:none}
+.ann.u:after{content:"";position:absolute;top:16px;right:16px;width:9px;height:9px;border-radius:50%;background:#ff3b4e;box-shadow:0 0 0 4px rgba(255,59,78,.25)}
 .nc-more{align-self:center;margin-top:12px;height:38px;padding:0 20px;border-radius:19px;background:var(--nk);box-shadow:0 0 0 1px var(--nl) inset;font-size:13.5px;font-weight:600;color:var(--ni)}
 .nc-empty{text-align:center;padding:56px 24px;color:var(--nm);font-size:14.5px;line-height:1.5}
 .nc-empty i{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 16px;border-radius:50%;background:var(--nk);box-shadow:0 0 0 1px var(--nl) inset;color:var(--nm)}
@@ -142,7 +143,7 @@ setTimeout(function(){document.documentElement.style.visibility=''},4000)})();
   <div class="nc-tabs" id="ncTabs" role="tablist" aria-label="Filtrer les notifications"></div>
   <div class="nc-list" id="ncList"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
   <section class="nc-pf" id="ncPrefs" hidden>
-    <h2>Préférences</h2><p>Choisissez ce que vous souhaitez recevoir. Les notifications internes restent visibles ici même sans autorisation du navigateur.</p>
+    <h2>Préférences</h2><p>Choisissez ce que vous souhaitez recevoir. Ces choix s’appliquent à vos notifications et aux alertes envoyées sur vos appareils.</p>
     <div class="pf-box" id="ncPrefBox"></div>
   </section>
 </main>
@@ -331,9 +332,9 @@ W.mount=function(active){var cur=active||'';
  /* menu */
  '<aside class="drawer left" id="d-menu" aria-label="Menu"><div class="dh mh"><a class="m-user" href="/compte"><span class="mu-av">'+I('user')+'</span><span class="mh-t"><b>Bienvenue</b><small>Connectez-vous à votre compte</small></span></a><button class="dx" data-close aria-label="Fermer le menu">'+I('x')+'</button></div><div class="db" id="menu-b">'+
   '<button class="m-search" id="m-s">'+I('search')+'<span>Rechercher un produit…</span></button>'+
-  '<section class="m-sec"><div class="m-title"><span>Navigation</span></div><nav class="m-links" aria-label="Navigation">'+ml('/','home','Accueil')+ml('/categories','store','Boutique')+'<button id="m-allcats" aria-expanded="false" aria-controls="m-cats"><i>'+I('grid')+'</i><span>Toutes les catégories</span>'+I('chevd','m-chev')+'</button><div class="m-cats" id="m-cats"><div class="skel" style="aspect-ratio:auto;height:34px;margin:4px 0;border-radius:8px"></div><div class="skel" style="aspect-ratio:auto;height:34px;margin:4px 0;border-radius:8px"></div></div>'+ml('/#promos','percent','Promotions')+ml('/#new-sec','sparkles','Nouveautés')+'</nav></section>'+
+  '<section class="m-sec"><div class="m-title"><span>Navigation</span></div><nav class="m-links" aria-label="Navigation">'+ml('/','home','Accueil')+ml('/categories','store','Boutique')+'<button id="m-allcats" aria-expanded="false" aria-controls="m-cats"><i>'+I('grid')+'</i><span>Toutes les catégories</span>'+I('chevd','m-chev')+'</button><div class="m-cats" id="m-cats"><div class="skel" style="aspect-ratio:auto;height:34px;margin:4px 0;border-radius:8px"></div><div class="skel" style="aspect-ratio:auto;height:34px;margin:4px 0;border-radius:8px"></div></div>'+ml('/jeux','gamepad','Jeux')+ml('/apropos','info','À propos')+'</nav></section>'+
   '<section class="m-sec"><div class="m-title"><span>Mon espace</span></div><nav class="m-links" aria-label="Mon espace">'+ml('/compte','user','Mon profil')+ml('/compte#ordersSection','package','Mes commandes')+'<a href="/notifications"><i>'+I('bell')+'</i><span>Notifications</span><em class="bd" data-bd="notif"></em></a><button id="m-fav"><i>'+I('heart')+'</i><span>Mes favoris</span><em class="bd" data-bd="fav"></em></button><button id="m-cart"><i>'+I('cart')+'</i><span>Mon panier</span><em class="bd" data-bd="cart"></em></button><a id="m-admin" href="/admin" style="display:none"><i>'+I('settings')+'</i><span>Espace admin</span></a></nav></section>'+
-  '<section class="m-sec"><div class="m-title"><span>Découvrir</span></div><nav class="m-links" aria-label="Découvrir">'+ml('/ebook','book','Livres &amp; Ebooks')+ml('/#offres','tag','Offres spéciales')+'</nav></section>'+
+  '<section class="m-sec"><div class="m-title"><span>Découvrir</span></div><nav class="m-links" aria-label="Découvrir">'+ml('/restolakay','utensils','Resto Lakay')+ml('/ebook','book','Ebooks')+'</nav></section>'+
   '<section class="m-sec"><div class="m-title"><span>Assistance</span></div><nav class="m-links" aria-label="Assistance">'+ml('/support','mail','Assistance en ligne')+ml('https://wa.me/'+WA,'wa','Service client',' target="_blank" rel="noopener"')+ml('/#faq','help','Centre d’aide')+ml('/conditions-utilisation','file','Conditions d’utilisation')+ml('/confidentiality','lock','Confidentialité')+'</nav></section>'+
   '</div><div class="df mf"><button class="m-theme" id="m-theme"><span><span class="sun">'+I('sun')+'</span><span class="moon">'+I('moon')+'</span>Mode sombre</span><i class="swt"></i></button><a class="m-auth in" id="m-auth" href="/compte">'+I('login')+'<span>Se connecter</span></a></div></aside>'+
  /* recherche */
@@ -633,9 +634,8 @@ function renderTabs(){var c=counts();$('ncTabs').innerHTML=TABS.map(function(t){
 function card(i){
   var ic=IC[i.k]||IC.info;
   if(i.src==='a'){
-    var long=(i.body||'').length>150,short=esc(i.body||''),kind=i.k==='promo'?'Promotion':i.k==='app'?'Mise à jour':'Actualité WYK';
-    var head=i.cover?'<div class="cv" style="background-image:url(\''+esc(i.cover)+'\')"><div class="tg"><small>'+(i.pin?'À la une · ':'')+kind+'</small><h3>'+esc(i.title)+'</h3></div></div><div class="in">':'<div class="in nocv"><small class="k">'+(i.pin?'À la une · ':'')+kind+'</small><h3>'+esc(i.title)+'</h3>';
-    return'<article class="ann'+(i.unread?' u':'')+'" data-s="a" data-id="'+i.id+'" data-k="'+i.k+'">'+head+(i.body?'<div class="tx short">'+short+'</div>':'')+'<div class="meta"><span>'+ago(i.date)+' · Officiel WYK</span>'+(i.url?'<a class="go" href="'+esc(i.url)+'">'+esc(i.label)+'</a>':'')+'</div></div></article>'}
+    var kind=i.k==='promo'?'Promotion':i.k==='app'?'Mise à jour':'Actualité';
+    return'<article class="ann'+(i.unread?' u':'')+(i.cover?' hc':'')+'" data-s="a" data-id="'+i.id+'" data-k="'+i.k+'">'+(i.cover?'<div class="cv" style="background-image:url(\''+esc(i.cover)+'\')"></div>':'')+'<div class="in"><div class="top"><span class="pill">'+(i.pin?'À la une':kind)+'</span><span class="dt">'+ago(i.date)+'</span></div><h3>'+esc(i.title)+'</h3>'+(i.body?'<div class="tx short">'+esc(i.body)+'</div>':'')+'<div class="meta"><span class="of"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>Officiel WYK</span>'+(i.url?'<a class="go" href="'+esc(i.url)+'">'+esc(i.label)+'</a>':'')+'</div></div></article>'}
   return'<div class="nw" data-s="n" data-id="'+i.id+'">'+(i.imp?'':'<button class="del" type="button" data-del>Supprimer</button>')+'<div class="ni'+(i.unread?' u':'')+'" data-k="'+i.k+'"'+(i.url?' data-url="'+esc(i.url)+'"':'')+'><div class="ni-ic"><svg viewBox="0 0 24 24">'+ic+'</svg></div><div class="ni-h"><div class="ni-t">'+esc(i.title)+'</div><span class="ni-d">'+ago(i.date)+'</span></div>'+(i.body?'<div class="ni-p">'+esc(i.body)+'</div>':'')+(i.imp?'':'<button class="ni-x" type="button" data-del aria-label="Supprimer">×</button>')+'</div></div>'}
 function render(){
   renderTabs();
@@ -682,15 +682,12 @@ $('ncList').addEventListener('click',function(e){
 /* préférences */
 function renderPrefs(){
   var box=$('ncPrefBox'),p=prefs||{},h='';
-  var A=window.WYKApp;
-  if(A&&A.notifSupported&&A.notifSupported()){var on=A.notifEnabled&&A.notifEnabled();h+='<div class="pr"><div><b>Alertes sur cet appareil</b><small>'+(window.Notification&&Notification.permission==='denied'?'Bloquées dans votre navigateur : autorisez-les dans les réglages du site.':'Affiche une alerte système quand WYKHT est ouvert en arrière-plan.')+'</small></div><button class="tgl" role="switch" id="devT" aria-checked="'+!!on+'"><i></i></button></div>'}
   PREF.forEach(function(x){var v=p[x[0]]!==false;h+='<div class="pr"><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div><button class="tgl" role="switch" data-p="'+x[0]+'" aria-checked="'+v+'" aria-label="'+x[1]+'"><i></i></button></div>'});
   box.innerHTML=h}
 function loadPrefs(){db.from('notification_prefs').select('*').eq('user_id',uid).maybeSingle().then(function(r){prefs=(r&&r.data)||{};$('ncPrefs').hidden=false;renderPrefs()}).catch(function(){})}
 $('ncPrefBox').addEventListener('click',function(e){
   var b=e.target.closest('.tgl');if(!b)return;
-  if(b.id==='devT'){var A=window.WYKApp;A.setNotif(!A.notifEnabled()).then(function(r){renderPrefs();toast(r==='on'?'Alertes activées':r==='off'?'Alertes désactivées':r==='denied'?'Bloquées dans le navigateur':'Non pris en charge')});return}
-  var k=b.getAttribute('data-p');prefs=prefs||{};prefs[k]=!(prefs[k]!==false);b.setAttribute('aria-checked',prefs[k]);
+    var k=b.getAttribute('data-p');prefs=prefs||{};prefs[k]=!(prefs[k]!==false);b.setAttribute('aria-checked',prefs[k]);
   var row={user_id:uid,updated_at:new Date().toISOString()};PREF.forEach(function(x){row[x[0]]=prefs[x[0]]!==false});
   db.from('notification_prefs').upsert(row).then(function(r){if(r&&r.error){prefs[k]=!prefs[k];renderPrefs();toast('Enregistrement impossible')}else toast('Préférence enregistrée')})});
 

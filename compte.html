@@ -926,6 +926,44 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
 .st-row.danger .st-ic{background:var(--s2)}
 @media(min-width:900px){.atabs{top:104px;max-width:760px;margin-left:auto;margin-right:auto}}
 </style>
+<style id="wyk-account-v15">/* ===== v15 : profil paysage noir/rouge (comme le squelette de chargement), onglets sobres, page Application ===== */
+.pf{margin:12px 14px 0;border-radius:24px;overflow:hidden;background:var(--surface);border:1px solid var(--bdr);box-shadow:var(--sh2)}
+.pf-top{position:relative;flex-direction:row;align-items:center;text-align:left;gap:15px;padding:22px 18px;overflow:hidden;background:linear-gradient(135deg,#141210 0%,#241012 55%,#3a1218 100%)}
+.pf-top:before{content:'';position:absolute;right:-30px;top:-46px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(232,25,44,.3),transparent 70%);pointer-events:none}
+.pf .profile-avatar{position:relative;flex:none;width:64px;height:64px;border-radius:18px;border:2px solid rgba(255,255,255,.16);background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));box-shadow:0 10px 24px -10px rgba(0,0,0,.6);overflow:hidden}
+.pf .profile-avatar span{font-size:1.6rem;color:#fff}
+.pf .profile-info{align-items:flex-start;flex:1;min-width:0;position:relative}
+.pf .profile-name{justify-content:flex-start;font-size:1.15rem;letter-spacing:-.02em;color:#fff;margin:0 0 2px;padding-right:40px}
+.pf .profile-email-sm{font-size:.78rem;color:rgba(255,255,255,.62)}
+.pf-phone{color:rgba(255,255,255,.62)}
+.pf-chips{justify-content:flex-start;margin-top:10px;gap:6px}
+.pf .profile-member-badge,.pf .points-chip,.pf .badge-req-btn{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);color:#fff;padding:4px 10px;font-size:.68rem}
+[data-theme="dark"] .pf .points-chip{color:#fff}
+.pf .badge-req-btn{color:#fff!important}
+.pf .profile-member-badge svg{color:#ff5a68}
+.pf .edit-profile-btn{top:14px;right:14px;width:34px;height:34px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff}
+.pf-stats{margin-top:0;border-top:0}
+.pf-stats button{padding:14px 4px 12px}
+.pf-stats b{font-size:1.25rem}
+.pf-since{border-top:1px solid var(--bdr);padding:10px 16px 13px}
+/* onglets : pas collés au défilement, trait de sélection */
+.atabs{position:static;margin:14px 0 4px;padding:2px 14px 6px;background:none;gap:4px}
+.atabs button{height:38px;padding:0 13px;border:0;background:none;border-radius:0;color:var(--t3);font-weight:600;position:relative}
+.atabs button:after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:var(--red);transform:scaleX(0);transition:transform .25s}
+.atabs button[aria-selected=true]{background:none;border:0;color:var(--text)}
+.atabs button[aria-selected=true]:after{transform:scaleX(1)}
+.atabs button[aria-selected=true] em{background:var(--red);color:#fff}
+@media(min-width:900px){.atabs{position:static}}
+/* page Application */
+.ap-hero{display:flex;align-items:center;gap:16px;margin:0 14px 14px;padding:18px;border-radius:24px;background:linear-gradient(135deg,#141210 0%,#241012 55%,#3a1218 100%);color:#fff;position:relative;overflow:hidden;box-shadow:var(--sh2)}
+.ap-hero:before{content:'';position:absolute;right:-30px;top:-46px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(232,25,44,.28),transparent 70%)}
+.ap-hero img{position:relative;flex:none;width:64px;height:64px;border-radius:16px;background:#fff;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
+.ap-tx{position:relative;min-width:0}.ap-tx b{display:block;font:800 1.15rem -apple-system,'SF Pro Display','Syne',sans-serif;letter-spacing:-.02em}.ap-tx small{display:block;margin-top:2px;font-size:.78rem;color:rgba(255,255,255,.62)}
+.ap-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ap-chip{padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);font-size:.68rem;font-weight:600;color:rgba(255,255,255,.8)}
+.ap-chip.ok{color:#fff}.ap-chip.ok:before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#34c759;vertical-align:1px}
+#appSection .app-card{margin-top:0}
+</style>
 </head>
 <body>
 
@@ -1100,12 +1138,7 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
     <button type="button" class="tile" onclick="scrollToSection('settingsSection')" style="--tc:#475569;--tc-b:rgba(71,85,105,.14)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i>Paramètres</button>
   </nav>
 
-  <section class="app-card a3" id="appCard" hidden>
-    <div class="ac-top"><img class="ac-icon" src="/favicon-192.png" alt="" width="58" height="58"><div><b>WYKHT</b><span>Votre boutique, toujours avec vous.</span></div></div>
-    <p id="acText">Installez l’application pour ouvrir la boutique d’un geste, en plein écran, sans passer par un store.</p>
-    <button type="button" class="ac-btn" id="acInstall">Installer WYKHT</button>
-    <div class="ac-ok" id="acOk" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 7.5 7.5 9.5 4.5-2 7.5-5 7.5-9.5V6L12 3z"/><path d="m9 12 2 2 4-4"/></svg><span>Application installée sur cet appareil</span></div>
-  </section>
+
 
   <!-- COMMANDES -->
   <section class="pv" id="pvCard" hidden>
@@ -1202,20 +1235,37 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
     </div>
 
     <div class="st-grp a4">
-      <div class="st-h">Application WYKHT</div>
-      <div class="st-row " ><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></span><span class="st-tx"><b>Installer l’application</b><small><span id="stInstallSub">—</span></small></span><button type="button" class="st-btn" id="stInstallBtn">Installer</button></div>
-      <div class="st-row " ><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st-tx"><b>Version</b><small><span id="stVersion">—</span></small></span></div>
-      <div class="st-row " ><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></span><span class="st-tx"><b>Mises à jour</b><small><span id="stUpdSub">Vérifiez que vous avez la dernière version</span></small></span><button type="button" class="st-btn ghost" id="stUpdBtn">Vérifier</button></div>
-      <div class="st-row"><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg></span><div class="st-tx"><b>Contenus hors connexion</b><small id="stSync">Dernière synchronisation : —</small><small id="stStore"></small></div><button class="st-btn ghost" id="stRefresh" type="button">Actualiser</button></div>
-      <div class="st-row"><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></span><div class="st-tx"><b>Libérer de l’espace</b><small>Supprime les pages et images enregistrées. Votre compte n’est pas touché.</small></div><button class="st-btn ghost" id="stClear" type="button">Vider</button></div>
-    </div>
-
-    <div class="st-grp a4">
       <div class="st-h">Aide</div>
       <a class="st-row " href="https://wa.me/50940300966" target="_blank" rel="noopener"><span class="st-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg></span><span class="st-tx"><b>Support WhatsApp</b><small>+509 403 009 66 — réponse rapide</small></span><span class="st-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span></a>
       <button class="st-row " type="button" onclick="scrollToSection('supportSection')"><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg></span><span class="st-tx"><b>Centre d’aide</b><small>Livraison, paiement, questions fréquentes</small></span><span class="st-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span></button>
       <a class="st-row " href="/apropos"><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st-tx"><b>À propos de WYK</b><small>Notre histoire et partenariats</small></span><span class="st-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span></a>
       <a class="st-row " href="/confidentiality"><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 7.5 7.5 9.5 4.5-2 7.5-5 7.5-9.5V6L12 3z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="st-tx"><b>Confidentialité & conditions</b><small>Vie privée et conditions d’utilisation</small></span><span class="st-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span></a>
+    </div>
+  </div>
+
+    <div id="appSection">
+    <div class="sec-lbl a3"><span>Application</span></div>
+    <section class="ap-hero a3" id="appStatus">
+      <img src="/favicon-192.png" alt="" width="64" height="64">
+      <div class="ap-tx"><b>WYKHT App</b><small id="asVer">Version —</small>
+        <div class="ap-chips"><span class="ap-chip" id="asInst">—</span><span class="ap-chip" id="asNet">—</span><span class="ap-chip" id="asPush">—</span></div></div>
+    </section>
+    <section class="app-card a3" id="appCard" hidden>
+    <div class="ac-top"><img class="ac-icon" src="/favicon-192.png" alt="" width="58" height="58"><div><b>WYKHT</b><span>Votre boutique, toujours avec vous.</span></div></div>
+    <p id="acText">Installez l’application pour ouvrir la boutique d’un geste, en plein écran, sans passer par un store.</p>
+    <button type="button" class="ac-btn" id="acInstall">Installer WYKHT</button>
+    <div class="ac-ok" id="acOk" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 7.5 7.5 9.5 4.5-2 7.5-5 7.5-9.5V6L12 3z"/><path d="m9 12 2 2 4-4"/></svg><span>Application installée sur cet appareil</span></div>
+  </section>
+    <div class="st-grp a3" id="stInstGrp" style="display:none"><div class="st-h">Installation</div>
+      <div class="st-row " ><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></span><span class="st-tx"><b>Installer l’application</b><small><span id="stInstallSub">—</span></small></span><button type="button" class="st-btn" id="stInstallBtn">Installer</button></div>
+    </div>
+    <div class="st-grp a3"><div class="st-h">Mises à jour</div>
+      <div class="st-row " ><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st-tx"><b>Version</b><small><span id="stVersion">—</span></small></span></div>
+      <div class="st-row " ><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></span><span class="st-tx"><b>Mises à jour</b><small><span id="stUpdSub">Vérifiez que vous avez la dernière version</span></small></span><button type="button" class="st-btn ghost" id="stUpdBtn">Vérifier</button></div>
+    </div>
+    <div class="st-grp a3"><div class="st-h">Hors connexion</div>
+      <div class="st-row"><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg></span><div class="st-tx"><b>Contenus hors connexion</b><small id="stSync">Dernière synchronisation : —</small><small id="stStore"></small></div><button class="st-btn ghost" id="stRefresh" type="button">Actualiser</button></div>
+      <div class="st-row"><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></span><div class="st-tx"><b>Libérer de l’espace</b><small>Supprime les pages et images enregistrées. Votre compte n’est pas touché.</small></div><button class="st-btn ghost" id="stClear" type="button">Vider</button></div>
     </div>
   </div>
 
@@ -1401,7 +1451,7 @@ function acc2Notif(){
   if(!a||!a.notifSupported()){t.disabled=true;t.setAttribute('aria-checked','false');sub.textContent='Non prises en charge par ce navigateur';return}
   if(Notification.permission==='denied'){t.setAttribute('aria-checked','false');sub.textContent='Bloquées dans votre navigateur : autorisez-les dans les réglages du site';return}
   var on=a.notifEnabled();t.setAttribute('aria-checked',on?'true':'false');
-  sub.textContent=on?'Activées : vous serez prévenu quand WYKHT est ouvert en arrière-plan':'Soyez prévenu d’un changement de statut ou d’une réponse de l’équipe';
+  var pu=a.pushSupported&&a.pushSupported();sub.textContent=on?(pu?'Activées : alertes sur cet appareil, même quand WYKHT est fermé':'Activées : vous serez prévenu quand WYKHT est ouvert en arrière-plan'):'Soyez prévenu d’un changement de statut ou d’une réponse de l’équipe';
 }
 
 /* installation */
@@ -2345,14 +2395,14 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeModal(
 /* Mon compte v14 : onglets (une seule section visible à la fois). */
 (function(){
 'use strict';
-var TABS=[['apercu','Aperçu'],['orders','Commandes'],['favs','Favoris'],['addr','Adresses'],['support','Assistance'],['settings','Réglages']];
-var MAP={ordersSection:'orders',favSection:'favs',cartSection:'favs',addrSection:'addr',supportSection:'support',settingsSection:'settings',pvCard:'apercu',appCard:'apercu'};
+var TABS=[['apercu','Aperçu'],['orders','Commandes'],['favs','Favoris'],['addr','Adresses'],['support','Assistance'],['settings','Réglages'],['app','Application']];
+var MAP={ordersSection:'orders',favSection:'favs',cartSection:'favs',addrSection:'addr',supportSection:'support',settingsSection:'settings',appSection:'app',pvCard:'apercu'};
 var cur='apercu',built=false;
 function $(i){return document.getElementById(i)}
 function tag(){
   var d=$('viewDashboard');if(!d)return;
   var set=function(el,t){if(el)el.setAttribute('data-tab',t)};
-  set($('pvCard'),'apercu');set($('appCard'),'apercu');set($('adminBanner'),'apercu');
+  set($('pvCard'),'apercu');set($('adminBanner'),'apercu');set($('appSection'),'app');
   ['ordersSection','favSection','cartSection','addrSection','supportSection','settingsSection'].forEach(function(id){set($(id),MAP[id])});
   /* « Sécurité et confiance » : dernier bloc avant le bouton de déconnexion → Réglages */
   var lo=d.querySelector('.logout-area');
@@ -2382,11 +2432,18 @@ function show(t,scroll){
 }
 /* tout appel existant à scrollToSection('xxxSection') ouvre le bon onglet */
 window.scrollToSection=function(id){var t=MAP[id]||'apercu';show(t,false);var el=$(id);setTimeout(function(){if(el&&el.offsetParent!==null)el.scrollIntoView({behavior:'smooth',block:'start'})},60)};
+function paintStatus(){var a=window.WYKApp,v=$('asVer');if(!v)return;var st=a?a.state():{},on=navigator.onLine!==false;
+  v.textContent='Version '+(a?a.version:'—');
+  function chip(id,txt,ok){var e=$(id);if(!e)return;e.textContent=txt;e.classList.toggle('ok',!!ok)}
+  chip('asInst',st.installed?'Installée':(st.installedBefore?'Installée sur cet appareil':'Non installée'),st.installed||st.installedBefore);
+  chip('asNet',on?'En ligne':'Hors connexion',on);
+  var pu=a&&a.notifEnabled&&a.notifEnabled();chip('asPush',pu?'Alertes activées':'Alertes désactivées',pu)}
+window.addEventListener('online',paintStatus);window.addEventListener('offline',paintStatus);window.addEventListener('wyk:pwa',paintStatus);
 window.acc2Tab=show;
-var A={commandes:'orders',commande:'orders',orders:'orders',ordersSection:'orders',favs:'favs',favoris:'favs',favSection:'favs',cartSection:'favs',addr:'addr',adresses:'addr',addrSection:'addr',support:'support',supportSection:'support',settings:'settings',parametres:'settings',settingsSection:'settings'};
+var A={commandes:'orders',commande:'orders',orders:'orders',ordersSection:'orders',favs:'favs',favoris:'favs',favSection:'favs',cartSection:'favs',addr:'addr',adresses:'addr',addrSection:'addr',support:'support',supportSection:'support',settings:'settings',parametres:'settings',settingsSection:'settings',app:'app',application:'app',appSection:'app',install:'app'};
 function fromHash(){var h=(location.hash||'').slice(1);return A[h]||'apercu'}
 var prev=window.acc2Refresh;
-window.acc2Refresh=function(){if(typeof prev==='function')prev.apply(this,arguments);build();show(fromHash(),false)};
+window.acc2Refresh=function(){if(typeof prev==='function')prev.apply(this,arguments);build();show(fromHash(),false);paintStatus()};
 window.addEventListener('hashchange',function(){if(built)show(fromHash(),false)});
 function late(){var v=$('viewDashboard');if(v&&v.classList.contains('active')&&!built){build();show(fromHash(),false)}}
 late();window.addEventListener('load',function(){setTimeout(late,300)});
@@ -2577,9 +2634,9 @@ W.mount=function(active){var cur=active||'';
  /* menu */
  '<aside class="drawer left" id="d-menu" aria-label="Menu"><div class="dh mh"><a class="m-user" href="/compte"><span class="mu-av">'+I('user')+'</span><span class="mh-t"><b>Bienvenue</b><small>Connectez-vous à votre compte</small></span></a><button class="dx" data-close aria-label="Fermer le menu">'+I('x')+'</button></div><div class="db" id="menu-b">'+
   '<button class="m-search" id="m-s">'+I('search')+'<span>Rechercher un produit…</span></button>'+
-  '<section class="m-sec"><div class="m-title"><span>Navigation</span></div><nav class="m-links" aria-label="Navigation">'+ml('/','home','Accueil')+ml('/categories','store','Boutique')+'<button id="m-allcats" aria-expanded="false" aria-controls="m-cats"><i>'+I('grid')+'</i><span>Toutes les catégories</span>'+I('chevd','m-chev')+'</button><div class="m-cats" id="m-cats"><div class="skel" style="aspect-ratio:auto;height:34px;margin:4px 0;border-radius:8px"></div><div class="skel" style="aspect-ratio:auto;height:34px;margin:4px 0;border-radius:8px"></div></div>'+ml('/#promos','percent','Promotions')+ml('/#new-sec','sparkles','Nouveautés')+'</nav></section>'+
+  '<section class="m-sec"><div class="m-title"><span>Navigation</span></div><nav class="m-links" aria-label="Navigation">'+ml('/','home','Accueil')+ml('/categories','store','Boutique')+'<button id="m-allcats" aria-expanded="false" aria-controls="m-cats"><i>'+I('grid')+'</i><span>Toutes les catégories</span>'+I('chevd','m-chev')+'</button><div class="m-cats" id="m-cats"><div class="skel" style="aspect-ratio:auto;height:34px;margin:4px 0;border-radius:8px"></div><div class="skel" style="aspect-ratio:auto;height:34px;margin:4px 0;border-radius:8px"></div></div>'+ml('/jeux','gamepad','Jeux')+ml('/apropos','info','À propos')+'</nav></section>'+
   '<section class="m-sec"><div class="m-title"><span>Mon espace</span></div><nav class="m-links" aria-label="Mon espace">'+ml('/compte','user','Mon profil')+ml('/compte#ordersSection','package','Mes commandes')+'<a href="/notifications"><i>'+I('bell')+'</i><span>Notifications</span><em class="bd" data-bd="notif"></em></a><button id="m-fav"><i>'+I('heart')+'</i><span>Mes favoris</span><em class="bd" data-bd="fav"></em></button><button id="m-cart"><i>'+I('cart')+'</i><span>Mon panier</span><em class="bd" data-bd="cart"></em></button><a id="m-admin" href="/admin" style="display:none"><i>'+I('settings')+'</i><span>Espace admin</span></a></nav></section>'+
-  '<section class="m-sec"><div class="m-title"><span>Découvrir</span></div><nav class="m-links" aria-label="Découvrir">'+ml('/ebook','book','Livres &amp; Ebooks')+ml('/#offres','tag','Offres spéciales')+'</nav></section>'+
+  '<section class="m-sec"><div class="m-title"><span>Découvrir</span></div><nav class="m-links" aria-label="Découvrir">'+ml('/restolakay','utensils','Resto Lakay')+ml('/ebook','book','Ebooks')+'</nav></section>'+
   '<section class="m-sec"><div class="m-title"><span>Assistance</span></div><nav class="m-links" aria-label="Assistance">'+ml('/support','mail','Assistance en ligne')+ml('https://wa.me/'+WA,'wa','Service client',' target="_blank" rel="noopener"')+ml('/#faq','help','Centre d’aide')+ml('/conditions-utilisation','file','Conditions d’utilisation')+ml('/confidentiality','lock','Confidentialité')+'</nav></section>'+
   '</div><div class="df mf"><button class="m-theme" id="m-theme"><span><span class="sun">'+I('sun')+'</span><span class="moon">'+I('moon')+'</span>Mode sombre</span><i class="swt"></i></button><a class="m-auth in" id="m-auth" href="/compte">'+I('login')+'<span>Se connecter</span></a></div></aside>'+
  /* recherche */
