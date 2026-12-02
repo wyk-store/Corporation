@@ -2,7 +2,7 @@
    API publique : window.WYKApp (utilisée par la page « Mon compte »). */
 (function () {
   'use strict';
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
   var LS = (function () { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return localStorage; } catch (e) { return { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} }; } })();
   var ua = navigator.userAgent || '';
   var App = window.WYKApp = { version: VERSION, updateReady: false, reg: null };
@@ -161,7 +161,7 @@
 
   /* ---------- alertes (application ouverte) ---------- */
   App.notifSupported = function () { return 'Notification' in window; };
-  App.notifEnabled = function () { return App.notifSupported() && Notification.permission === 'granted' && LS.getItem('wyk-notif') === '1'; };
+  App.notifEnabled = function () { return App.notifSupported() && Notification.permission === 'granted' && LS.getItem('wyk-notif') !== '0'; };
   App.setNotif = function (on) {
     if (!App.notifSupported()) return Promise.resolve('unsupported');
     if (!on) { LS.setItem('wyk-notif', '0'); emit(); return Promise.resolve('off'); }
@@ -233,6 +233,71 @@
       });
     }).catch(function () { return 'error'; });
   };
+  
+  /* ---------- demande d'autorisation (feuille style iOS) + aide si bloqué ---------- */
+  App.notifState = function () {
+    if (!App.notifSupported()) return App.platform === 'ios' && !App.state().installed ? 'needinstall' : 'unsupported';
+    if (Notification.permission === 'denied') return 'denied';
+    if (Notification.permission === 'default') return 'default';
+    return LS.getItem('wyk-notif') === '0' ? 'off' : 'on';
+  };
+  function sheetCss() {
+    if (document.getElementById('wyk-ns-css')) return;
+    var s = document.createElement('style'); s.id = 'wyk-ns-css';
+    s.textContent = '.wns-b{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}.wns-b.on{opacity:1}'
+      + '.wns{width:100%;max-width:460px;background:#fff;color:#111;border-radius:26px 26px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .3s cubic-bezier(.2,.8,.2,1);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center}.wns-b.on .wns{transform:none}'
+      + '@media(min-width:600px){.wns-b{align-items:center}.wns{border-radius:26px}}'
+      + '.wns .ic{width:64px;height:64px;border-radius:16px;margin:0 auto 14px;background:#111 url(/favicon-192.png) center/cover;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.2)}.wns .ic i{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;border-radius:11px;background:#e11d2e;color:#fff;font:700 12px/22px sans-serif;border:2px solid #fff}'
+      + '.wns h3{margin:0 0 8px;font-size:20px;font-weight:700;letter-spacing:-.01em}.wns p{margin:0 0 18px;font-size:14.5px;line-height:1.45;color:#555}.wns ul{list-style:none;margin:0 0 18px;padding:0;text-align:left;font-size:14px;color:#333}.wns li{padding:7px 0 7px 26px;position:relative}.wns li:before{content:"";position:absolute;left:4px;top:11px;width:8px;height:8px;border-radius:50%;background:#e11d2e}'
+      + '.wns button{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:600 16px inherit;font-family:inherit;cursor:pointer}.wns .go{background:#111;color:#fff}.wns .no{background:transparent;color:#777;margin-top:6px;font-weight:500;font-size:14.5px}'
+      + '.wns ol{text-align:left;margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.5;color:#333}'
+      + '[data-theme=dark] .wns{background:#1c1c1e;color:#f2f2f2}[data-theme=dark] .wns p,[data-theme=dark] .wns ul,[data-theme=dark] .wns ol{color:#c7c7cc}[data-theme=dark] .wns .go{background:#fff;color:#111}[data-theme=dark] .wns .ic i{border-color:#1c1c1e}';
+    document.head.appendChild(s);
+  }
+  function wnSheet(html, onGo) {
+    sheetCss();
+    var old = document.querySelector('.wns-b'); if (old) old.remove();
+    var b = document.createElement('div'); b.className = 'wns-b'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true');
+    b.innerHTML = '<div class="wns">' + html + '</div>';
+    function close() { b.classList.remove('on'); setTimeout(function () { b.remove(); }, 260); }
+    b.addEventListener('click', function (e) { if (e.target === b) close(); });
+    b.querySelector('.no').addEventListener('click', close);
+    b.querySelector('.go').addEventListener('click', function () { close(); if (onGo) onGo(); });
+    document.body.appendChild(b); requestAnimationFrame(function () { b.classList.add('on'); });
+    return b;
+  }
+  App.notifHelp = function () {
+    var p = App.platform, br = App.browser || 'other', steps;
+    if (p === 'ios') steps = '<li>Ouvrez <b>Réglages</b> de l’iPhone</li><li>Touchez <b>Notifications</b>, puis <b>WYKHT</b></li><li>Activez <b>Autoriser les notifications</b></li>';
+    else if (p === 'android') steps = '<li>Touchez l’icône 🔒 (ou ⋮ puis <b>Infos</b>) à côté de l’adresse</li><li>Ouvrez <b>Autorisations</b> ou <b>Paramètres du site</b></li><li>Passez <b>Notifications</b> sur <b>Autoriser</b></li><li>Revenez sur WYKHT</li>';
+    else if (br === 'firefox') steps = '<li>Cliquez sur le cadenas à gauche de l’adresse</li><li>Dans <b>Autorisations</b>, retirez le blocage de <b>Notifications</b></li><li>Rechargez la page</li>';
+    else if (br === 'safari') steps = '<li>Menu <b>Safari › Réglages › Sites web › Notifications</b></li><li>Choisissez <b>Autoriser</b> pour wykht.com</li>';
+    else steps = '<li>Cliquez sur le cadenas (ou ⓘ) à gauche de l’adresse</li><li>Mettez <b>Notifications</b> sur <b>Autoriser</b></li><li>Rechargez la page</li>';
+    wnSheet('<h3>Notifications bloquées</h3><p>Votre navigateur bloque les alertes de WYKHT. Pour les réactiver :</p><ol>' + steps + '</ol><button class="go">Compris</button><button class="no" style="display:none">.</button>');
+  };
+  App.askNotifs = function (done) {
+    var st = App.notifState();
+    if (st === 'denied') { App.notifHelp(); return; }
+    if (st === 'needinstall') { wnSheet('<h3>Installez WYKHT d’abord</h3><p>Sur iPhone, les notifications fonctionnent une fois WYKHT ajouté à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvert depuis son icône.</p><button class="go">Voir comment</button><button class="no">Plus tard</button>', function () { App.install(); }); return; }
+    if (st !== 'default' && st !== 'off') return;
+    wnSheet('<div class="ic"><i>1</i></div><h3>Restez informé, comme dans une vraie appli</h3><p>Recevez une alerte sur votre téléphone, même quand WYKHT est fermé :</p><ul><li>Votre commande est validée ou en route</li><li>L’équipe WYK vous répond (vous pouvez répondre depuis la notification)</li><li>Les actualités et offres importantes</li></ul><button class="go">Activer les notifications</button><button class="no">Pas maintenant</button>',
+      function () { App.setNotif(true).then(function (r) { try { LS.setItem('wyk-ask-at', String(Date.now())); } catch (e) {} if (r === 'denied') App.notifHelp(); if (done) done(r); }); });
+    try { LS.setItem('wyk-ask-at', String(Date.now())); } catch (e) {}
+  };
+  /* au lancement : synchronise l'abonnement, ou propose l'autorisation à un client connecté */
+  function autoNotif() {
+    if (!App.notifSupported()) return;
+    getDb().then(function (db) { if (!db) return; return db.auth.getSession().then(function (r) {
+      var u = r && r.data && r.data.session; if (!u) return;
+      var st = App.notifState();
+      if (st === 'on') App.syncPush(true);
+      else if (st === 'default') { var last = +LS.getItem('wyk-ask-at') || 0; if (Date.now() - last > 3 * 864e5 && !/\/(paiement|payment|checkout)/.test(location.pathname)) setTimeout(function () { if (document.visibilityState === 'visible' && !document.querySelector('.wns-b')) App.askNotifs(); }, 3500); }
+    }); }).catch(function () {});
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'RESYNC_PUSH') App.syncPush(true); });
+  if (document.readyState === 'complete') setTimeout(autoNotif, 1200); else window.addEventListener('load', function () { setTimeout(autoNotif, 1200); });
+  /* synchronisation périodique du catalogue en arrière-plan (Chrome / Edge, appli installée) */
+  navigator.serviceWorker && navigator.serviceWorker.ready.then(function (r) { if (r.periodicSync) r.periodicSync.register('wyk-refresh', { minInterval: 12 * 3600 * 1000 }).catch(function () {}); }).catch(function () {});
   var _sn = App.setNotif; App.setNotif = function (on) { return _sn(on).then(function (r) { if (r === 'on') App.syncPush(true); else if (r === 'off') App.syncPush(false); return r; }); };
 
   /* ---------- compatibilité (affichée dans Mon compte > Application) ---------- */

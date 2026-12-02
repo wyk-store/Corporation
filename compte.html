@@ -1222,7 +1222,7 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
 
     <div class="st-grp a3">
       <div class="st-h">Notifications</div>
-      <div class="st-row " ><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg></span><span class="st-tx"><b>Alertes de commande et de messages</b><small><span id="stNotifSub">—</span></small></span><button type="button" class="tgl" role="switch" aria-checked="false" id="stNotif" aria-label="Activer les alertes"><i></i></button></div>
+      <div class="st-row " ><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg></span><span class="st-tx"><b>Alertes de commande et de messages</b><small><span id="stNotifSub">—</span> <a href="#" id="stNotifHelp" style="display:none;font-weight:600;text-decoration:underline" onclick="return false">Comment ?</a></small></span><button type="button" class="tgl" role="switch" aria-checked="false" id="stNotif" aria-label="Activer les alertes"><i></i></button></div>
     </div>
 
     <div class="st-grp a3">
@@ -1448,11 +1448,18 @@ function acc2Theme(){var m=curMode();[].forEach.call(document.querySelectorAll('
 
 /* notifications */
 function acc2Notif(){
-  var a=A(),t=$('stNotif'),sub=$('stNotifSub');if(!t||!sub)return;
-  if(!a||!a.notifSupported()){t.disabled=true;t.setAttribute('aria-checked','false');sub.textContent='Non prises en charge par ce navigateur';return}
-  if(Notification.permission==='denied'){t.setAttribute('aria-checked','false');sub.textContent='Bloquées dans votre navigateur : autorisez-les dans les réglages du site';return}
-  var on=a.notifEnabled();t.setAttribute('aria-checked',on?'true':'false');
-  var pu=a.pushSupported&&a.pushSupported();sub.textContent=on?(pu?'Activées : alertes sur cet appareil, même quand WYKHT est fermé':'Activées : vous serez prévenu quand WYKHT est ouvert en arrière-plan'):'Soyez prévenu d’un changement de statut ou d’une réponse de l’équipe';
+  var a=A(),t=$('stNotif'),sub=$('stNotifSub'),hb=$('stNotifHelp');if(!t||!sub)return;
+  if(!a){t.disabled=true;t.setAttribute('aria-checked','false');sub.textContent='Non disponible sur ce navigateur';return}
+  var st=a.notifState(),on=st==='on';
+  t.setAttribute('aria-checked',on?'true':'false');t.disabled=(st==='unsupported');
+  var m={on:'Activées sur cet appareil : commande, messages et actualités, même application fermée',
+    off:'Désactivées. Activez-les pour ne rien manquer',
+    'default':'Pas encore activées. Touchez le bouton pour recevoir les alertes sur votre téléphone',
+    denied:'Bloquées par votre navigateur. Touchez « Comment ? » pour les réactiver',
+    needinstall:'Sur iPhone : ajoutez d’abord WYKHT à l’écran d’accueil, puis activez les alertes',
+    unsupported:'Non prises en charge par ce navigateur'};
+  sub.textContent=m[st]||m['default'];
+  if(hb){hb.style.display=(st==='denied'||st==='needinstall')?'':'none'}
 }
 
 /* installation */
@@ -1486,7 +1493,8 @@ var wired=false;
 function wire(){
   if(wired)return;wired=true;
   var seg=$('stTheme');if(seg)seg.addEventListener('click',function(e){var b=e.target.closest('button[data-m]');if(!b)return;setMode(b.getAttribute('data-m'));acc2Theme()});
-  var nt=$('stNotif');if(nt)nt.addEventListener('click',function(){var a=A();if(!a)return;a.setNotif(!a.notifEnabled()).then(function(r){acc2Notif();
+  var nh=$('stNotifHelp');if(nh)nh.addEventListener('click',function(){var a=A();if(a)a.askNotifs()});
+  var nt=$('stNotif');if(nt)nt.addEventListener('click',function(){var a=A();if(!a)return;var s0=a.notifState();if(s0==='denied'||s0==='needinstall'){a.askNotifs();return}a.setNotif(s0!=='on').then(function(r){acc2Notif();
     if(r==='on')toast('Alertes activées');else if(r==='denied')toast('Notifications bloquées dans le navigateur');else if(r==='off')toast('Alertes désactivées');else if(r==='unsupported')toast('Non pris en charge ici')})});
   function inst(){var a=A();if(!a)return;a.install().then(function(r){acc2Install();if(r==='accepted')toast('WYKHT s’installe…')})}
   var ib=$('acInstall'),sb=$('stInstallBtn');if(ib)ib.addEventListener('click',inst);if(sb)sb.addEventListener('click',inst);

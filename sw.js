@@ -1,7 +1,7 @@
 /* WYKHT — Service Worker. Version : changez VERSION pour forcer une mise à jour chez tous les clients.
    Règles de sécurité : aucune donnée personnelle n'est mise en cache. Compte, commande, paiement, admin
    et toutes les requêtes API (Supabase) passent toujours par le réseau. */
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const STATIC = 'wyk-static-' + VERSION;
 const PAGES = 'wyk-pages-' + VERSION;
 const IMAGES = 'wyk-images-v1';
@@ -114,8 +114,8 @@ self.addEventListener('push', e => {
     await self.registration.showNotification(d.title || 'WYKHT', {
       body: d.body || '', icon: '/favicon-192.png', badge: '/favicon-192.png',
       tag: d.tag || 'wyk', renotify: true, timestamp: Date.now(), vibrate: [120, 60, 120],
-      actions: isMsg ? [{ action: 'reply', title: 'Répondre' }] : isOrd ? [{ action: 'open', title: 'Suivre ma commande' }] : [],
-      data: { url: isMsg ? '/support' : (d.url || '/notifications'), kind: d.kind || 'info', id: d.id || null }
+      actions: isMsg ? [{ action: 'reply', type: 'text', title: 'Répondre', placeholder: 'Votre réponse…' }] : isOrd ? [{ action: 'open', title: 'Suivre ma commande' }] : [],
+      data: { url: isMsg ? '/support' : (d.url || '/notifications'), kind: d.kind || 'info', id: d.id || null, rt: d.rt || null, ru: d.ru || null }
     });
     if (self.navigator && navigator.setAppBadge) { try { navigator.setAppBadge(1); } catch (_) {} }
   })());
@@ -126,9 +126,33 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const dd = e.notification.data || {};
   let target = dd.url || '/compte';
+  // réponse écrite directement depuis la notification (navigateurs qui la prennent en charge)
+  if (e.action === 'reply' && typeof e.reply === 'string' && e.reply.trim() && dd.rt && dd.ru) {
+    e.waitUntil((async () => {
+      let ok = false;
+      try { const r = await fetch(dd.ru, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: dd.rt, text: e.reply.trim().slice(0, 500) }) }); ok = r.ok; } catch (_) {}
+      await self.registration.showNotification(ok ? 'Réponse envoyée' : 'Réponse non envoyée', {
+        body: ok ? 'L’équipe WYK a reçu votre message.' : 'Touchez pour réessayer dans l’application.',
+        icon: '/favicon-192.png', badge: '/favicon-192.png', tag: 'wyk-reply', data: { url: '/support?reply=1' }
+      });
+    })());
+    return;
+  }
   if (e.action === 'reply') target = '/support?reply=1';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     for (const c of list) { if ('focus' in c) { c.navigate(target).catch(() => {}); return c.focus(); } }
     return self.clients.openWindow(target);
   }));
 });
+
+/* abonnement push renouvelé par le navigateur : on le recrée et on demande au site de le réenregistrer */
+self.addEventListener('pushsubscriptionchange', e => {
+  e.waitUntil((async () => {
+    try { if (e.oldSubscription) await self.registration.pushManager.subscribe(e.oldSubscription.options); } catch (_) {}
+    for (const c of await self.clients.matchAll({ includeUncontrolled: true })) c.postMessage({ type: 'RESYNC_PUSH' });
+  })());
+});
+
+/* synchronisation périodique en arrière-plan (Chrome, appli installée) */
+self.addEventListener('periodicsync', e => { if (e.tag === 'wyk-refresh') e.waitUntil(refreshData()); });
+
