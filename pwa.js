@@ -2,7 +2,7 @@
    API publique : window.WYKApp (utilisée par la page « Mon compte »). */
 (function () {
   'use strict';
-  var VERSION = '1.1.0';
+  var VERSION = '1.3.0';
   var LS = (function () { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return localStorage; } catch (e) { return { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} }; } })();
   var ua = navigator.userAgent || '';
   var App = window.WYKApp = { version: VERSION, updateReady: false, reg: null };
@@ -14,42 +14,66 @@
   /* ---------- plateforme ---------- */
   var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAndroid = /android/i.test(ua);
-  var browser = /SamsungBrowser/i.test(ua) ? 'samsung' : /Edg\//.test(ua) ? 'edge' : /Firefox|FxiOS/i.test(ua) ? 'firefox' : /OPR\//.test(ua) ? 'opera' : /Chrome|CriOS/i.test(ua) ? 'chrome' : /Safari/i.test(ua) ? 'safari' : 'other';
+  var browser = /SamsungBrowser/i.test(ua) ? 'samsung' : /Edg\/|EdgA\/|EdgiOS\//.test(ua) ? 'edge' : /Firefox|FxiOS/i.test(ua) ? 'firefox' : /OPR\/|OPT\/|OPiOS/.test(ua) ? 'opera' : /Chrome|CriOS/i.test(ua) ? 'chrome' : /Safari/i.test(ua) ? 'safari' : 'other';
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
   App.platform = isIOS ? 'ios' : isAndroid ? 'android' : 'desktop';
   App.browser = browser;
+  /* Installation : on ne se fie JAMAIS à un souvenir local. Une appli désinstallée doit être de nouveau proposée.
+     « installée » = ouverte en mode application, ou détectée par le navigateur (getInstalledRelatedApps). */
+  var relInstalled = false, justInstalled = false;
+  function detectRelated() {
+    try { if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (l) { var v = !!(l && l.length); if (v !== relInstalled) { relInstalled = v; emit(); } }).catch(function () {}); } catch (e) {}
+  }
+  App.canInstallAnywhere = function () { return !(browser === 'firefox' && App.platform === 'desktop') && !(browser === 'opera' && App.platform === 'desktop' && !deferred); };
   App.state = function () {
     var inst = standalone();
-    return { installed: inst, installedBefore: inst || LS.getItem('wyk-pwa-installed') === '1', canPrompt: !!deferred, platform: App.platform, browser: browser, updateReady: App.updateReady, version: VERSION, sw: 'serviceWorker' in navigator };
+    return { installed: inst, installedBefore: inst || relInstalled || justInstalled, canPrompt: !!deferred, canGuide: App.canInstallAnywhere(), platform: App.platform, browser: browser, updateReady: App.updateReady, version: VERSION, sw: 'serviceWorker' in navigator };
   };
 
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; emit(); });
-  window.addEventListener('appinstalled', function () { deferred = null; LS.setItem('wyk-pwa-installed', '1'); hideBanner(); emit(); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; relInstalled = false; justInstalled = false; try { LS.removeItem('wyk-pwa-installed'); } catch (x) {} emit(); });
+  window.addEventListener('appinstalled', function () { deferred = null; justInstalled = true; hideBanner(); emit(); });
+  window.addEventListener('load', detectRelated);
   try { matchMedia('(display-mode: standalone)').addEventListener('change', emit); } catch (e) {}
 
   /* ---------- guide d'installation adapté à l'appareil ---------- */
   var SHARE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>';
+  var DOTS = '<b>⋮</b>', MENU = '<b>☰</b>';
   App.guideSteps = function () {
-    if (isIOS) return { title: 'Installer WYKHT sur iPhone / iPad', steps: ['Ouvrez wykht.com dans <b>Safari</b>.', 'Touchez le bouton <b>Partager</b> ' + SHARE + ' en bas de l’écran.', 'Faites défiler puis touchez <b>« Sur l’écran d’accueil »</b>.', 'Touchez <b>Ajouter</b> : WYKHT apparaît comme une application.'] };
-    if (browser === 'samsung') return { title: 'Installer WYKHT (Samsung Internet)', steps: ['Touchez le menu <b>☰</b> en bas à droite.', 'Choisissez <b>« Ajouter la page à »</b> puis <b>« Écran d’accueil »</b>.', 'Confirmez avec <b>Ajouter</b>.'] };
-    if (isAndroid) return { title: 'Installer WYKHT sur Android', steps: ['Ouvrez le menu <b>⋮</b> de votre navigateur.', 'Touchez <b>« Installer l’application »</b> (ou « Ajouter à l’écran d’accueil »).', 'Confirmez avec <b>Installer</b>.'] };
-    if (browser === 'chrome' || browser === 'edge' || browser === 'opera') return { title: 'Installer WYKHT sur ordinateur', steps: ['Cliquez sur l’icône <b>d’installation</b> à droite de la barre d’adresse.', 'Ou ouvrez le menu <b>⋮</b> puis <b>« Installer WYKHT »</b>.', 'Confirmez avec <b>Installer</b>.'] };
-    return { title: 'Installation non disponible', steps: ['Votre navigateur ne permet pas d’installer l’application.', 'Ouvrez <b>wykht.com</b> dans <b>Chrome</b> ou <b>Edge</b> pour installer WYKHT.'] };
+    var T = 'Installer WYKHT';
+    if (isIOS) {
+      var other = browser !== 'safari';
+      return { title: T + ' sur iPhone / iPad', steps: [other ? 'Pour de meilleurs résultats, ouvrez <b>wykht.com</b> dans <b>Safari</b> (ou utilisez le menu de votre navigateur).' : 'Ouvrez <b>wykht.com</b> dans <b>Safari</b>.', 'Touchez le bouton <b>Partager</b> ' + SHARE + ' dans la barre du navigateur.', 'Faites défiler puis touchez <b>« Sur l’écran d’accueil »</b>.', 'Touchez <b>Ajouter</b> : WYKHT apparaît comme une application.'], note: 'Les notifications nécessitent iOS 16.4 ou plus et l’application ajoutée à l’écran d’accueil.' };
+    }
+    if (browser === 'samsung') return { title: T + ' (Samsung Internet)', steps: ['Touchez le menu ' + MENU + ' en bas à droite.', 'Choisissez <b>« Ajouter la page à »</b> puis <b>« Écran d’accueil »</b>.', 'Confirmez avec <b>Ajouter</b>.'] };
+    if (browser === 'opera' && isAndroid) return { title: T + ' (Opera)', steps: ['Touchez le menu ' + DOTS + ' d’Opera.', 'Choisissez <b>« Ajouter à… »</b> puis <b>« Écran d’accueil »</b>.', 'Confirmez avec <b>Ajouter</b> : WYKHT s’ouvre ensuite comme une application.'] };
+    if (browser === 'firefox' && isAndroid) return { title: T + ' (Firefox)', steps: ['Touchez le menu ' + DOTS + ' de Firefox.', 'Choisissez <b>« Installer »</b> (ou « Ajouter à l’écran d’accueil »).', 'Confirmez avec <b>Ajouter</b>.'] };
+    if (isAndroid) return { title: T + ' sur Android', steps: ['Ouvrez le menu ' + DOTS + ' de votre navigateur.', 'Touchez <b>« Installer l’application »</b> (ou « Ajouter à l’écran d’accueil »).', 'Confirmez avec <b>Installer</b>.'] };
+    if (browser === 'safari') return { title: T + ' sur Mac', steps: ['Dans la barre de menus de Safari, ouvrez <b>Fichier</b>.', 'Choisissez <b>« Ajouter au Dock… »</b>.', 'Confirmez avec <b>Ajouter</b>.'], note: 'Nécessite Safari 17 ou plus (macOS Sonoma).' };
+    if (browser === 'firefox') return { title: 'Installation depuis Firefox', steps: ['Firefox pour ordinateur ne permet pas encore d’installer des applications web.', 'Pour installer WYKHT, ouvrez <b>wykht.com</b> dans <b>Chrome</b>, <b>Edge</b> ou <b>Opera</b>.', 'Vous pouvez aussi ajouter WYKHT à vos <b>favoris</b> pour le retrouver vite.'] };
+    if (browser === 'opera') return { title: T + ' (Opera)', steps: ['Cherchez l’icône <b>d’installation</b> à droite de la barre d’adresse d’Opera.', 'Si elle n’apparaît pas, ouvrez <b>wykht.com</b> dans <b>Chrome</b> ou <b>Edge</b> pour installer l’application.', 'Dans Opera, ajoutez aussi WYKHT à votre <b>Accès rapide</b>.'] };
+    return { title: T + ' sur ordinateur', steps: ['Cliquez sur l’icône <b>d’installation</b> à droite de la barre d’adresse.', 'Ou ouvrez le menu ' + DOTS + ' puis <b>« Installer WYKHT »</b>.', 'Confirmez avec <b>Installer</b>.'] };
   };
 
   var sheet = null;
   function css() {
     if (document.getElementById('wyk-pwa-css')) return;
     var s = document.createElement('style'); s.id = 'wyk-pwa-css';
-    s.textContent = '.wpw{--b:#fff;--i:#141923;--m:#687384;--l:#e6eaf0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}[data-theme=dark] .wpw{--b:#191f29;--i:#f5f7fb;--m:#a7b0bf;--l:#2b3441}' +
-      '.wpw-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}.wpw-ov.on{opacity:1}' +
-      '.wpw-sh{width:min(460px,100%);background:var(--b);color:var(--i);border-radius:26px 26px 0 0;padding:22px 22px calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(30px);transition:transform .35s cubic-bezier(.22,1,.36,1)}.wpw-ov.on .wpw-sh{transform:none}@media(min-width:600px){.wpw-ov{align-items:center}.wpw-sh{border-radius:26px}}' +
-      '.wpw-sh h3{margin:0 0 14px;font-size:18px;letter-spacing:-.01em}.wpw-sh ol{margin:0 0 18px;padding:0;list-style:none;counter-reset:s}.wpw-sh li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:14.5px;line-height:1.5;border-bottom:1px solid var(--l)}.wpw-sh li:last-child{border:0}.wpw-sh li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:rgba(232,25,44,.12);color:#e8192c;font-weight:800;font-size:13px;display:grid;place-items:center}' +
-      '.wpw-bt{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border:0;border-radius:14px;background:#e8192c;color:#fff;font:700 15px inherit;font-family:inherit;cursor:pointer}' +
-      '.wpw-bn{position:fixed;z-index:80;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 24px));transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:.4s cubic-bezier(.22,1,.36,1);display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:20px;background:var(--b);color:var(--i);border:1px solid var(--l);box-shadow:0 18px 44px rgba(0,0,0,.2)}.wpw-bn.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}@media(min-width:760px){.wpw-bn{bottom:24px;left:auto;right:24px;transform:translate(0,24px)}.wpw-bn.on{transform:none}}' +
-      '.wpw-bn img{width:44px;height:44px;border-radius:12px;flex:none}.wpw-bn div{flex:1;min-width:0;font-size:12.5px;color:var(--m);line-height:1.35}.wpw-bn b{display:block;color:var(--i);font-size:14px}' +
-      '.wpw-bn .go{flex:none;height:38px;padding:0 16px;border:0;border-radius:12px;background:#e8192c;color:#fff;font:700 13px inherit;font-family:inherit;cursor:pointer}.wpw-bn .x{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--m);font-size:20px;line-height:1;cursor:pointer}' +
-      '.wpw-up{position:fixed;z-index:2147482000;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.35s;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:16px;background:#141923;color:#fff;font-size:13.5px;font-weight:600;box-shadow:0 14px 36px rgba(0,0,0,.3);max-width:calc(100% - 24px)}.wpw-up.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.wpw-up button{border:0;border-radius:10px;height:34px;padding:0 14px;font:700 13px inherit;font-family:inherit;cursor:pointer;background:#e8192c;color:#fff}.wpw-up .x{background:transparent;color:#aab;padding:0 6px;font-size:18px}' +
+    s.textContent = '.wpw{--b:rgba(255,255,255,.86);--i:#1d1d1f;--m:#6e6e73;--l:rgba(60,60,67,.14);--c:rgba(120,120,128,.12);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}[data-theme=dark] .wpw{--b:rgba(34,34,38,.86);--i:#f5f5f7;--m:#a1a1a6;--l:rgba(255,255,255,.12);--c:rgba(255,255,255,.08)}' +
+      '.wpw-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .3s}.wpw-ov.on{opacity:1}' +
+      '.wpw-sh{width:min(480px,100%);background:var(--b);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);color:var(--i);border-radius:30px 30px 0 0;padding:10px 22px calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(40px);transition:transform .45s cubic-bezier(.22,1,.36,1);box-shadow:0 -20px 60px rgba(0,0,0,.25);max-height:92vh;overflow:auto}.wpw-ov.on .wpw-sh{transform:none}' +
+      '@media(min-width:600px){.wpw-ov{align-items:center}.wpw-sh{border-radius:30px;padding-top:24px}.wpw-gr{display:none}}' +
+      '.wpw-gr{display:block;width:38px;height:5px;border-radius:3px;background:var(--l);margin:0 auto 18px}' +
+      '.wpw-hd{display:flex;align-items:center;gap:14px;margin-bottom:18px}.wpw-hd img{width:56px;height:56px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.18);background:#fff}.wpw-hd h3{margin:0;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2}.wpw-hd p{margin:3px 0 0;font-size:13px;color:var(--m)}' +
+      '.wpw-sh ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:s;border-radius:18px;background:var(--c);overflow:hidden}.wpw-sh li{counter-increment:s;display:flex;gap:13px;align-items:flex-start;padding:13px 15px;font-size:14.5px;line-height:1.45}.wpw-sh li+li{border-top:1px solid var(--l)}' +
+      '.wpw-sh li:before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:#e8192c;color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center;margin-top:0}' +
+      '.wpw-nt{margin:0 2px 16px;font-size:12.5px;line-height:1.5;color:var(--m)}' +
+      '.wpw-bt{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border:0;border-radius:15px;background:#e8192c;color:#fff;font:600 16px inherit;font-family:inherit;cursor:pointer;transition:transform .15s}.wpw-bt:active{transform:scale(.98)}' +
+      '.wpw-bn{position:fixed;z-index:2147482000;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:min(430px,calc(100% - 20px));transform:translate(-50%,30px) scale(.97);opacity:0;pointer-events:none;transition:.5s cubic-bezier(.22,1,.36,1);display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px;border-radius:24px;background:var(--b);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);color:var(--i);border:1px solid var(--l);box-shadow:0 18px 50px rgba(0,0,0,.22)}.wpw-bn.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}' +
+      '@media(min-width:900px){.wpw-bn{bottom:24px;left:auto;right:24px;transform:translate(0,30px) scale(.97)}.wpw-bn.on{transform:none}}' +
+      '.wpw-bn img{width:46px;height:46px;border-radius:12px;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.16);background:#fff}.wpw-bn div{flex:1;min-width:0;font-size:12.5px;color:var(--m);line-height:1.35}.wpw-bn b{display:block;color:var(--i);font-size:14.5px;font-weight:700;letter-spacing:-.01em}' +
+      '.wpw-bn .go{flex:none;height:36px;padding:0 17px;border:0;border-radius:18px;background:#e8192c;color:#fff;font:600 13.5px inherit;font-family:inherit;cursor:pointer}.wpw-bn .x{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:var(--c);color:var(--m);font-size:17px;line-height:1;cursor:pointer}' +
+      '.wpw-up{position:fixed;z-index:2147482000;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.4s;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:30px;background:var(--b);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);color:var(--i);border:1px solid var(--l);box-shadow:0 14px 40px rgba(0,0,0,.22);font-size:13.5px;font-weight:600;white-space:nowrap}.wpw-up.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}' +
+      '.wpw-up button{height:34px;padding:0 15px;border:0;border-radius:17px;background:#e8192c;color:#fff;font:600 13px inherit;font-family:inherit;cursor:pointer}.wpw-up .x{width:30px;padding:0;background:var(--c);color:var(--m);font-size:17px}' +
       '@media(prefers-reduced-motion:reduce){.wpw-ov,.wpw-sh,.wpw-bn,.wpw-up{transition:none}}';
     document.head.appendChild(s);
   }
@@ -57,7 +81,7 @@
     css(); if (sheet) return;
     var g = App.guideSteps();
     sheet = document.createElement('div'); sheet.className = 'wpw wpw-ov'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
-    sheet.innerHTML = '<div class="wpw-sh"><h3>' + g.title + '</h3><ol>' + g.steps.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join('') + '</ol><button class="wpw-bt" type="button">J’ai compris</button></div>';
+    sheet.innerHTML = '<div class="wpw-sh"><i class="wpw-gr"></i><div class="wpw-hd"><img src="/favicon-192.png" alt=""><div><h3>' + g.title + '</h3><p>WYKHT · Boutique en ligne</p></div></div><ol>' + g.steps.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join('') + '</ol>' + (g.note ? '<p class="wpw-nt">' + g.note + '</p>' : '') + '<button class="wpw-bt" type="button">J’ai compris</button></div>';
     function close() { if (!sheet) return; var s = sheet; sheet = null; s.classList.remove('on'); setTimeout(function () { s.remove(); }, 260); }
     sheet.addEventListener('click', function (e) { if (e.target === sheet || e.target.className === 'wpw-bt') close(); });
     document.body.appendChild(sheet); requestAnimationFrame(function () { sheet.classList.add('on'); });
@@ -67,7 +91,7 @@
     if (standalone()) return Promise.resolve('installed');
     if (deferred) {
       var d = deferred; deferred = null;
-      return d.prompt().then(function () { return d.userChoice; }).then(function (c) { if (c && c.outcome === 'accepted') { LS.setItem('wyk-pwa-installed', '1'); } emit(); return c && c.outcome; }).catch(function () { emit(); return 'error'; });
+      return d.prompt().then(function () { return d.userChoice; }).then(function (c) { if (c && c.outcome === 'accepted') { justInstalled = true; } emit(); return c && c.outcome; }).catch(function () { emit(); return 'error'; });
     }
     App.showGuide(); return Promise.resolve('guide');
   };
@@ -76,18 +100,18 @@
   var banner = null, SHOP = /^\/(index\.html|categories|categorie|ebook|restolakay)?\/?$/i;
   function hideBanner() { if (banner) { var b = banner; banner = null; b.classList.remove('on'); setTimeout(function () { b.remove(); }, 450); } }
   function maybeBanner() {
-    if (!SHOP.test(location.pathname) || standalone() || LS.getItem('wyk-pwa-installed') === '1') return;
-    var until = +LS.getItem('wyk-pwa-dismiss') || 0; if (Date.now() < until) return;
-    var visits = +LS.getItem('wyk-pwa-visits') || 0; if (visits < 2) return;
-    var s = App.state(); if (!s.canPrompt && !isIOS) return;
+    if (banner || !SHOP.test(location.pathname)) return;
+    var s = App.state(); if (s.installedBefore || !(s.canPrompt || s.canGuide)) return;
+    var until = +LS.getItem('wyk-pwa-dismiss2') || 0; if (Date.now() < until) return;
     css(); banner = document.createElement('div'); banner.className = 'wpw wpw-bn'; banner.setAttribute('role', 'complementary');
-    banner.innerHTML = '<img src="/favicon-192.png" alt=""><div><b>Installer WYKHT</b>Accès rapide, comme une vraie application.</div><button class="go" type="button">Installer</button><button class="x" type="button" aria-label="Fermer">×</button>';
+    banner.innerHTML = '<img src="/favicon-192.png" alt=""><div><b>Installer WYKHT</b>Accès rapide, comme une vraie application.</div><button class="go" type="button">' + (s.canPrompt ? 'Installer' : 'Comment ?') + '</button><button class="x" type="button" aria-label="Fermer">×</button>';
     banner.querySelector('.go').onclick = function () { hideBanner(); App.install(); };
-    banner.querySelector('.x').onclick = function () { LS.setItem('wyk-pwa-dismiss', String(Date.now() + 30 * 864e5)); hideBanner(); };
+    banner.querySelector('.x').onclick = function () { LS.setItem('wyk-pwa-dismiss2', String(Date.now() + 3 * 864e5)); hideBanner(); };
     document.body.appendChild(banner); setTimeout(function () { if (banner) banner.classList.add('on'); }, 30);
   }
   try { if (!sessionStorage.getItem('wyk-pwa-seen')) { sessionStorage.setItem('wyk-pwa-seen', '1'); LS.setItem('wyk-pwa-visits', String((+LS.getItem('wyk-pwa-visits') || 0) + 1)); } } catch (e) {}
-  window.addEventListener('load', function () { setTimeout(maybeBanner, 14000); });
+  window.addEventListener('load', function () { setTimeout(maybeBanner, 7000); });
+  App.on(function () { if (banner && App.state().installedBefore) hideBanner(); });
 
   /* ---------- service worker + mises à jour ---------- */
   var userUpdate = false, upBar = null, lastCheck = 0;
@@ -143,4 +167,64 @@
     var o = { body: body || '', icon: '/favicon-192.png', badge: '/favicon-192.png', tag: tag || 'wyk', data: { url: url || '/compte' } };
     try { if (App.reg && App.reg.showNotification) App.reg.showNotification(title, o); else new Notification(title, o); } catch (e) {}
   };
+
+  /* ---------- hors connexion : indicateur, dernière synchronisation, gestion du stockage ---------- */
+  function hhmm(t) { try { return new Date(+t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  App.lastSync = function () { var t = LS.getItem('wyk-last-sync'); return t ? +t : 0; };
+  var offBar = null, syncWait = null;
+  function offStyle() {
+    if (document.getElementById('wpw-off-css')) return;
+    var s = document.createElement('style'); s.id = 'wpw-off-css';
+    s.textContent = '.wpw-off{position:fixed;z-index:2147482500;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);width:min(440px,calc(100% - 20px));padding:10px 16px;border-radius:16px;background:#141923;color:#fff;font:600 12.5px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.35);transition:transform .4s cubic-bezier(.22,1,.36,1);pointer-events:none}.wpw-off.on{transform:translate(-50%,0)}.wpw-off b{display:flex;align-items:center;gap:8px;font-size:13px}.wpw-off b:before{content:"";width:8px;height:8px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25)}.wpw-off.ok b:before{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}.wpw-off span{display:block;opacity:.75;font-weight:500;margin-top:2px}@media(prefers-reduced-motion:reduce){.wpw-off{transition:none}}';
+    document.head.appendChild(s);
+  }
+  function showOff(ok) {
+    offStyle();
+    if (!offBar) { offBar = document.createElement('div'); offBar.className = 'wpw-off'; offBar.setAttribute('role', 'status'); document.body.appendChild(offBar); }
+    var ls = App.lastSync();
+    offBar.className = 'wpw-off' + (ok ? ' ok' : '');
+    offBar.innerHTML = ok ? '<b>Connexion rétablie</b><span>Contenus actualisés' + (ls ? ' · ' + hhmm(ls) : '') + '</span>' : '<b>Vous êtes hors connexion</b><span>Vos contenus enregistrés restent disponibles' + (ls ? ' · Dernière synchronisation : ' + hhmm(ls) : '') + '</span>';
+    requestAnimationFrame(function () { offBar.classList.add('on'); });
+    if (ok) setTimeout(hideOff, 3200);
+  }
+  function hideOff() { if (offBar) offBar.classList.remove('on'); }
+  window.addEventListener('offline', function () { showOff(false); emit(); });
+  window.addEventListener('online', function () { App.refreshData().then(function () { showOff(true); emit(); }); });
+  if (navigator.onLine === false) window.addEventListener('load', function () { showOff(false); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d.type === 'SYNC') { LS.setItem('wyk-last-sync', String(d.t || Date.now())); if (syncWait) { syncWait('ok'); syncWait = null; } emit(); }
+    if (d.type === 'SYNC_FAIL' && syncWait) { syncWait('fail'); syncWait = null; }
+    if (d.type === 'CLEARED') emit();
+  });
+  function toSW(msg) { var c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) { c.postMessage(msg); return true; } return false; }
+  App.refreshData = function () {
+    return new Promise(function (res) {
+      if (!navigator.onLine || !toSW({ type: 'REFRESH_DATA' })) return res('fail');
+      syncWait = res; setTimeout(function () { if (syncWait) { syncWait('fail'); syncWait = null; } }, 12000);
+    });
+  };
+  App.clearCache = function () { return new Promise(function (res) { if (!toSW({ type: 'CLEAR_CACHES' })) return res(false); setTimeout(function () { res(true); }, 600); }); };
+  App.storageInfo = function () {
+    if (!navigator.storage || !navigator.storage.estimate) return Promise.resolve(null);
+    return navigator.storage.estimate().then(function (r) { return { usage: r.usage || 0, quota: r.quota || 0 }; }).catch(function () { return null; });
+  };
+  var _st = App.state; App.state = function () { var o = _st(); o.online = navigator.onLine !== false; o.lastSync = App.lastSync(); return o; };
+
+  /* ---------- Web Push (application fermée) : actif dès qu'une clé VAPID est renseignée ---------- */
+  /* window.WYK_VAPID = 'clé publique' (à définir dans /pwa-config.js ou dans la page) */
+  function b64(u) { var p = '='.repeat((4 - u.length % 4) % 4), s = (u + p).replace(/-/g, '+').replace(/_/g, '/'), r = atob(s), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+  function getDb() { return (window.WYK && window.WYK.ensureDb) ? window.WYK.ensureDb() : Promise.resolve(null); }
+  App.pushSupported = function () { return !!(window.WYK_VAPID && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); };
+  App.syncPush = function (on) {
+    if (!App.pushSupported() || !App.reg) return Promise.resolve('unsupported');
+    return App.reg.pushManager.getSubscription().then(function (sub) {
+      if (!on) { return sub ? getDb().then(function (db) { return db && db.from('push_subscriptions').delete().eq('endpoint', sub.endpoint); }).then(function () { return sub.unsubscribe(); }).then(function () { return 'off'; }) : 'off'; }
+      return (sub || App.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(window.WYK_VAPID) })).then(function (s) {
+        var j = s.toJSON(); return getDb().then(function (db) { if (!db) return 'nodb'; return db.auth.getSession().then(function (r) { var u = r && r.data && r.data.session && r.data.session.user; if (!u) return 'nouser';
+          return db.from('push_subscriptions').upsert({ user_id: u.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, user_agent: navigator.userAgent.slice(0, 200) }, { onConflict: 'endpoint' }).then(function () { return 'on'; }); }); });
+      });
+    }).catch(function () { return 'error'; });
+  };
+  var _sn = App.setNotif; App.setNotif = function (on) { return _sn(on).then(function (r) { if (r === 'on') App.syncPush(true); else if (r === 'off') App.syncPush(false); return r; }); };
 })();

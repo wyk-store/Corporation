@@ -11,15 +11,92 @@
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
   "theme_color": "#e8192c",
-  "categories": ["shopping", "lifestyle"],
+  "categories": [
+    "shopping",
+    "lifestyle"
+  ],
   "icons": [
-    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/favicon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Boutique", "short_name": "Boutique", "url": "/categories?source=shortcut", "icons": [{ "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Mes commandes", "short_name": "Commandes", "url": "/compte#ordersSection", "icons": [{ "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Mon compte", "short_name": "Compte", "url": "/compte", "icons": [{ "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" }] }
-  ]
+    {
+      "name": "Boutique",
+      "short_name": "Boutique",
+      "url": "/categories?source=shortcut",
+      "icons": [
+        {
+          "src": "/favicon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "short_name": "Notifs",
+      "url": "/notifications?source=shortcut",
+      "icons": [
+        {
+          "src": "/favicon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mes commandes",
+      "short_name": "Commandes",
+      "url": "/compte#ordersSection",
+      "icons": [
+        {
+          "src": "/favicon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Assistance",
+      "short_name": "Assistance",
+      "url": "/support?source=shortcut",
+      "icons": [
+        {
+          "src": "/favicon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://wykht.com/manifest.webmanifest"
+    }
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  }
 }

@@ -1,11 +1,12 @@
 /* WYKHT — Service Worker. Version : changez VERSION pour forcer une mise à jour chez tous les clients.
    Règles de sécurité : aucune donnée personnelle n'est mise en cache. Compte, commande, paiement, admin
    et toutes les requêtes API (Supabase) passent toujours par le réseau. */
-const VERSION = '1.1.0';
+const VERSION = '1.3.0';
 const STATIC = 'wyk-static-' + VERSION;
 const PAGES = 'wyk-pages-' + VERSION;
 const IMAGES = 'wyk-images-v1';
-const KEEP = [STATIC, PAGES, IMAGES];
+const DATA = 'wyk-data-v1';
+const KEEP = [STATIC, PAGES, IMAGES, DATA];
 const PRECACHE = [
   '/offline.html', '/manifest.webmanifest', '/favicon-192.png', '/favicon-512.png', '/apple-touch-icon.png',
   '/assets/brand/wyk-logo-secondaire-transparent.png', '/assets/brand/wyk-logo-secondaire-dark-transparent.png', '/assets/brand/wyk-logo.png'
@@ -27,8 +28,32 @@ self.addEventListener('activate', e => {
   })());
 });
 
+/* Données publiques du catalogue (produits, catégories) : réseau d'abord, copie locale si hors connexion. */
+const DATA_RX = /\/storage\/v1\/object\/public\/public-data\/[^/]+\.json$/;
+async function tellClients(msg) { for (const c of await self.clients.matchAll({ includeUncontrolled: true })) c.postMessage(msg); }
+async function dataFirst(req) {
+  const c = await caches.open(DATA);
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
+    const net = await fetch(req, { signal: ctl.signal }); clearTimeout(t);
+    if (net && net.ok) { await c.put(req.url, net.clone()); tellClients({ type: 'SYNC', t: Date.now() }); return net; }
+    throw 0;
+  } catch (_) {
+    const hit = await c.match(req.url);
+    if (hit) { tellClients({ type: 'OFFLINE_DATA' }); return hit; }
+    return Response.error();
+  }
+}
+async function refreshData() {
+  const c = await caches.open(DATA); let ok = false;
+  for (const k of await c.keys()) { try { const r = await fetch(k.url, { cache: 'reload' }); if (r && r.ok) { await c.put(k.url, r); ok = true; } } catch (_) {} }
+  tellClients({ type: ok ? 'SYNC' : 'SYNC_FAIL', t: Date.now() });
+}
+
 self.addEventListener('message', e => {
   const d = e.data || {};
+  if (d.type === 'REFRESH_DATA') e.waitUntil(refreshData());
+  if (d.type === 'CLEAR_CACHES') e.waitUntil((async () => { for (const n of [PAGES, IMAGES, DATA]) await caches.delete(n); tellClients({ type: 'CLEARED' }); })());
   if (d.type === 'SKIP_WAITING') self.skipWaiting();
   if (d.type === 'GET_VERSION' && e.source) e.source.postMessage({ type: 'VERSION', version: VERSION });
 });
@@ -47,7 +72,7 @@ async function navigate(e) {
   }
   try {
     const net = (await e.preloadResponse) || await fetch(req);
-    if (net && net.ok && net.type === 'basic') { const copy = net.clone(); caches.open(PAGES).then(c => c.put(req, copy)).then(() => trim(PAGES, 40)).catch(() => {}); }
+    if (net && net.ok && net.type === 'basic') { const copy = net.clone(); caches.open(PAGES).then(c => c.put(req, copy)).then(() => trim(PAGES, 60)).catch(() => {}); }
     return net;
   } catch (_) {
     return (await caches.match(req, { ignoreSearch: true })) || offlinePage();
@@ -67,6 +92,7 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') { e.respondWith(navigate(e)); return; }
   if (url.origin !== location.origin) {
     /* uniquement les photos publiques de produits ; tout le reste (API, auth, paiement) n'est jamais intercepté */
+    if (DATA_RX.test(url.pathname)) { e.respondWith(dataFirst(req)); return; }
     if (req.destination === 'image' && /\/storage\/v1\/object\/public\//.test(url.pathname)) e.respondWith(swr(req, IMAGES, 150));
     return;
   }
@@ -74,6 +100,16 @@ self.addEventListener('fetch', e => {
   if (/^\/(assets|og)\//.test(url.pathname) || /\.(png|jpe?g|webp|gif|svg|ico|woff2?|css|js|webmanifest)$/i.test(url.pathname)) {
     e.respondWith(swr(req, STATIC, 120));
   }
+});
+
+/* Notifications Push (application fermée) : envoyées par la fonction send-push de Supabase */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'WYKHT', {
+    body: d.body || '', icon: '/favicon-192.png', badge: '/favicon-192.png',
+    tag: d.tag || 'wyk', data: { url: d.url || '/notifications' }
+  }));
 });
 
 /* Clic sur une notification : ouvre la bonne page de l'application */
