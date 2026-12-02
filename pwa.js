@@ -2,7 +2,7 @@
    API publique : window.WYKApp (utilisée par la page « Mon compte »). */
 (function () {
   'use strict';
-  var VERSION = '1.3.0';
+  var VERSION = '1.4.0';
   var LS = (function () { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return localStorage; } catch (e) { return { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} }; } })();
   var ua = navigator.userAgent || '';
   var App = window.WYKApp = { version: VERSION, updateReady: false, reg: null };
@@ -250,4 +250,60 @@
       ['Notifications'].concat([notif[1], notif[0]])
     ];
   };
+
+  /* ---------- bannière de notification dans le site (style iOS) ---------- */
+  var ibQ = [], ibOn = false, ibIds = {};
+  function ibCss() {
+    if (document.getElementById('wpw-ib-css')) return;
+    var s = document.createElement('style'); s.id = 'wpw-ib-css';
+    s.textContent = '.wpw-ib{position:fixed;z-index:2147483200;left:50%;top:calc(10px + env(safe-area-inset-top,0px));width:min(420px,calc(100% - 20px));transform:translate(-50%,-150%);transition:transform .55s cubic-bezier(.22,1,.36,1);display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:start;padding:13px 14px;border-radius:24px;background:rgba(250,250,252,.82);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);color:#1d1d1f;border:1px solid rgba(60,60,67,.12);box-shadow:0 22px 60px -16px rgba(0,0,0,.4);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}' +
+      '[data-theme=dark] .wpw-ib{background:rgba(44,44,46,.84);color:#f5f5f7;border-color:rgba(255,255,255,.12)}' +
+      '.wpw-ib.on{transform:translate(-50%,0)}.wpw-ib img{grid-row:1/4;width:40px;height:40px;border-radius:10px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}' +
+      '.wpw-ib .h{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;letter-spacing:.01em;text-transform:uppercase;opacity:.55}' +
+      '.wpw-ib b{display:block;margin-top:2px;font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.3}' +
+      '.wpw-ib p{margin:2px 0 0;font-size:14px;line-height:1.35;opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+      '.wpw-ib .rp{grid-column:2;justify-self:start;margin-top:9px;height:30px;padding:0 14px;border:0;border-radius:15px;background:#e8192c;color:#fff;font:600 13px inherit;font-family:inherit;cursor:pointer}' +
+      '@media(prefers-reduced-motion:reduce){.wpw-ib{transition:none}}';
+    document.head.appendChild(s);
+  }
+  function ibShow(n) {
+    if (!n || (n.id && ibIds[n.id])) return; if (n.id) ibIds[n.id] = 1;
+    if (/^\/notifications/.test(location.pathname)) return;
+    if (n.kind === 'message' && /^\/support/.test(location.pathname)) return;
+    ibQ.push(n); ibNext();
+  }
+  function ibNext() {
+    if (ibOn || !ibQ.length || document.visibilityState !== 'visible') return;
+    var n = ibQ.shift(); ibOn = true; ibCss();
+    var el = document.createElement('div'); el.className = 'wpw-ib'; el.setAttribute('role', 'status');
+    var msg = n.kind === 'message';
+    el.innerHTML = '<img src="/favicon-192.png" alt=""><div class="h"><span>WYKHT</span><span>maintenant</span></div><div><b></b><p></p></div>' + (msg ? '<button class="rp" type="button">Répondre</button>' : '');
+    el.querySelector('b').textContent = n.title || 'WYKHT'; el.querySelector('p').textContent = n.body || '';
+    document.body.appendChild(el); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
+    var tm = setTimeout(close, 5800);
+    function close() { clearTimeout(tm); el.classList.remove('on'); setTimeout(function () { el.remove(); ibOn = false; ibNext(); }, 520); }
+    function go(u) { close(); try { if (n.id) getDb().then(function (db) { db && db.from('notifications').update({ read: true }).eq('id', n.id).then(function () { if (window.WYK && WYK.notifRefresh) WYK.notifRefresh(); }); }); } catch (e) {} location.href = u; }
+    el.addEventListener('click', function (e) { if (e.target.closest('.rp')) { go('/support?reply=1'); return; } go((n.url && /^(\/(?!\/)|https:\/\/)/.test(n.url)) ? n.url : '/notifications'); });
+    var y0 = null; el.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; clearTimeout(tm); }, { passive: true });
+    el.addEventListener('touchmove', function (e) { if (y0 === null) return; var d = Math.min(0, e.touches[0].clientY - y0); el.style.transform = 'translate(-50%,' + d + 'px)'; }, { passive: true });
+    el.addEventListener('touchend', function (e) { if (y0 === null) return; var d = e.changedTouches[0].clientY - y0; y0 = null; el.style.transform = ''; if (d < -30) close(); else tm = setTimeout(close, 3000); });
+  }
+  function ibStart() {
+    if (!window.WYK || !WYK.ensureDb) return;
+    WYK.ensureDb().then(function (db) {
+      if (!db) return;
+      db.auth.getSession().then(function (r) {
+        var u = r && r.data && r.data.session && r.data.session.user; if (!u) return;
+        var key = 'wyk-ib-' + u.id, since = +LS.getItem(key) || (Date.now() - 2 * 864e5);
+        db.from('notifications').select('id,kind,stage,title,body,url,created_at').eq('user_id', u.id).eq('read', false).gt('created_at', new Date(since).toISOString()).order('created_at', { ascending: true }).limit(3).then(function (res) {
+          LS.setItem(key, String(Date.now()));
+          ((res && res.data) || []).forEach(ibShow);
+        });
+        try { db.channel('wyk-ib-' + u.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + u.id }, function (p) { LS.setItem(key, String(Date.now())); ibShow(p.new); }).subscribe(); } catch (e) {}
+      });
+    }).catch(function () {});
+  }
+  window.addEventListener('load', function () { setTimeout(ibStart, 1200); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'PUSH') ibShow(e.data.n); });
+  document.addEventListener('visibilitychange', ibNext);
 })();

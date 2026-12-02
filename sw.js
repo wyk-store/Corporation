@@ -1,7 +1,7 @@
 /* WYKHT — Service Worker. Version : changez VERSION pour forcer une mise à jour chez tous les clients.
    Règles de sécurité : aucune donnée personnelle n'est mise en cache. Compte, commande, paiement, admin
    et toutes les requêtes API (Supabase) passent toujours par le réseau. */
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const STATIC = 'wyk-static-' + VERSION;
 const PAGES = 'wyk-pages-' + VERSION;
 const IMAGES = 'wyk-images-v1';
@@ -106,16 +106,27 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'WYKHT', {
-    body: d.body || '', icon: '/favicon-192.png', badge: '/favicon-192.png',
-    tag: d.tag || 'wyk', data: { url: d.url || '/notifications' }
-  }));
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // application ouverte et visible : la bannière du site s'en charge, pas de doublon système
+    if (wins.some(c => c.visibilityState === 'visible')) { wins.forEach(c => c.postMessage({ type: 'PUSH', n: d })); return; }
+    const isMsg = d.kind === 'message', isOrd = d.kind === 'order';
+    await self.registration.showNotification(d.title || 'WYKHT', {
+      body: d.body || '', icon: '/favicon-192.png', badge: '/favicon-192.png',
+      tag: d.tag || 'wyk', renotify: true, timestamp: Date.now(), vibrate: [120, 60, 120],
+      actions: isMsg ? [{ action: 'reply', title: 'Répondre' }] : isOrd ? [{ action: 'open', title: 'Suivre ma commande' }] : [],
+      data: { url: isMsg ? '/support' : (d.url || '/notifications'), kind: d.kind || 'info', id: d.id || null }
+    });
+    if (self.navigator && navigator.setAppBadge) { try { navigator.setAppBadge(1); } catch (_) {} }
+  })());
 });
 
 /* Clic sur une notification : ouvre la bonne page de l'application */
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const target = (e.notification.data && e.notification.data.url) || '/compte';
+  const dd = e.notification.data || {};
+  let target = dd.url || '/compte';
+  if (e.action === 'reply') target = '/support?reply=1';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     for (const c of list) { if ('focus' in c) { c.navigate(target).catch(() => {}); return c.focus(); } }
     return self.clients.openWindow(target);

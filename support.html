@@ -624,7 +624,7 @@ function start(){
       var q=new URLSearchParams(location.search);
       return db.from('orders').select('id,order_ref,created_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(20).then(function(o){
         orders=(o&&o.data)||[];if(q.get('order')){topic='commande';$('spOrd').dataset.sel=q.get('order')}else if(TOPICS.some(function(t){return t[0]===q.get('t')}))topic=q.get('t');
-        topics();return load()}).then(function(){
+        topics();if(q.get('reply'))setTimeout(function(){$('spIn').focus()},500);return load()}).then(function(){
         try{ch=db.channel('wyk-sp-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'order_messages',filter:'user_id=eq.'+uid},function(p){
           var m=p.new;if(p.eventType==='DELETE'){var id=p.old&&p.old.id;msgs=msgs.filter(function(x){return x.id!==id})}
           else if(m){var i=-1;msgs.forEach(function(x,k){if(x.id===m.id)i=k});if(i>-1)Object.assign(msgs[i],m);else msgs.push(m)}
