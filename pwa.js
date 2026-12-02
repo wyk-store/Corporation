@@ -6,7 +6,7 @@
   var LS = (function () { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return localStorage; } catch (e) { return { getItem: function () { return null; }, setItem: function () {}, removeItem: function () {} }; } })();
   var ua = navigator.userAgent || '';
   var App = window.WYKApp = { version: VERSION, updateReady: false, reg: null };
-  var deferred = null, listeners = [];
+  var deferred = window.__wykBIP || null, listeners = [], bipWait = [];
 
   function emit() { listeners.forEach(function (f) { try { f(App.state()); } catch (e) {} }); try { window.dispatchEvent(new CustomEvent('wyk:pwa')); } catch (e) {} }
   App.on = function (f) { listeners.push(f); };
@@ -30,7 +30,7 @@
     return { installed: inst, installedBefore: inst || relInstalled || justInstalled, canPrompt: !!deferred, canGuide: App.canInstallAnywhere(), platform: App.platform, browser: browser, updateReady: App.updateReady, version: VERSION, sw: 'serviceWorker' in navigator };
   };
 
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; relInstalled = false; justInstalled = false; try { LS.removeItem('wyk-pwa-installed'); } catch (x) {} emit(); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; window.__wykBIP = e; bipWait.splice(0).forEach(function (f) { f(true); }); relInstalled = false; justInstalled = false; try { LS.removeItem('wyk-pwa-installed'); } catch (x) {} emit(); });
   window.addEventListener('appinstalled', function () { deferred = null; justInstalled = true; hideBanner(); emit(); });
   window.addEventListener('load', detectRelated);
   try { matchMedia('(display-mode: standalone)').addEventListener('change', emit); } catch (e) {}
@@ -66,6 +66,7 @@
       '.wpw-hd{display:flex;align-items:center;gap:14px;margin-bottom:18px}.wpw-hd img{width:56px;height:56px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.18);background:#fff}.wpw-hd h3{margin:0;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2}.wpw-hd p{margin:3px 0 0;font-size:13px;color:var(--m)}' +
       '.wpw-sh ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:s;border-radius:18px;background:var(--c);overflow:hidden}.wpw-sh li{counter-increment:s;display:flex;gap:13px;align-items:flex-start;padding:13px 15px;font-size:14.5px;line-height:1.45}.wpw-sh li+li{border-top:1px solid var(--l)}' +
       '.wpw-sh li:before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:#e8192c;color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center;margin-top:0}' +
+      '.wpw-ok{margin:0 0 14px;padding:22px;border-radius:18px;background:rgba(52,199,89,.14);color:#1f9d48;text-align:center;font-size:16px;font-weight:700}' +
       '.wpw-nt{margin:0 2px 16px;font-size:12.5px;line-height:1.5;color:var(--m)}' +
       '.wpw-bt{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border:0;border-radius:15px;background:#e8192c;color:#fff;font:600 16px inherit;font-family:inherit;cursor:pointer;transition:transform .15s}.wpw-bt:active{transform:scale(.98)}' +
       '.wpw-bn{position:fixed;z-index:2147482000;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:min(430px,calc(100% - 20px));transform:translate(-50%,30px) scale(.97);opacity:0;pointer-events:none;transition:.5s cubic-bezier(.22,1,.36,1);display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px;border-radius:24px;background:var(--b);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);color:var(--i);border:1px solid var(--l);box-shadow:0 18px 50px rgba(0,0,0,.22)}.wpw-bn.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}' +
@@ -79,6 +80,8 @@
   }
   App.showGuide = function () {
     css(); if (sheet) return;
+    var onInst = function () { if (!sheet) return; var b = sheet.querySelector('.wpw-bt'); sheet.querySelector('ol').outerHTML = '<div class="wpw-ok">✓ WYKHT est installée</div>'; if (b) b.textContent = 'Terminé'; };
+    window.addEventListener('appinstalled', onInst, { once: true });
     var g = App.guideSteps();
     sheet = document.createElement('div'); sheet.className = 'wpw wpw-ov'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
     sheet.innerHTML = '<div class="wpw-sh"><i class="wpw-gr"></i><div class="wpw-hd"><img src="/favicon-192.png" alt=""><div><h3>' + g.title + '</h3><p>WYKHT · Boutique en ligne</p></div></div><ol>' + g.steps.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join('') + '</ol>' + (g.note ? '<p class="wpw-nt">' + g.note + '</p>' : '') + '<button class="wpw-bt" type="button">J’ai compris</button></div>';
@@ -89,13 +92,17 @@
   /* Lance la vraie invite d'installation quand le navigateur la fournit ; sinon affiche le guide adapté. */
   App.install = function () {
     if (standalone()) return Promise.resolve('installed');
-    if (deferred) {
-      var d = deferred; deferred = null;
+    function go() {
+      var d = deferred; deferred = null; window.__wykBIP = null;
       return d.prompt().then(function () { return d.userChoice; }).then(function (c) { if (c && c.outcome === 'accepted') { justInstalled = true; } emit(); return c && c.outcome; }).catch(function () { emit(); return 'error'; });
     }
-    App.showGuide(); return Promise.resolve('guide');
+    if (deferred) return go();
+    /* le navigateur peut proposer l'installation directe quelques instants après le chargement : on l'attend brièvement */
+    return new Promise(function (res) {
+      var done = false, t = setTimeout(function () { if (done) return; done = true; App.showGuide(); res('guide'); }, 2200);
+      bipWait.push(function () { if (done) return; done = true; clearTimeout(t); go().then(res); });
+    });
   };
-
   /* ---------- bandeau discret sur la boutique ---------- */
   var banner = null, SHOP = /^\/(index\.html|categories|categorie|ebook|restolakay)?\/?$/i;
   function hideBanner() { if (banner) { var b = banner; banner = null; b.classList.remove('on'); setTimeout(function () { b.remove(); }, 450); } }
@@ -227,4 +234,20 @@
     }).catch(function () { return 'error'; });
   };
   var _sn = App.setNotif; App.setNotif = function (on) { return _sn(on).then(function (r) { if (r === 'on') App.syncPush(true); else if (r === 'off') App.syncPush(false); return r; }); };
+
+  /* ---------- compatibilité (affichée dans Mon compte > Application) ---------- */
+  var BNAME = { chrome: 'Chrome', edge: 'Edge', opera: 'Opera', samsung: 'Samsung Internet', firefox: 'Firefox', safari: 'Safari', other: 'Navigateur' };
+  var PNAME = { ios: 'iPhone / iPad', android: 'Android', desktop: 'ordinateur' };
+  App.compat = function () {
+    var st = App.state(), sw = 'serviceWorker' in navigator, ctl = sw && !!navigator.serviceWorker.controller;
+    var inst = st.installed ? ['ok', 'Application déjà ouverte en mode installé'] : st.canPrompt ? ['ok', 'Installation directe disponible'] : st.canGuide ? ['mid', 'Via le menu de votre navigateur'] : ['no', 'Non prise en charge par ce navigateur'];
+    var notif = !App.notifSupported() ? ['no', 'Non prises en charge'] : (App.platform === 'ios' && !st.installed) ? ['mid', 'Ajoutez d’abord WYKHT à l’écran d’accueil'] : App.pushSupported() ? ['ok', 'Alertes, même application fermée'] : ['mid', 'Alertes quand l’application est ouverte'];
+    return [
+      ['Navigateur', BNAME[browser] + ' · ' + PNAME[App.platform], 'ok'],
+      ['Connexion sécurisée', location.protocol === 'https:' || location.hostname === 'localhost' ? 'HTTPS actif' : 'HTTPS requis', location.protocol === 'https:' || location.hostname === 'localhost' ? 'ok' : 'no'],
+      ['Installation'].concat([inst[1], inst[0]]),
+      ['Mode hors connexion', !sw ? 'Non pris en charge' : ctl ? 'Prêt' : 'En préparation (rechargez la page)', !sw ? 'no' : ctl ? 'ok' : 'mid'],
+      ['Notifications'].concat([notif[1], notif[0]])
+    ];
+  };
 })();

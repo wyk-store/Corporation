@@ -224,7 +224,7 @@ header{position:sticky;top:0;z-index:90;background:var(--glass);backdrop-filter:
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WYKHT"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/pwa-config.js" defer></script><script src="/pwa.js" defer></script>
+<script>window.__wykBIP=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__wykBIP=e})</script><script src="/pwa-config.js" defer></script><script src="/pwa.js" defer></script>
 </head>
 <body class="no-js">
 <!--PGSK--><style>#pgsk{position:fixed;inset:0;z-index:2147483000;background:#f4f3ef;transition:opacity .5s ease,visibility .5s;overflow:hidden}#pgsk.dk{background:#0d0d0c}#pgsk.off{opacity:0;visibility:hidden;pointer-events:none}
