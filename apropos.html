@@ -614,6 +614,7 @@ select.form-input{cursor:pointer}
     </button>
   </div>
   <div id="annoncesContainer"></div>
+  <div style="text-align:center;margin-top:18px"><a href="/notifications" style="display:inline-block;padding:12px 24px;border-radius:30px;background:linear-gradient(135deg,#e8192c,#ff4b5c);color:#fff;font-weight:700;font-size:.85rem;text-decoration:none">Découvrir toutes les actualités</a></div>
 </div>
 
 <div class="sec-divider reveal"></div>
@@ -1098,6 +1099,19 @@ function openEdit(section) {
         '<input class="form-input" id="annTitle" placeholder="Ex: -20% sur les sneakers !">'+
         '<label class="form-lbl">Description</label>'+
         '<textarea class="form-input" id="annText" rows="3" placeholder="Détails…"></textarea>'+
+        '<label class="form-lbl">Image de couverture (lien https, facultatif)</label>'+
+        '<input class="form-input" id="annCover" placeholder="https://…">'+
+        '<label class="form-lbl">Bouton « En savoir plus » : lien (facultatif)</label>'+
+        '<input class="form-input" id="annLink" placeholder="/categories ou https://…">'+
+        '<label class="form-lbl">Texte du bouton</label>'+
+        '<input class="form-input" id="annLabel" value="En savoir plus">'+
+        '<label class="form-lbl">Affichée jusqu’au (facultatif)</label>'+
+        '<input class="form-input" id="annEnd" type="date">'+
+        '<div style="display:grid;gap:9px;margin:14px 0 4px;font-size:.85rem">'+
+        '<label style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="annPin"> Épingler en haut</label>'+
+        '<label style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="annImp"> Importante</label>'+
+        '<label style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="annCenter" checked> Afficher dans le centre de notifications</label>'+
+        '<label style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="annAbout" checked> Afficher dans À propos</label></div>'+
         '<label class="form-lbl">Date affichée</label>'+
         '<input class="form-input" id="annDate" value="'+new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'})+'">'+
         '<button class="btn-save" id="btnSave" onclick="saveAnnonce()"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 13l4 4L19 7"/></svg>Publier</button>'; break;
@@ -1191,7 +1205,7 @@ var ANN_TYPES = {
 async function loadAnnonces() {
   try {
     var timeout=new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},10000)});
-    var res=await Promise.race([db.from('announcements').select('*').eq('active',true).order('created_at',{ascending:false}).limit(6),timeout]);
+    var res=await Promise.race([db.from('announcements').select('*').eq('active',true).eq('show_in_about',true).lte('starts_at',new Date().toISOString()).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('pinned',{ascending:false}).order('created_at',{ascending:false}).limit(3),timeout]);
     if(res.error) throw res.error;
     var data=res.data;
     annonces = (data||[]).map(function(a){
@@ -1263,7 +1277,14 @@ async function saveAnnonce() {
   if(!title){showToast('Titre requis !','err');return;}
   var btn=document.getElementById('btnSave'); btn.classList.add('loading');
   try {
-    var res = await db.from('announcements').insert([{title:title,type:type,description:text,active:true}]).select().single();
+    function sv(i){var e=document.getElementById(i);return e?e.value.trim():''}
+    function ck(i){var e=document.getElementById(i);return !!(e&&e.checked)}
+    function okUrl(u){return !u||/^(\/(?!\/)|https:\/\/)/.test(u)}
+    var cover=sv('annCover'),link=sv('annLink');
+    if(!okUrl(cover)||!okUrl(link)){showToast('Les liens doivent commencer par / ou https://','err');btn.classList.remove('loading');return}
+    var endV=sv('annEnd');
+    var row={title:title,type:type,description:text,active:true,cover_url:cover||null,link_url:link||null,link_label:sv('annLabel')||'En savoir plus',pinned:ck('annPin'),important:ck('annImp'),show_in_center:ck('annCenter'),show_in_about:ck('annAbout'),ends_at:endV?new Date(endV+'T23:59:59').toISOString():null};
+    var res = await db.from('announcements').insert([row]).select().single();
     if(res.error) throw res.error;
     annonces.unshift({id:res.data.id,type:type,title:title,text:text,date:date});
     renderAnnonces(); closeModal(); showToast('Annonce publiée');
