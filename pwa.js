@@ -182,17 +182,20 @@
   function offStyle() {
     if (document.getElementById('wpw-off-css')) return;
     var s = document.createElement('style'); s.id = 'wpw-off-css';
-    s.textContent = '.wpw-off{position:fixed;z-index:2147482500;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);width:min(440px,calc(100% - 20px));padding:10px 16px;border-radius:16px;background:#141923;color:#fff;font:600 12.5px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.35);transition:transform .4s cubic-bezier(.22,1,.36,1);pointer-events:none}.wpw-off.on{transform:translate(-50%,0)}.wpw-off b{display:flex;align-items:center;gap:8px;font-size:13px}.wpw-off b:before{content:"";width:8px;height:8px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25)}.wpw-off.ok b:before{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}.wpw-off span{display:block;opacity:.75;font-weight:500;margin-top:2px}@media(prefers-reduced-motion:reduce){.wpw-off{transition:none}}';
+    s.textContent = '.wpw-off{position:fixed;z-index:2147482500;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-24px) scale(.82);opacity:0;display:flex;align-items:center;gap:8px;padding:8px 15px 8px 11px;border-radius:999px;background:rgba(28,28,30,.78);-webkit-backdrop-filter:saturate(1.8) blur(18px);backdrop-filter:saturate(1.8) blur(18px);color:#fff;font:600 13px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.01em;box-shadow:0 8px 28px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.14);transition:transform .5s cubic-bezier(.32,1.3,.4,1),opacity .3s;pointer-events:none;white-space:nowrap}'
+      + '.wpw-off.on{transform:translate(-50%,0) scale(1);opacity:1}.wpw-off svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
+      + '.wpw-off.ok svg{stroke:#30d158}.wpw-off:not(.ok) svg{stroke:#ff9f0a}@media(prefers-reduced-motion:reduce){.wpw-off{transition:opacity .2s}}';
     document.head.appendChild(s);
   }
+  var offT = null;
   function showOff(ok) {
     offStyle();
-    if (!offBar) { offBar = document.createElement('div'); offBar.className = 'wpw-off'; offBar.setAttribute('role', 'status'); document.body.appendChild(offBar); }
-    var ls = App.lastSync();
+    if (!offBar) { offBar = document.createElement('div'); offBar.setAttribute('role', 'status'); offBar.setAttribute('aria-live', 'polite'); document.body.appendChild(offBar); }
     offBar.className = 'wpw-off' + (ok ? ' ok' : '');
-    offBar.innerHTML = ok ? '<b>Connexion rétablie</b><span>Contenus actualisés' + (ls ? ' · ' + hhmm(ls) : '') + '</span>' : '<b>Vous êtes hors connexion</b><span>Vos contenus enregistrés restent disponibles' + (ls ? ' · Dernière synchronisation : ' + hhmm(ls) : '') + '</span>';
-    requestAnimationFrame(function () { offBar.classList.add('on'); });
-    if (ok) setTimeout(hideOff, 3200);
+    offBar.innerHTML = ok ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Connexion rétablie' : '<svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 4-2.6M22 8.8a15 15 0 0 0-9-3.7M5 12.9a10 10 0 0 1 2.9-1.8M19 12.9a10 10 0 0 0-3.1-1.9M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg>Hors connexion';
+    clearTimeout(offT);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { offBar.classList.add('on'); }); });
+    offT = setTimeout(hideOff, ok ? 2600 : 3800);
   }
   function hideOff() { if (offBar) offBar.classList.remove('on'); }
   window.addEventListener('offline', function () { showOff(false); emit(); });
