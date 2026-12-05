@@ -12,7 +12,7 @@ const PRECACHE = [
   '/assets/brand/wyk-logo-secondaire-transparent.png', '/assets/brand/wyk-logo-secondaire-dark-transparent.png', '/assets/brand/wyk-logo.png'
 ];
 /* Pages privées ou sensibles : toujours le réseau, jamais le cache. */
-const PRIVATE = /^\/(compte|commande|panier|profil|notifications|support|admin|manager|employe|payment)(\/|$|\.html)/i;
+const PRIVATE = /^\/(compte|commande|panier|profil|notifications|support|admin|command-wyk-k7x2q9|manager|employe|payment)(\/|$|\.html)/i;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(STATIC).then(c => Promise.all(PRECACHE.map(u => c.add(u).catch(() => {})))));

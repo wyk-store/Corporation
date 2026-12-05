@@ -237,11 +237,11 @@ select.form-input{cursor:pointer}
     <div class="auth-err" id="authErr">Identifiant ou mot de passe incorrect</div>
     <div class="finput">
       <svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-      <input type="text" id="authEmail" placeholder="Identifiant">
+      <input type="text" id="authEmail" name="x-id" placeholder="Identifiant" readonly autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore>
     </div>
     <div class="finput">
       <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path stroke-linecap="round" d="M7 11V7a5 5 0 0110 0v4"/></svg>
-      <input type="password" id="authPw" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')doLogin()">
+      <input type="password" id="authPw" name="x-pw" placeholder="Mot de passe" readonly autocomplete="new-password" data-lpignore="true" data-1p-ignore onkeydown="if(event.key==='Enter')doLogin()">
     </div>
     <button class="btn-login" id="btnLogin" onclick="doLogin()">Se connecter</button>
   </div>
@@ -736,6 +736,10 @@ document.addEventListener('keydown',function(e){
 // INIT
 // ══════════════════════════════════════════
 checkExistingSession();
+</script>
+<script>/* anti-suggestion : noms uniques à chaque chargement + champs activés au toucher (le navigateur ne propose plus d'identifiant mémorisé) */
+(function(){function go(){['authEmail','authPw'].forEach(function(id){var e=document.getElementById(id);if(!e)return;e.name='f'+Math.random().toString(36).slice(2,10);e.value='';e.setAttribute('autocomplete',id==='authPw'?'new-password':'off');var un=function(){e.removeAttribute('readonly');e.removeEventListener('focus',un);e.removeEventListener('pointerdown',un)};e.addEventListener('focus',un);e.addEventListener('pointerdown',un)})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();window.addEventListener('pageshow',function(e){if(e.persisted)go()})})();
 </script>
 </body>
 </html>
