@@ -994,6 +994,29 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
 [data-theme="dark"] .atabs,[data-theme="dark"] #viewDashboard .card{background:rgba(34,34,40,.62)!important;border-color:rgba(255,255,255,.1)!important}
 [data-theme="dark"] .atabs button[aria-selected=true]{color:#fff!important}
 </style>
+<style id="wyk-compte-v22">
+.fold{margin:0 14px 6px;border-radius:22px;background:var(--surface);border:1px solid rgba(127,127,127,.16);box-shadow:0 8px 24px rgba(20,20,40,.06);overflow:hidden}
+.fold>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;font-weight:700;font-size:.92rem;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.fold>summary::-webkit-details-marker{display:none}.fold>summary:active{background:rgba(127,127,127,.1)}
+.fold .fl{flex:1}.fold summary em{font-style:normal;font-weight:600;font-size:.78rem;opacity:.6}
+.fold .fth{display:flex}.fold .fth img{width:28px;height:28px;border-radius:9px;object-fit:cover;margin-left:-9px;border:2px solid var(--surface)}.fold[open] .fth{display:none}
+.fold .fc{width:18px;height:18px;flex:none;opacity:.55;transition:transform .3s cubic-bezier(.22,1,.36,1)}.fold[open] .fc{transform:rotate(180deg)}
+.fold.empty{background:none;border:0;box-shadow:none;overflow:visible}.fold.empty>summary{display:none}
+.fold>.mini-list{padding:4px 10px 12px}
+.fold[open]>.mini-list{animation:foldIn .3s cubic-bezier(.22,1,.36,1)}@keyframes foldIn{from{opacity:0;transform:translateY(-6px)}}
+/* ---------- mode sombre premium ---------- */
+[data-theme="dark"] body{background:radial-gradient(90% 38% at 15% 0,rgba(232,25,44,.14),transparent 70%),radial-gradient(70% 30% at 100% 22%,rgba(70,90,255,.1),transparent 70%),#0d0e12!important}
+[data-theme="dark"] #viewDashboard .card,[data-theme="dark"] .fold,[data-theme="dark"] #pvS,[data-theme="dark"] #supportSection .sup-go,[data-theme="dark"] #viewDashboard .faq,[data-theme="dark"] #viewDashboard .sup-how{background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 34px rgba(0,0,0,.4)!important;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+[data-theme="dark"] .atabs{background:rgba(24,25,31,.7)!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.5)!important}
+[data-theme="dark"] .atabs button{color:rgba(255,255,255,.62)!important}
+[data-theme="dark"] .atabs button[aria-selected=true]{color:#fff!important}
+[data-theme="dark"] #viewDashboard .profile-top-row{background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 44px rgba(0,0,0,.5)!important}
+[data-theme="dark"] #viewDashboard .profile-top-row::after{background:linear-gradient(120deg,rgba(255,255,255,.1),transparent 40%)}
+[data-theme="dark"] .mini-item{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:none!important}
+[data-theme="dark"] .sec-lbl,[data-theme="dark"] .sec-lbl span{color:rgba(255,255,255,.5)}
+[data-theme="dark"] .fold .fth img{border-color:#1a1b21}
+[data-theme="dark"] #viewDashboard button.btn-dark,[data-theme="dark"] #supportSection .sup-wa{box-shadow:none}
+</style>
 </head>
 <body>
 
@@ -1194,7 +1217,7 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
       <span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.1em;height:1.1em;vertical-align:-.18em"><path d="M4.3 6.3a4.5 4.5 0 000 6.4L12 20.4l7.7-7.7a4.5 4.5 0 00-6.4-6.4L12 7.6l-1.3-1.3a4.5 4.5 0 00-6.4 0z"/></svg> Mes favoris</span>
       <span class="sec-lbl-action" onclick="clearFavorites()">Tout effacer</span>
     </div>
-    <div id="favList" class="mini-list a3"></div>
+    <details class="fold a3 empty" id="favFold"><summary><span class="fl">Voir mes favoris</span><em id="favFoldN"></em><span class="fth" id="favFoldT"></span><svg class="fc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><div id="favList" class="mini-list"></div></details>
   </div>
 
   <!-- PANIER -->
@@ -1203,7 +1226,7 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
       <span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.1em;height:1.1em;vertical-align:-.18em"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg> Mon panier</span>
       <span class="sec-lbl-action" onclick="clearCart()">Vider</span>
     </div>
-    <div id="cartList" class="mini-list a3"></div>
+    <details class="fold a3 empty" id="cartFold"><summary><span class="fl">Voir mon panier</span><em id="cartFoldN"></em><span class="fth" id="cartFoldT"></span><svg class="fc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><div id="cartList" class="mini-list"></div></details>
     <div id="cartTotalBar"></div>
   </div>
 
@@ -1731,12 +1754,14 @@ function miniImg(p,big){
   return '<div class="mini-img'+(big?' big':'')+'">'+(p.img?'<img src="'+escHtml(p.img)+'" alt="'+escHtml(p.name)+'" loading="lazy" decoding="async">':'<svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"/></svg>')+'</div>';
 }
 
+function foldSync(k,l){var d=document.getElementById(k+'Fold');if(!d)return;var n=document.getElementById(k+'FoldN'),t=document.getElementById(k+'FoldT');d.classList.toggle('empty',!l.length);if(!l.length)d.open=true;if(n)n.textContent=l.length+(l.length>1?' articles':' article');if(t)t.innerHTML=l.slice(0,3).map(function(p){return p.img?'<img src="'+escHtml(p.img)+'" alt="">':''}).join('')}
 function renderFavs(){
   var favs=getFavs(),el=document.getElementById('favList'),badge=document.getElementById('badgeFavs');
   document.getElementById('statFavs').textContent=favs.length;
   if(favs.length){badge.style.display='flex';badge.textContent=favs.length}else badge.style.display='none';
-  if(!favs.length){el._empty=null;emptyMini(el,'<path stroke-linecap="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>','Aucun favori pour l\'instant.<br><a href="/">Explorer les produits</a> et appuie sur le cœur !');return}
+  if(!favs.length){foldSync('fav',favs);el._empty=null;emptyMini(el,'<path stroke-linecap="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>','Aucun favori pour l\'instant.<br><a href="/">Explorer les produits</a> et appuie sur le cœur !');return}
   el._empty=null;
+  foldSync('fav',favs);
   syncList(el,favs,function(p){return p.id},function(p){return JSON.stringify([p.name,p.price,p.img,p.category])},function(p){
     var d=document.createElement('div');d.className='mini-item';
     d.innerHTML=miniImg(p)+'<div class="mini-body"><div class="mini-name">'+escHtml(p.name)+'</div><div class="mini-sub"><span class="mini-cat-dot"></span>'+escHtml(p.category||'WYK')+'</div></div><div class="mini-price">'+fmtPrice(p.price)+'</div><button class="mini-rm" title="Retirer" data-rmfav="'+escHtml(p.id)+'"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></svg></button>';
@@ -1748,7 +1773,7 @@ function clearFavorites(){if(!getFavs().length)return;saveFavs([]);renderFavs();
 function renderCart(){
   var cart=getCart(),el=document.getElementById('cartList'),tb=document.getElementById('cartTotalBar'),badge=document.getElementById('badgeCart');
   var total=cart.reduce(function(s,i){return s+Number(i.price)*i.qty},0),tq=cart.reduce(function(s,i){return s+i.qty},0);
-  document.getElementById('statCart').textContent=tq;
+  document.getElementById('statCart').textContent=tq;foldSync('cart',cart);
   if(tq){badge.style.display='flex';badge.textContent=tq}else badge.style.display='none';
   if(!cart.length){el._empty=null;emptyMini(el,'<path stroke-linecap="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>','Ton panier est vide.<br><a href="/categories">Découvrir la boutique</a>');tb.innerHTML='';tb._s='';return}
   el._empty=null;
