@@ -106,16 +106,18 @@
     });
   };
   /* ---------- bandeau discret sur la boutique ---------- */
-  var banner = null, SHOP = /^\/(index\.html|categories|categorie|ebook|restolakay)?\/?$/i;
+  var banner = null, NOSHOW = /^\/(commande|payment|paiement|compte|command-|manager|employe|profil|offline|404)/i;
+  /* une seule suggestion par période de la journée (matin / après-midi / soir) : revenir plus tard dans la journée la reproposera */
+  function slotId() { var d = new Date(), h = d.getHours(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + (h >= 5 && h < 12 ? 'm' : h >= 12 && h < 18 ? 'a' : 's'); }
   function hideBanner() { if (banner) { var b = banner; banner = null; b.classList.remove('on'); setTimeout(function () { b.remove(); }, 450); } }
   function maybeBanner() {
-    if (banner || !SHOP.test(location.pathname)) return;
+    if (banner || NOSHOW.test(location.pathname)) return;
     var s = App.state(); if (s.installedBefore || !(s.canPrompt || s.canGuide)) return;
-    var until = +LS.getItem('wyk-pwa-dismiss2') || 0; if (Date.now() < until) return;
+    var sl = slotId(); try { if (LS.getItem('wyk-pwa-slot') === sl) return; LS.setItem('wyk-pwa-slot', sl); } catch (e) {}
     css(); banner = document.createElement('div'); banner.className = 'wpw wpw-bn'; banner.setAttribute('role', 'complementary');
     banner.innerHTML = '<img src="/favicon-192.png" alt=""><div><b>Installer WYKHT</b>Accès rapide, comme une vraie application.</div><button class="go" type="button">' + (s.canPrompt ? 'Installer' : 'Comment ?') + '</button><button class="x" type="button" aria-label="Fermer">×</button>';
     banner.querySelector('.go').onclick = function () { hideBanner(); App.install(); };
-    banner.querySelector('.x').onclick = function () { LS.setItem('wyk-pwa-dismiss2', String(Date.now() + 3 * 864e5)); hideBanner(); };
+    banner.querySelector('.x').onclick = function () { hideBanner(); };
     document.body.appendChild(banner); setTimeout(function () { if (banner) banner.classList.add('on'); }, 30);
   }
   try { if (!sessionStorage.getItem('wyk-pwa-seen')) { sessionStorage.setItem('wyk-pwa-seen', '1'); LS.setItem('wyk-pwa-visits', String((+LS.getItem('wyk-pwa-visits') || 0) + 1)); } } catch (e) {}

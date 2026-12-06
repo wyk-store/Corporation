@@ -3,7 +3,7 @@
 <head><script>if(/\.html$/.test(location.pathname)){history.replaceState(null,'',location.pathname.replace(/index\.html$/,'').replace(/\.html$/,'')+location.search+location.hash)}</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<title>Mon Compte — WYK</title>
+<title>Mon compte — WYK HT</title>
 <meta name="description" content="Connecte-toi à ton compte WYK (wykht.com) pour retrouver tes favoris, ton panier et suivre tes commandes.">
 <link rel="canonical" href="https://wykht.com/compte">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://wykht.com/compte#page","url":"https://wykht.com/compte","name":"Mon compte WYK — connexion et inscription","description":"Connectez-vous ou créez votre compte WYK pour suivre vos commandes, vos favoris et contacter le support.","inLanguage":"fr","isPartOf":{"@type":"WebSite","name":"WYK","url":"https://wykht.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://wykht.com/"},{"@type":"ListItem","position":2,"name":"Mon compte","item":"https://wykht.com/compte"}]}]}</script>
@@ -964,6 +964,22 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
 .ap-chip.ok{color:#fff}.ap-chip.ok:before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#34c759;vertical-align:1px}
 #appSection .app-card{margin-top:0}
 .cp-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#34c759;box-shadow:0 0 0 4px rgba(52,199,89,.16)}.cp-mid{background:#f5a623;box-shadow:0 0 0 4px rgba(245,166,35,.18)}.cp-no{background:#8e8e93;box-shadow:0 0 0 4px rgba(142,142,147,.18)}</style>
+<style id="wyk-compte-glass">
+#supportSection .sup-go{display:flex;align-items:center;gap:13px;padding:15px 16px;border-radius:22px;text-decoration:none;color:inherit;margin-bottom:12px;background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.4));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.05),0 8px 24px rgba(20,20,40,.08);border:1px solid rgba(255,255,255,.6);transition:transform .2s}
+#supportSection .sup-go:active{transform:scale(.98)}
+.sup-go-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#ff4d4d,#c4001d);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 14px rgba(200,0,30,.3);flex:none}
+.sup-go-av svg{width:21px;height:21px}.sup-go-t{display:flex;flex-direction:column;flex:1;min-width:0}.sup-go-t b{font-size:.92rem}.sup-go-t small{font-size:.74rem;opacity:.6;margin-top:2px}.sup-go-c{width:18px;height:18px;opacity:.4}
+/* verre premium sur les cartes du compte */
+#viewDashboard .sup,#viewDashboard .pv,#viewDashboard .pvc,.atabs{-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+.atabs{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 20px rgba(20,20,40,.08)}
+.atabs button[aria-selected="true"]{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7))!important;box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(20,20,40,.12)}
+#pvS,.pv-card,#viewDashboard .sup-how,#viewDashboard .faq{background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.42))!important;border:1px solid rgba(255,255,255,.65)!important;border-radius:22px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.04),0 8px 24px rgba(20,20,40,.07)!important}
+#viewDashboard .profile-top-row,#viewDashboard .profile-hero{-webkit-backdrop-filter:blur(26px) saturate(2);backdrop-filter:blur(26px) saturate(2)}
+#viewDashboard .profile-top-row{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.38))!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(0,0,0,.06),inset 1px 0 0 rgba(255,255,255,.5),0 14px 36px rgba(20,20,40,.12)!important;border:1px solid rgba(255,255,255,.7)!important}
+#viewDashboard .profile-top-row::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 38%)}
+#viewDashboard .profile-top-row{position:relative;overflow:hidden}
+[data-theme="dark"] #supportSection .sup-go,[data-theme="dark"] .atabs,[data-theme="dark"] #pvS,[data-theme="dark"] #viewDashboard .faq,[data-theme="dark"] #viewDashboard .sup-how,[data-theme="dark"] #viewDashboard .profile-top-row{background:rgba(40,40,48,.55)!important;border-color:rgba(255,255,255,.1)!important}
+</style>
 </head>
 <body>
 
@@ -1196,16 +1212,10 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
           <li><i>5</i><div><b>Livrée</b><span>Vous recevez et vérifiez vos articles.</span></div></li>
         </ol>
       </div>
-      <div class="chat">
-        <div class="chat-h"><div class="chat-av"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></div><div><b>Équipe WYK</b><span>Réponse dans votre compte, en général sous quelques heures</span></div></div>
-        <div class="chat-ctx" id="chatCtx" style="display:none"></div>
-        <div class="chat-quick" id="chatQuick"><button type="button">Où en est ma commande ?</button><button type="button">Je veux modifier mon adresse</button><button type="button">Problème avec mon paiement</button></div>
-        <div class="chat-box" id="chatBox"><div class="chat-empty">Aucun message. Posez votre question ci-dessous.</div></div>
-        <div class="chat-in"><textarea id="chatIn" rows="1" maxlength="1000" placeholder="Écrivez votre message…"></textarea><button type="button" id="chatSend" onclick="sendMsg()" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>
-      </div>
+      <a class="sup-go" href="/support"><span class="sup-go-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg></span><span class="sup-go-t"><b>Écrire à l'équipe WYK</b><small>Messagerie, commandes et historique des échanges</small></span><svg class="sup-go-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
       <details class="faq"><summary>Quels sont les délais de livraison ?</summary><p>Ils dépendent de votre zone et sont affichés au moment de la commande.</p></details>
       <details class="faq"><summary>Comment payer avec MonCash ou NatCash ?</summary><p>Envoyez le montant au numéro indiqué à l'étape Paiement, puis joignez l'ID de transaction et la capture d'écran depuis votre compte connecté.</p></details>
-      <details class="faq"><summary>Mon paiement a été refusé, que faire ?</summary><p>Ouvrez la commande concernée et utilisez « Renvoyer une preuve », ou écrivez-nous ici.</p></details>
+      <details class="faq"><summary>Mon paiement a été refusé, que faire ?</summary><p>Ouvrez la commande concernée et utilisez « Renvoyer une preuve », ou écrivez-nous depuis la page Support.</p></details>
       <a class="sup-wa" href="https://wa.me/50940300966" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>Urgent ? Écrire sur WhatsApp</a>
     </div>
   </div>
@@ -1252,7 +1262,7 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
     </section>
     <section class="app-card a3" id="appCard" hidden>
     <div class="ac-top"><img class="ac-icon" src="/favicon-192.png" alt="" width="58" height="58"><div><b>WYKHT</b><span>Votre boutique, toujours avec vous.</span></div></div>
-    <p id="acText">Installez l’application pour ouvrir la boutique d’un geste, en plein écran, sans passer par un store.</p>
+    <p id="acText">Installez l’application pour ouvrir la boutique d’un geste depuis votre écran d’accueil, sans passer par un store.</p>
     <button type="button" class="ac-btn" id="acInstall">Installer WYKHT</button>
     <div class="ac-ok" id="acOk" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 7.5 7.5 9.5 4.5-2 7.5-5 7.5-9.5V6L12 3z"/><path d="m9 12 2 2 4-4"/></svg><span>Application installée sur cet appareil</span></div>
   </section>
@@ -1469,7 +1479,7 @@ function acc2Install(){
   if(!a){card.hidden=true;if(sb)sb.style.display='none';ss.textContent='Non disponible sur ce navigateur';return}
   var s=a.state();
   if(s.installed){card.hidden=true;sb.style.display='none';ss.textContent='Installée : vous utilisez WYKHT en mode application';return}
-  if(s.installedBefore){card.hidden=false;btn.hidden=true;ok.hidden=false;$('acText').textContent='Ouvrez WYKHT depuis l’icône de votre écran d’accueil pour l’expérience plein écran.';sb.style.display='none';ss.textContent='Déjà installée sur cet appareil';return}
+  if(s.installedBefore){card.hidden=false;btn.hidden=true;ok.hidden=false;$('acText').textContent='Ouvrez WYKHT depuis l’icône de votre écran d’accueil pour une expérience plus fluide.';sb.style.display='none';ss.textContent='Déjà installée sur cet appareil';return}
   card.hidden=false;ok.hidden=true;btn.hidden=false;
   btn.textContent=s.canPrompt?'Installer WYKHT':'Voir comment installer';
   sb.style.display='';sb.textContent=s.canPrompt?'Installer':'Comment ?';
@@ -2124,7 +2134,7 @@ function buildMsg(m){
   d.innerHTML=h;return d;
 }
 function renderMsgs(){
-  var box=document.getElementById('chatBox');
+  var box=document.getElementById('chatBox');if(!box)return;
   if(!_msgs.length){if(!box._emp){box._emp=1;box.innerHTML='<div class="chat-empty">Aucun message. Posez votre question ci-dessous.</div>'}return}
   box._emp=0;
   var stick=box.scrollHeight-box.scrollTop-box.clientHeight<80,first=!box.querySelector('.msg');
@@ -2161,13 +2171,15 @@ function onMsgEvent(p){
   renderMsgs();setUnread();
 }
 function askSupport(orderId){
-  _chatOrder=orderId||null;var o=_orders.filter(function(x){return x.id===orderId})[0],c=document.getElementById('chatCtx'),q=document.getElementById('chatQuick');
-  if(o){c.style.display='flex';c.innerHTML='<span>À propos de '+escHtml(o.order_ref||'la commande')+'</span><button type="button" onclick="askSupport(null)" aria-label="Retirer">×</button>';q.style.display='flex'}
-  else{c.style.display='none';q.style.display='none'}
-  if(orderId){document.getElementById('supportSection').scrollIntoView({behavior:'smooth',block:'start'})}
+  var o=_orders.filter(function(x){return String(x.id)===String(orderId)})[0];
+  if(!o){location.href='/support';return}
+  var ref=o.order_ref||('#'+String(o.id).slice(0,6));
+  var link=location.origin+'/compte?order='+encodeURIComponent(o.id)+'#orders';
+  var msg='Bonjour, j\u2019ai une question sur ma commande '+ref+'.\nLien : '+link;
+  location.href='/support?order='+encodeURIComponent(o.id)+'&ref='+encodeURIComponent(ref)+'&msg='+encodeURIComponent(msg);
 }
 async function sendMsg(){
-  var ta=document.getElementById('chatIn'),body=ta.value.trim();if(!body||!_currentUser||_sending)return;
+  var ta=document.getElementById('chatIn');if(!ta)return;var body=ta.value.trim();if(!body||!_currentUser||_sending)return;
   _sending=true;
   var tmp={id:'tmp'+Date.now(),user_id:_currentUser.id,order_id:_chatOrder,sender:'client',body:body,created_at:new Date().toISOString(),_pending:true};
   _msgs.push(tmp);ta.value='';ta.style.height='';renderMsgs();
@@ -2197,7 +2209,7 @@ async function msgAction(id,act,box){
     _msgs=_msgs.filter(function(x){return x!==m});renderMsgs();showToast('Message supprimé')}
 }
 (function(){
-  var ta=document.getElementById('chatIn'),box=document.getElementById('chatBox');
+  var ta=document.getElementById('chatIn'),box=document.getElementById('chatBox');if(!ta||!box)return;
   ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}});
   ta.addEventListener('input',function(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,110)+'px'});
   box.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var m=b.closest('.msg');if(m)msgAction(m.getAttribute('data-id'),b.getAttribute('data-act'),box)});
@@ -2423,8 +2435,6 @@ function build(){
   nav.innerHTML=TABS.map(function(t){return'<button type="button" role="tab" data-t="'+t[0]+'" aria-selected="false">'+t[1]+(t[0]==='orders'||t[0]==='support'?'<em hidden data-b="'+t[0]+'"></em>':'')+'</button>'}).join('');
   var pf=document.querySelector('#viewDashboard .pf');(pf?pf.parentNode:$('viewDashboard')).insertBefore(nav,pf?pf.nextSibling:null);
   nav.addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(b){show(b.getAttribute('data-t'),true)}});
-  /* lien plein écran vers la page Assistance */
-  var ss=$('supportSection');if(ss&&!$('spOpen')){var a=document.createElement('a');a.id='spOpen';a.className='pv-open';a.href='/support';a.innerHTML='<span>Ouvrir l’assistance en plein écran<small>Conversation, sujets et historique</small></span><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></i>';ss.insertBefore(a,ss.firstChild)}
   tag();
   /* pastilles de comptage */
   var sync=function(){var o=$('badgeOrders'),s=$('pvSb');

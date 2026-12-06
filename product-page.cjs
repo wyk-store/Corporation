@@ -84,7 +84,7 @@ function buildPage(p, ctx) {
   ctx = ctx || {};
   const st = seoStatus(p), stk = stockInfo(p), self = url(p), ogimg = SITE + '/og/' + encodeURIComponent(p.id) + '.jpg';
   const real = realDescription(p);
-  const title = p.name + ' — ' + fmt(p.price) + ' | WYK Haïti' + (ctx.dupTitle && ctx.dupTitle.has(p.name + '|' + p.price) ? ' (' + ref(p) + ')' : '');
+  const title = p.name + ' — ' + fmt(p.price) + ' — WYK HT' + (ctx.dupTitle && ctx.dupTitle.has(p.name + '|' + p.price) ? ' (' + ref(p) + ')' : '');
   const firstLine = real ? String(p.desc).split(/\r?\n/).map(s => s.replace(/^[-•*–]\s+/, '').trim()).filter(Boolean)[0] : '';
   const desc = cut(p.name + ' à ' + fmt(p.price) + ' chez WYK Haïti' + (p.cat ? ' — ' + p.cat : '') + '.' + (firstLine ? ' ' + cut(firstLine, 110) : '') + ' Commandez sur WhatsApp.', 160);
   const catUrl = p.cat && p.catSlug ? SITE + '/categorie?c=' + encodeURIComponent(p.catSlug) : '';
@@ -126,7 +126,7 @@ function buildPage(p, ctx) {
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="${st.index ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
 <link rel="canonical" href="${esc(self)}">
-<meta property="og:site_name" content="WYK">
+<meta property="og:site_name" content="WYK HT">
 <meta property="og:type" content="product">
 <meta property="og:locale" content="fr_HT">
 <meta property="og:url" content="${esc(self)}">
