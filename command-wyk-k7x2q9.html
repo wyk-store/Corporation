@@ -747,7 +747,7 @@ header{margin:12px 12px 0;border-radius:24px;height:60px;background:var(--bg)!im
     <div class="xp-chips" id="xpChips"></div>
     <div id="xpList" class="xp-list"><div class="loading-box"><div class="spinner"></div>Chargement…</div></div>
   </div>
-  <div id="xpMessages" style="display:none"><div id="xpThreads" class="xp-list"></div></div>
+  <div id="xpMessages" style="display:none"><div class="xp-bar" id="xpEph" style="align-items:center;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;cursor:pointer"><input type="checkbox" id="xpEphOn" onchange="xpEphSave()"> Messages éphémères</label><select class="xp-in" id="xpEphTtl" style="max-width:150px" onchange="xpEphSave()"><option value="6">6 heures</option><option value="24">24 heures</option><option value="72">3 jours</option><option value="168">7 jours</option></select><small id="xpEphInfo" style="opacity:.6">Les messages et photos plus vieux sont supprimés automatiquement.</small></div><div id="xpThreads" class="xp-list"></div></div>
   <div id="xpCartsBox" style="display:none">
     <p class="xp-help">Historique de tous les paniers envoyés (avec ou sans compte) au moment de cliquer sur Commander. Utile pour relancer un client ou voir ce qui plaît.</p>
     <div class="xp-bar"><input class="xp-in" id="xpCartSearch" placeholder="Rechercher : nom, téléphone, référence…" oninput="xpRenderCarts()"><button type="button" class="xp-btn ghost" onclick="xpLoadCarts()">Actualiser</button></div>
@@ -2002,8 +2002,8 @@ function xpBody(b){b=b||'';var m=b.match(XIMG);if(!m)return xe(b);var cap=b.repl
 function xpHydrate(){document.querySelectorAll('img.xp-img[data-p]').forEach(function(im){var p=im.getAttribute('data-p');im.removeAttribute('data-p');(XSIGN[p]=XSIGN[p]||db.storage.from('chat-media').createSignedUrl(p,3600).then(function(r){return r&&r.data&&r.data.signedUrl||''})).then(function(u){if(u){im.src=u;im.onclick=function(){window.open(u,'_blank')}}})})}
 async function xpSendPhoto(uid,f){if(!f||!/^image\//.test(f.type))return showToast('Choisissez une image',true);
   var bmp=await new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){ok(i)};i.onerror=ko;i.src=r.result};r.onerror=ko;r.readAsDataURL(f)});
-  var k=Math.min(1,1400/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  var blob=await new Promise(function(ok){c.toBlob(ok,'image/jpeg',.82)}),p=uid+'/'+Date.now()+'-t.jpg';
+  var k=Math.min(1,1080/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  var blob=await new Promise(function(ok){c.toBlob(ok,'image/jpeg',.72)}),p=uid+'/'+Date.now()+'-t.jpg';
   var up=await db.storage.from('chat-media').upload(p,blob,{contentType:'image/jpeg'});if(up.error)return xpErr(up.error);
   var i=document.getElementById('rp-'+uid),cap=i?(i.value||'').trim():'';
   var r=await db.from('order_messages').insert({user_id:uid,order_id:XP.ctx[uid]||null,sender:'equipe',body:'[img:'+p+']'+(cap?'\n'+cap:'')}).select().single();if(r.error)return xpErr(r.error);
@@ -2012,6 +2012,11 @@ XP.tch=null;XP.tLast=0;XP.typ={};
 function xpTypingSetup(){if(XP.tch)return;try{XP.tch=db.channel('wyk-typing',{config:{broadcast:{self:false}}}).on('broadcast',{event:'t'},function(p){var d=p&&p.payload;if(!d||d.who!=='client')return;XP.typ[d.uid]=Date.now();xpTypingShow()}).subscribe()}catch(e){}}
 function xpTypingShow(){document.querySelectorAll('.xp-th').forEach(function(th){var u=th.getAttribute('data-u'),s=th.querySelector('.xp-thh small'),on=XP.typ[u]&&Date.now()-XP.typ[u]<4500;if(s){if(!s._o)s._o=s.textContent;s.textContent=on?'écrit…':s._o;s.style.color=on?'#e8192c':''}});setTimeout(xpTypingShow,1800)}
 function xpPing(uid){xpTypingSetup();if(!XP.tch||Date.now()-XP.tLast<2500)return;XP.tLast=Date.now();try{XP.tch.send({type:'broadcast',event:'t',payload:{uid:uid,who:'equipe'}})}catch(e){}}
+
+/* messages éphémères */
+async function xpEphLoad(){try{var r=await db.from('chat_settings').select('ephemeral,ttl_hours').eq('id',1).maybeSingle();var d=(r&&r.data)||{ephemeral:true,ttl_hours:24};document.getElementById('xpEphOn').checked=d.ephemeral!==false;document.getElementById('xpEphTtl').value=String(d.ttl_hours||24);
+  if(d.ephemeral!==false&&db.functions)db.functions.invoke('chat-purge',{body:{}}).catch(function(){})}catch(e){}}
+async function xpEphSave(){var on=document.getElementById('xpEphOn').checked,t=Number(document.getElementById('xpEphTtl').value)||24;var r=await db.from('chat_settings').upsert({id:1,ephemeral:on,ttl_hours:t});if(r.error)return xpErr(r.error);showToast(on?'Messages effacés après '+(t>=24?(t/24)+' j':t+' h'):'Messages conservés');if(on&&db.functions)db.functions.invoke('chat-purge',{body:{}}).catch(function(){})}
 /* ── messages clients ── */
 XP.names={};XP.ctx={};XP.rt=false;
 async function xpLoadNames(){
@@ -2044,7 +2049,7 @@ function xpRenderThreads(){
     h+=t.msgs.slice(-60).map(function(m){return xpBubble(m,w)}).join('');
     h+='</div>'+(co?'<div class="xp-ctx">Rattaché à '+xe(co.order_ref||'la commande')+' <button type="button" onclick="XP.ctx[\''+t.uid+'\']=null;xpRenderThreads()">×</button></div>':'')+'<div class="xp-bar" style="margin:0"><input class="xp-in" id="rp-'+t.uid+'" placeholder="Répondre à '+xe(w.name)+'…" value="'+xe(XP.draft[t.uid]||'')+'" oninput="XP.draft[\''+t.uid+'\']=this.value;xpPing(\''+t.uid+'\')" onkeydown="if(event.key===\'Enter\')xpReply(\''+t.uid+'\')"><label class="xp-btn" style="cursor:pointer" title="Envoyer une photo">📷<input type="file" accept="image/*" hidden onchange="xpSendPhoto(\''+t.uid+'\',this.files[0]);this.value=\'\'"></label><button type="button" class="xp-btn" onclick="xpReply(\''+t.uid+'\')">Envoyer</button></div></div>';return h}).join('');
   el.querySelectorAll('.xp-th').forEach(function(th){var b=th.querySelector('.box'),u=th.getAttribute('data-u');if(keep[u]!==false)b.scrollTop=b.scrollHeight});
-  T.forEach(function(t){if(t.unread)xpMarkRead(t.uid)});xpHydrate();xpTypingSetup();
+  T.forEach(function(t){if(t.unread)xpMarkRead(t.uid)});xpHydrate();xpTypingSetup();if(!XP._eph){XP._eph=1;xpEphLoad()}
 }
 async function xpMarkRead(uid){
   var r=await db.from('order_messages').update({read:true}).eq('user_id',uid).eq('sender','client').eq('read',false);
@@ -2061,7 +2066,7 @@ async function xpEditMsg(id){
 async function xpDelMsg(id){
   if(!confirm('Supprimer ce message ?'))return;
   var r=await db.from('order_messages').delete().eq('id',id);if(r.error)return xpErr(r.error);
-  XP.msgs=XP.msgs.filter(function(x){return x.id!==id});xpRenderThreads();xpBadges();showToast('Message supprimé')}
+  var dm=XP.msgs.filter(function(x){return x.id===id})[0],im=dm&&(dm.body||'').match(XIMG);if(im)try{db.storage.from('chat-media').remove([im[1]])}catch(e){}XP.msgs=XP.msgs.filter(function(x){return x.id!==id});xpRenderThreads();xpBadges();showToast('Message supprimé')}
 async function xpResetThread(uid){
   var w=xpWho(uid);if(!confirm('Réinitialiser la conversation avec '+w.name+' ? Tous ses messages seront supprimés définitivement.'))return;
   var r=await db.from('order_messages').delete().eq('user_id',uid);if(r.error)return xpErr(r.error);
