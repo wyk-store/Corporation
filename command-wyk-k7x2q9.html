@@ -1995,6 +1995,23 @@ async function xpDelivery(id,v){if(!v)return;var p={delivery_status:v};if(v==='l
 async function xpCancel(id){if(!confirm('Annuler cette commande ?'))return;if(await xpUpd(id,{status:'annulee'}))showToast('Commande annulée')}
 async function xpReopen(id){if(await xpUpd(id,{status:'en_attente'}))showToast('Commande réactivée')}
 
+
+/* photos & « écrit… » */
+var XIMG=/\[img:([^\]\s]+)\]/,XSIGN={};
+function xpBody(b){b=b||'';var m=b.match(XIMG);if(!m)return xe(b);var cap=b.replace(XIMG,'').trim();return '<img class="xp-img" data-p="'+xe(m[1])+'" alt="Photo" style="display:block;max-width:240px;max-height:260px;border-radius:12px;margin:4px 0;cursor:zoom-in;background:rgba(127,127,127,.2);min-height:80px">'+(cap?xe(cap):'')}
+function xpHydrate(){document.querySelectorAll('img.xp-img[data-p]').forEach(function(im){var p=im.getAttribute('data-p');im.removeAttribute('data-p');(XSIGN[p]=XSIGN[p]||db.storage.from('chat-media').createSignedUrl(p,3600).then(function(r){return r&&r.data&&r.data.signedUrl||''})).then(function(u){if(u){im.src=u;im.onclick=function(){window.open(u,'_blank')}}})})}
+async function xpSendPhoto(uid,f){if(!f||!/^image\//.test(f.type))return showToast('Choisissez une image',true);
+  var bmp=await new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){ok(i)};i.onerror=ko;i.src=r.result};r.onerror=ko;r.readAsDataURL(f)});
+  var k=Math.min(1,1400/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  var blob=await new Promise(function(ok){c.toBlob(ok,'image/jpeg',.82)}),p=uid+'/'+Date.now()+'-t.jpg';
+  var up=await db.storage.from('chat-media').upload(p,blob,{contentType:'image/jpeg'});if(up.error)return xpErr(up.error);
+  var i=document.getElementById('rp-'+uid),cap=i?(i.value||'').trim():'';
+  var r=await db.from('order_messages').insert({user_id:uid,order_id:XP.ctx[uid]||null,sender:'equipe',body:'[img:'+p+']'+(cap?'\n'+cap:'')}).select().single();if(r.error)return xpErr(r.error);
+  XP.msgs.push(r.data);XP.draft[uid]='';xpRenderThreads();showToast('Photo envoyée')}
+XP.tch=null;XP.tLast=0;XP.typ={};
+function xpTypingSetup(){if(XP.tch)return;try{XP.tch=db.channel('wyk-typing',{config:{broadcast:{self:false}}}).on('broadcast',{event:'t'},function(p){var d=p&&p.payload;if(!d||d.who!=='client')return;XP.typ[d.uid]=Date.now();xpTypingShow()}).subscribe()}catch(e){}}
+function xpTypingShow(){document.querySelectorAll('.xp-th').forEach(function(th){var u=th.getAttribute('data-u'),s=th.querySelector('.xp-thh small'),on=XP.typ[u]&&Date.now()-XP.typ[u]<4500;if(s){if(!s._o)s._o=s.textContent;s.textContent=on?'écrit…':s._o;s.style.color=on?'#e8192c':''}});setTimeout(xpTypingShow,1800)}
+function xpPing(uid){xpTypingSetup();if(!XP.tch||Date.now()-XP.tLast<2500)return;XP.tLast=Date.now();try{XP.tch.send({type:'broadcast',event:'t',payload:{uid:uid,who:'equipe'}})}catch(e){}}
 /* ── messages clients ── */
 XP.names={};XP.ctx={};XP.rt=false;
 async function xpLoadNames(){
@@ -2015,7 +2032,7 @@ function xpOrdCard(o){
 function xpBubble(m,who){
   if(m._tmp)return '<div class="xp-m equipe" style="opacity:.6"><em>Nouvelle conversation</em>Écrivez le premier message ci-dessous.</div>';
   var o=m.order_id?XP.orders.filter(function(x){return x.id===m.order_id})[0]:null;
-  return '<div class="xp-m '+m.sender+'" data-mid="'+m.id+'"><em>'+(m.sender==='client'?xe(who.name):'Vous (équipe)')+'</em>'+(o?xpOrdCard(o):'')+xe(m.body)+'<small>'+xd(m.created_at)+(m.edited_at?' · modifié':'')+'</small><span class="xp-ma"><button type="button" onclick="xpEditMsg(\''+m.id+'\')">Modifier</button><button type="button" onclick="xpDelMsg(\''+m.id+'\')">Supprimer</button></span></div>';
+  return '<div class="xp-m '+m.sender+'" data-mid="'+m.id+'"><em>'+(m.sender==='client'?xe(who.name):'Vous (équipe)')+'</em>'+(o?xpOrdCard(o):'')+xpBody(m.body)+'<small>'+xd(m.created_at)+(m.edited_at?' · modifié':'')+'</small><span class="xp-ma"><button type="button" onclick="xpEditMsg(\''+m.id+'\')">Modifier</button><button type="button" onclick="xpDelMsg(\''+m.id+'\')">Supprimer</button></span></div>';
 }
 function xpRenderThreads(){
   var el=document.getElementById('xpThreads'),T=xpThreads();
@@ -2025,9 +2042,9 @@ function xpRenderThreads(){
     var w=xpWho(t.uid),cx=XP.ctx[t.uid],co=cx?XP.orders.filter(function(x){return x.id===cx})[0]:null;
     var h='<div class="xp-th" data-u="'+t.uid+'"><div class="xp-thh"><div><b>'+xe(w.name)+'</b><small>'+xe(w.phone)+' · '+t.msgs.length+' message'+(t.msgs.length>1?'s':'')+'</small></div>'+(t.unread?'<span class="xp-badge">'+t.unread+' nouveau'+(t.unread>1?'x':'')+'</span>':'')+'<button type="button" class="xp-btn sm no" onclick="xpResetThread(\''+t.uid+'\')">Réinitialiser</button></div><div class="box">';
     h+=t.msgs.slice(-60).map(function(m){return xpBubble(m,w)}).join('');
-    h+='</div>'+(co?'<div class="xp-ctx">Rattaché à '+xe(co.order_ref||'la commande')+' <button type="button" onclick="XP.ctx[\''+t.uid+'\']=null;xpRenderThreads()">×</button></div>':'')+'<div class="xp-bar" style="margin:0"><input class="xp-in" id="rp-'+t.uid+'" placeholder="Répondre à '+xe(w.name)+'…" value="'+xe(XP.draft[t.uid]||'')+'" oninput="XP.draft[\''+t.uid+'\']=this.value" onkeydown="if(event.key===\'Enter\')xpReply(\''+t.uid+'\')"><button type="button" class="xp-btn" onclick="xpReply(\''+t.uid+'\')">Envoyer</button></div></div>';return h}).join('');
+    h+='</div>'+(co?'<div class="xp-ctx">Rattaché à '+xe(co.order_ref||'la commande')+' <button type="button" onclick="XP.ctx[\''+t.uid+'\']=null;xpRenderThreads()">×</button></div>':'')+'<div class="xp-bar" style="margin:0"><input class="xp-in" id="rp-'+t.uid+'" placeholder="Répondre à '+xe(w.name)+'…" value="'+xe(XP.draft[t.uid]||'')+'" oninput="XP.draft[\''+t.uid+'\']=this.value;xpPing(\''+t.uid+'\')" onkeydown="if(event.key===\'Enter\')xpReply(\''+t.uid+'\')"><label class="xp-btn" style="cursor:pointer" title="Envoyer une photo">📷<input type="file" accept="image/*" hidden onchange="xpSendPhoto(\''+t.uid+'\',this.files[0]);this.value=\'\'"></label><button type="button" class="xp-btn" onclick="xpReply(\''+t.uid+'\')">Envoyer</button></div></div>';return h}).join('');
   el.querySelectorAll('.xp-th').forEach(function(th){var b=th.querySelector('.box'),u=th.getAttribute('data-u');if(keep[u]!==false)b.scrollTop=b.scrollHeight});
-  T.forEach(function(t){if(t.unread)xpMarkRead(t.uid)});
+  T.forEach(function(t){if(t.unread)xpMarkRead(t.uid)});xpHydrate();xpTypingSetup();
 }
 async function xpMarkRead(uid){
   var r=await db.from('order_messages').update({read:true}).eq('user_id',uid).eq('sender','client').eq('read',false);
