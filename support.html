@@ -218,9 +218,101 @@ body{padding:0!important;background:var(--sp-bg)}
 #spApp{box-shadow:none!important}
 .wc-box{background:linear-gradient(180deg,rgba(232,25,44,.035),transparent 40%),var(--sp-bg)}
 </style>
+
+<style id="wyk-support-redesign">
+:root{--sp-bg:#f5f5f7;--sp-card:#fff;--sp-line:rgba(18,18,22,.09);--sp-fill:#f0f0f3}
+[data-theme="dark"]{--sp-bg:#0c0d10;--sp-card:#17191e;--sp-line:rgba(255,255,255,.1);--sp-fill:#22252b}
+html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto}
+body{background:var(--sp-bg)!important;color:var(--ink)}
+.support-nav{height:76px;max-width:1440px;margin:auto;padding:0 clamp(20px,5vw,76px);display:flex;align-items:center;justify-content:space-between;position:relative;z-index:10}
+.support-brand{display:flex;align-items:center;gap:10px;font:800 22px 'Bricolage Grotesque',sans-serif;letter-spacing:-1.2px;color:var(--ink);text-decoration:none}
+.brand-mark{width:34px;height:34px;border-radius:12px;background:#e8192c;color:white;display:grid;place-items:center;font:800 18px 'Bricolage Grotesque';box-shadow:0 7px 18px #e8192c35}
+.brand-red{color:#e8192c}
+.nav-center{font-size:10px;font-weight:800;letter-spacing:.19em;color:var(--mut);display:flex;align-items:center;gap:9px}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:#25bd68;box-shadow:0 0 0 4px #25bd681a}
+.nav-home{font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;padding:11px 16px;border:1px solid var(--sp-line);border-radius:30px;background:var(--sp-card);transition:.2s}
+.nav-home:hover{border-color:#e8192c;color:#e8192c;transform:translateY(-1px)}
+.sp{position:relative!important;inset:auto!important;top:auto!important;max-width:1440px!important;margin:0 auto!important;padding:clamp(18px,4vw,54px) clamp(18px,5vw,76px) 70px!important;display:grid!important;grid-template-columns:minmax(260px,.78fr) minmax(0,1.22fr);align-items:center;gap:clamp(28px,6vw,90px);background:transparent!important}
+.support-intro{position:relative;min-height:560px;display:flex;align-items:center;overflow:hidden;padding:20px 0}
+.intro-copy{position:relative;z-index:2;max-width:490px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:10px;font-weight:800;letter-spacing:.2em;color:#e8192c;margin-bottom:24px}
+.eyebrow i{width:22px;height:2px;background:#e8192c;border-radius:2px}
+.intro-copy h1{font:800 clamp(48px,6vw,82px)/.98 'Bricolage Grotesque',sans-serif;letter-spacing:-.065em;color:var(--ink)}
+.intro-copy h1 em{font-style:normal;color:#e8192c}
+.intro-copy>p{max-width:390px;margin-top:24px;color:var(--mut);font-size:15px;line-height:1.85}
+.intro-meta{display:flex;align-items:center;gap:12px;margin-top:34px}
+.meta-check{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:#e8192c12;color:#e8192c;font-weight:900}
+.intro-meta b,.intro-meta small{display:block}.intro-meta b{font-size:12px}.intro-meta small{font-size:11px;color:var(--mut);margin-top:3px}
+.intro-art{position:absolute;width:330px;height:330px;right:-18px;bottom:8px;display:grid;place-items:center;opacity:.95}
+.art-orbit{position:absolute;border:1px solid #e8192c25;border-radius:50%;transform:rotate(-25deg)}
+.orbit-one{width:290px;height:180px}.orbit-two{width:230px;height:300px;transform:rotate(35deg)}
+.art-core{width:144px;height:144px;border-radius:48px;background:linear-gradient(145deg,#f02c40,#a9091b);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 28px 70px #e8192c40,inset 0 1px 1px #ffffff80;transform:rotate(-8deg)}
+.art-core span{font:800 76px/.8 'Bricolage Grotesque';letter-spacing:-.1em;margin-right:8px}.art-core small{font-size:9px;letter-spacing:.35em;margin-top:10px}
+.art-chip{position:absolute;padding:10px 14px;border-radius:30px;background:var(--sp-card);border:1px solid var(--sp-line);box-shadow:0 12px 35px #00000012;font-size:10px;font-weight:700;color:var(--ink);white-space:nowrap}
+.chip-one{top:42px;right:0;color:#159b53}.chip-two{bottom:38px;left:-12px}
+#spApp{width:100%;max-width:760px;height:auto!important;min-height:610px;align-self:stretch;position:relative;z-index:2}
+.wc{height:100%!important;min-height:610px!important;border-radius:30px!important;border:1px solid var(--sp-line)!important;background:var(--sp-card)!important;box-shadow:0 28px 90px rgba(18,20,30,.10)!important;overflow:hidden}
+.wc-h{padding:20px 22px!important;background:var(--sp-card)!important;box-shadow:inset 0 -1px 0 var(--sp-line)!important}
+.wc-av{width:46px!important;height:46px!important;border-radius:16px!important}
+.wc-id b{font-size:15px!important}.wc-id small{font-size:11px!important}
+.wc-wa{width:42px!important;height:42px!important;border-radius:14px!important}
+.wc-tp{padding:13px 18px!important;background:var(--sp-card)!important}
+.wc-tp .sp-t{height:34px!important;padding:0 14px!important;border-radius:12px!important;font-size:11px!important}
+.wc-ord{margin:0 18px 8px!important;width:calc(100% - 36px)!important}
+.wc-box{padding:20px 18px!important;background:linear-gradient(180deg,#e8192c06,transparent 38%),var(--sp-bg)!important}
+.wb{font-size:13.5px!important;max-width:78%!important;padding:10px 13px 8px!important;border-radius:17px!important}
+.wc-in{padding:12px 14px calc(14px + env(safe-area-inset-bottom))!important;background:var(--sp-card)!important}
+.wc-in textarea{font-size:13px!important;border-radius:16px!important;background:var(--sp-bg)!important}
+.wc-in button{width:44px!important;height:44px!important;border-radius:15px!important}
+.sp-login{width:100%!important;max-width:520px!important;align-self:center!important;margin:0 auto!important;padding:34px!important;border-radius:30px!important;background:var(--sp-card)!important;border:1px solid var(--sp-line)!important;box-shadow:0 28px 90px rgba(18,20,30,.1)!important}
+.sp-login .lg-h{gap:14px}.sp-login .lg-h .wc-av{width:50px;height:50px;border-radius:17px}
+.sp-login .lg-h b{font-size:20px}.sp-login .lg-h small{font-size:11px}
+.sp-login>p{font-size:13px!important;line-height:1.8!important;color:var(--mut);margin:22px 0!important}
+.sp-login a.lg-b,.sp-login a.lg-w{height:48px!important;border-radius:15px!important;font-size:13px}
+.lg-f{border-radius:15px!important;padding:14px 15px!important}.lg-f summary{font-size:12px}.lg-f p{font-size:12px!important;line-height:1.65}
+.nc-toast{bottom:24px!important}
+@media(max-width:900px){
+ .sp{grid-template-columns:1fr;gap:22px;padding:20px 16px 40px!important}
+ .support-intro{min-height:245px;padding:12px 4px 22px}
+ .intro-copy h1{font-size:clamp(42px,9vw,64px)}
+ .intro-copy>p{font-size:13px;max-width:430px;margin-top:14px}
+ .eyebrow{margin-bottom:15px}.intro-meta{margin-top:18px}
+ .intro-art{width:190px;height:190px;right:0;bottom:2px;transform:scale(.72);transform-origin:bottom right}
+ #spApp{min-height:calc(100dvh - 390px)}
+ .wc{min-height:560px!important;border-radius:25px!important}
+}
+@media(max-width:560px){
+ .support-nav{height:62px;padding:0 16px}
+ .nav-center{font-size:8px;letter-spacing:.13em}
+ .nav-home{font-size:10px;padding:9px 11px}
+ .support-brand{font-size:19px}.brand-mark{width:30px;height:30px}
+ .sp{padding:12px 10px 24px!important;gap:10px}
+ .support-intro{min-height:205px}
+ .intro-copy h1{font-size:46px}
+ .intro-copy>p{max-width:260px;font-size:11.5px;line-height:1.6;margin-top:11px}
+ .intro-meta{margin-top:13px}.meta-check{width:28px;height:28px;border-radius:9px}
+ .intro-meta b{font-size:10px}.intro-meta small{font-size:9px}
+ .intro-art{right:-28px;bottom:-10px;transform:scale(.56);opacity:.8}
+ #spApp{min-height:calc(100dvh - 300px)}
+ .wc{min-height:500px!important;border-radius:22px!important}
+ .wc-h{padding:13px 13px!important}.wc-tp{padding:9px 10px!important}
+ .wc-box{padding:13px 10px!important}.wb{max-width:88%!important;font-size:13px!important}
+ .wc-in{padding:9px 9px calc(10px + env(safe-area-inset-bottom))!important}
+ .sp-login{padding:22px!important;border-radius:24px!important}
+}
+@media(prefers-reduced-motion:reduce){.art-core{transform:none}}
+</style>
+
 </head>
 <body>
+
+<header class="support-nav">
+  <a class="support-brand" href="/" aria-label="WYK accueil"><span class="brand-mark">W</span><span>WYK<span class="brand-red">.</span></span></a>
+  <div class="nav-center"><span class="nav-dot"></span> CENTRE D’ASSISTANCE</div>
+  <a class="nav-home" href="/">Retour à la boutique <span aria-hidden="true">↗</span></a>
+</header>
 <main class="sp" id="sp">
+  <section class="support-intro"><div class="intro-copy"><span class="eyebrow"><i></i> SERVICE CLIENT WYK</span><h1>On est là.<br><em>Pour vous.</em></h1><p>Une question, une commande ou un souci ? Échangez directement avec notre équipe. Nous sommes à votre écoute.</p><div class="intro-meta"><span class="meta-check">✓</span><span><b>Assistance officielle WYK</b><small>Un accompagnement simple et humain.</small></span></div></div><div class="intro-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-core"><span>W</span><small>WYK</small></div><div class="art-chip chip-one">● Réponse directe</div><div class="art-chip chip-two">Toujours à votre écoute</div></div></section>
   <h1 class="sr-only">Centre d’assistance WYK HT</h1>
   <div id="spApp" hidden>
     <section class="wc" aria-label="Conversation avec l’équipe WYK">
