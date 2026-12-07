@@ -100,10 +100,37 @@ a.rb-tl:hover{transform:translateY(-7px) rotate(-.8deg)}\
 .rb-tl b{font:900 clamp(52px,7vw,76px)/.9 var(--fd,system-ui);letter-spacing:-.05em;text-shadow:0 5px 0 rgba(0,0,0,.12)}\
 .rb-tl span{font:700 15px/1.25 var(--fb,system-ui)}.rb-tl em{font:700 11px var(--fb,system-ui);font-style:normal;letter-spacing:.14em;text-transform:uppercase;opacity:.85;display:inline-flex;gap:6px;align-items:center}\
 .rb-ed-slot{border:1.5px dashed var(--line,rgba(0,0,0,.18));border-radius:13px;padding:2px 10px 12px;margin-top:10px}\
+/* v32 : vedette détourée, bandeau défilant, animations, squircle */\
+.rb-cu{position:relative;border-radius:clamp(26px,4vw,48px);overflow:hidden;min-height:clamp(340px,52vw,560px);display:grid;grid-template-columns:repeat(12,1fr);align-items:center;color:#fff;isolation:isolate;background:linear-gradient(135deg,var(--c2,#7a0c1e),var(--c1,#e8192c) 70%,#ff8a5b);box-shadow:0 40px 90px color-mix(in srgb,var(--c1,#e8192c) 38%,transparent)}\
+.rb-cu::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 70% at 78% 40%,rgba(255,255,255,.34),transparent 70%),radial-gradient(40% 60% at 5% 100%,rgba(0,0,0,.35),transparent 70%);z-index:-3}\
+.rb-gh{position:absolute;left:50%;top:50%;translate:-50% -52%;z-index:-2;font:900 clamp(110px,25vw,330px)/.8 var(--fd,system-ui);letter-spacing:-.05em;white-space:nowrap;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.26);animation:rbDrift 14s ease-in-out infinite alternate;pointer-events:none;user-select:none}\
+@keyframes rbDrift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}\
+.rb-sub{grid-column:7/13;grid-row:1;align-self:end;justify-self:center;width:min(100%,520px);position:relative;z-index:-1}\
+.rb-sub img{display:block;width:100%;max-height:clamp(300px,48vw,560px);object-fit:contain;object-position:bottom;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45));animation:rbFloat 6s ease-in-out infinite}\
+@keyframes rbFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-16px) rotate(1deg)}}\
+.rb-cu.l .rb-sub{grid-column:1/7}.rb-cu.l .rb-ct2{grid-column:7/13}\
+.rb-ct2{grid-column:1/8;grid-row:1;position:relative;z-index:3;padding:clamp(26px,5vw,72px)}\
+.rb-cu.l .rb-ct2{padding-left:clamp(10px,2vw,30px)}\
+.rb-ct2 .rb-tag{color:#fff;opacity:.92}.rb-ct2 .rb-h{color:#fff;font-size:clamp(38px,8vw,100px);line-height:.95;margin:14px 0;text-shadow:0 10px 40px rgba(0,0,0,.25);letter-spacing:-.045em}\
+.rb-cu:not(.l) .rb-ct2 .rb-h{margin-right:-22%}\
+.rb-ct2 .rb-p{color:rgba(255,255,255,.92);max-width:420px;font-size:clamp(14px,1.8vw,18px)}.rb-ct2 .rb-p strong{color:#fff}\
+.rb-ct2 .rb-btn{background:#fff;color:#111;box-shadow:0 16px 34px rgba(0,0,0,.28)}\
+@media(max-width:760px){.rb-cu{grid-template-columns:1fr;align-items:end;min-height:420px}.rb-sub,.rb-cu.l .rb-sub{grid-column:1;grid-row:1;justify-self:end;width:72%;opacity:.96}.rb-ct2,.rb-cu.l .rb-ct2{grid-column:1;grid-row:1;align-self:start;padding:28px 22px;z-index:3}.rb-cu:not(.l) .rb-ct2 .rb-h{margin-right:0}.rb-ct2 .rb-p{max-width:62%}}\
+.rb-tk{overflow:hidden;margin:0 -18px;padding:16px 0;background:linear-gradient(90deg,var(--c2,#8f0d22),var(--c1,#e8192c),var(--c2,#8f0d22));color:#fff;transform:rotate(-1.2deg);box-shadow:0 18px 40px color-mix(in srgb,var(--c1,#e8192c) 30%,transparent)}\
+.rb-tkt{display:flex;gap:34px;width:max-content;animation:rbMq var(--d,30s) linear infinite;font:800 clamp(18px,3vw,30px)/1 var(--fd,system-ui);letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap}\
+.rb-tkt span{display:inline-flex;align-items:center;gap:34px}.rb-tkt span::after{content:"✦";opacity:.7;font-size:.7em}\
+.rb-sec.rb-tkw{padding-top:clamp(40px,6vw,70px);overflow:hidden}\
+.rb-cut{position:absolute;z-index:2;right:clamp(8px,6vw,90px);bottom:0;height:min(94%,620px);width:auto;max-width:46%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 24px 34px rgba(0,0,0,.5));animation:rbFloat 7s ease-in-out infinite;translate:0 calc(var(--py,0px)*-.12);pointer-events:none}\
+.rb-sl.hc .rb-sc{max-width:min(520px,56%)}\
+.rb-rv{opacity:0;transform:translateY(38px) scale(.985);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}.rb-rv.rb-in{opacity:1;transform:none}\
+.rb-sl>img{translate:0 calc(var(--py,0px)*.22)}\
+.rb-btn{background-image:linear-gradient(135deg,rgba(255,255,255,.22),transparent 55%)}\
+@supports (corner-shape:squircle){.rb-hs,.rb-bn,.rb-pm,.rb-cu,.rb-tl,.rb-po,.rb-im,.rb-tx,.rb-spec,.rb-ar,.rb-tk,.rb-chip,.rb-btn,.rb-ed,.rb-bk{corner-shape:superellipse(2.4)}.rb-hs{border-radius:clamp(30px,5vw,60px)}.rb-pm,.rb-cu,.rb-bn{border-radius:clamp(34px,5vw,64px)}.rb-tl{border-radius:38px}.rb-po{border-radius:clamp(30px,4vw,46px)}.rb-im,.rb-tx{border-radius:clamp(30px,4vw,50px)}.rb-btn{border-radius:26px}}\
+@media(prefers-reduced-motion:reduce){.rb-sub img,.rb-cut,.rb-gh,.rb-tkt,.rb-pm::after{animation:none}.rb-rv{opacity:1;transform:none;transition:none}}\
 /* mode éditeur */\
 .rb-fab{position:fixed;z-index:80;left:16px;bottom:calc(88px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;padding:13px 18px;border-radius:40px;background:#101010;color:#fff;font:700 13.5px var(--fb,system-ui);box-shadow:0 14px 34px rgba(0,0,0,.35);border:1.5px solid rgba(255,255,255,.18)}\
 .rb-fab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.rb-fab.on{background:var(--red,#e8192c)}\
-.rb-ed{position:fixed;z-index:95;right:0;top:0;bottom:0;width:min(470px,100vw);background:var(--surface,#fff);color:var(--ink,#101010);box-shadow:-20px 0 60px rgba(0,0,0,.3);display:none;flex-direction:column;font-family:var(--fb,system-ui)}.rb-ed.on{display:flex}\
+.rb-ed{position:fixed;z-index:2147483000;right:0;top:0;bottom:0;width:min(470px,100vw);background:var(--surface,#fff);color:var(--ink,#101010);box-shadow:-20px 0 60px rgba(0,0,0,.3);display:none;flex-direction:column;font-family:var(--fb,system-ui)}.rb-ed.on{display:flex}\
 .rb-edh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line,rgba(0,0,0,.1))}.rb-edh b{font:800 16px var(--fd,system-ui);flex:1}\
 .rb-edb{flex:1;overflow-y:auto;padding:14px 14px 90px;overscroll-behavior:contain}\
 .rb-bt{padding:10px 16px;border-radius:12px;font-weight:700;font-size:13px;background:var(--red,#e8192c);color:#fff}.rb-bt.g{background:var(--s2,#efeeea);color:var(--ink,#101010)}.rb-bt.sm{padding:6px 10px;font-size:12px;border-radius:9px}.rb-bt.d{background:#ef4444}.rb-bt:disabled{opacity:.5}\
@@ -122,7 +149,7 @@ a.rb-tl:hover{transform:translateY(-7px) rotate(-.8deg)}\
 body.rb-editing{padding-right:0}@media(min-width:1100px){body.rb-editing .rb-sec,body.rb-editing .rb-hero{margin-right:calc(max(0px,(100vw - 1240px)/2) > 470px ? auto : 0)}}\
 ';
 
-var TYPES={slide:'Diapo (haut de page)',spec:'Spécialité défilante',split_left:'Image à gauche + texte',split_right:'Image à droite + texte',text:'Texte centré',banner:'Bandeau image',products:'Liste de produits',posters:'Zone d\'affiches (visuels)',promo:'Gros rabais (-%)',promo_tiles:'Grille de réductions (%)'};
+var TYPES={slide:'Diapo (haut de page)',spec:'Spécialité défilante',split_left:'Image à gauche + texte',split_right:'Image à droite + texte',text:'Texte centré',banner:'Bandeau image',products:'Liste de produits',posters:'Zone d\'affiches (visuels)',promo:'Gros rabais (-%)',promo_tiles:'Grille de réductions (%)',cutout:'Vedette détourée (objet / personne)',ticker:'Bandeau défilant'};
 var ICO={prev:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',pen:'<svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',arrow:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
 
 function injectCss(){if(document.getElementById('rb-css'))return;var s=document.createElement('style');s.id='rb-css';s.textContent=CSS;document.head.appendChild(s)}
@@ -131,7 +158,7 @@ function injectCss(){if(document.getElementById('rb-css'))return;var s=document.
 function btnHtml(b,cls){return b.button_text?'<a class="rb-btn '+(cls||'')+'" href="'+esc(b.button_url||'#')+'">'+esc(b.button_text)+ICO.arrow+'</a>':''}
 function renderSlides(L){
   var h='<div class="rb-hero"><div class="rb-hs" id="rb-hs">';
-  L.forEach(function(b,i){h+='<div class="rb-sl'+(i===0?' on':'')+'"><img src="'+esc(img(b,(b.props&&b.props.glyph)||['chef-hat','cocktail','cupcake'][i%3],i,1600,900))+'" alt="'+esc(b.title||'')+'"'+(i?' loading="lazy"':'')+'><div class="rb-sc">'+(b.props&&b.props.tag?'<span class="rb-tag">'+esc(b.props.tag)+'</span>':'<span></span>')+'<h2 class="rb-h">'+esc(b.title||'')+'</h2>'+(b.body?'<p class="rb-p">'+fmt(b.body)+'</p>':'')+btnHtml(b)+'</div></div>'});
+  L.forEach(function(b,i){var cut=b.props&&b.props.img2;h+='<div class="rb-sl'+(i===0?' on':'')+(cut?' hc':'')+'"><img src="'+esc(img(b,(b.props&&b.props.glyph)||['chef-hat','cocktail','cupcake'][i%3],i,1600,900))+'" alt="'+esc(b.title||'')+'"'+(i?' loading="lazy"':'')+'>'+(cut?'<img class="rb-cut" src="'+esc(cut)+'" alt="">':'')+'<div class="rb-sc">'+(b.props&&b.props.tag?'<span class="rb-tag">'+esc(b.props.tag)+'</span>':'<span></span>')+'<h2 class="rb-h">'+esc(b.title||'')+'</h2>'+(b.body?'<p class="rb-p">'+fmt(b.body)+'</p>':'')+btnHtml(b)+'</div></div>'});
   if(L.length>1)h+='<div class="rb-dots">'+L.map(function(_,i){return'<button type="button" aria-label="Diapositive '+(i+1)+'"'+(i===0?' class="on"':'')+'></button>'}).join('')+'</div><div class="rb-nav"><button class="rb-ar" data-d="-1" aria-label="Précédent">'+ICO.prev+'</button><button class="rb-ar" data-d="1" aria-label="Suivant">'+ICO.next+'</button></div>';
   return h+'</div></div>'}
 function wireCopy(root){$$('[data-copy]',root).forEach(function(el){el.onclick=function(){var c=el.getAttribute('data-copy'),o=el.textContent;try{navigator.clipboard.writeText(c)}catch(e){}el.textContent='Code copié ✓';setTimeout(function(){el.textContent=o},1600)}})}
@@ -176,6 +203,21 @@ function renderTiles(b){
   var tiles=rows.slice(0,8).map(function(x,i){var c=TL[i%TL.length],inn='<em>Promo</em><b>-'+x.p+'%</b><span>'+esc(x.t)+'</span>';return x.u?'<a class="rb-tl" style="--a:'+c[0]+';--b:'+c[1]+'" href="'+esc(x.u)+'">'+inn+'</a>':'<div class="rb-tl" style="--a:'+c[0]+';--b:'+c[1]+'">'+inn+'</div>'}).join('');
   return'<section class="rb-sec"><div>'+(b.props&&b.props.tag?'<span class="rb-tag">'+esc(b.props.tag)+'</span>':'')+'<h2 class="rb-h" style="margin-bottom:0">'+esc(b.title||'Les gros rabais')+'</h2></div><div class="rb-pt">'+tiles+'</div></section>'}
 
+
+function renderCutout(b){
+  var left=pc(b,'align','right')==='left',gh=pc(b,'ghost',''),st=(b.props&&b.props.c1?' style="--c1:'+esc(b.props.c1)+';--c2:'+esc(b.props.c2||b.props.c1)+'"':'');
+  var subj=b.image_url?'<div class="rb-sub"><img src="'+esc(b.image_url)+'" alt="'+esc(b.title||'')+'" loading="lazy"></div>':(editing()?'<div class="rb-sub" style="align-self:center"><div class="rb-po empty" style="aspect-ratio:1">Ajoutez une image sans fond<br>(PNG / WebP) dans l\'éditeur</div></div>':'');
+  return'<section class="rb-sec"><div class="rb-cu'+(left?' l':'')+'"'+st+'>'+(gh?'<div class="rb-gh" aria-hidden="true">'+esc(gh)+'</div>':'')+subj+'<div class="rb-ct2">'+(b.props&&b.props.tag?'<span class="rb-tag">'+esc(b.props.tag)+'</span>':'')+'<h2 class="rb-h">'+esc(b.title||'')+'</h2>'+(b.body?'<p class="rb-p">'+fmt(b.body)+'</p>':'')+btnHtml(b)+'</div></div></section>'}
+function renderTicker(b){
+  var w=String(b.body||b.title||'').split(/\n|\|/).map(function(x){return x.trim()}).filter(Boolean);if(!w.length)w=['Offre spéciale','Livraison en Haïti','Stock limité'];
+  var one='<span>'+w.map(esc).join('</span><span>')+'</span>',rep=one+one+one+one;
+  return'<section class="rb-sec rb-tkw"><div class="rb-tk"'+(b.props&&b.props.c1?' style="--c1:'+esc(b.props.c1)+';--c2:'+esc(b.props.c2||b.props.c1)+'"':'')+'><div class="rb-tkt" style="--d:'+Math.max(16,w.length*7)+'s">'+rep+rep+'</div></div></section>'}
+function wireFx(root){
+  if(editing())return;
+  var secs=$$('.rb-sec',root);
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('rb-in');io.unobserve(e.target)}})},{threshold:.08,rootMargin:'0px 0px -6% 0px'});secs.forEach(function(el){if(el.getBoundingClientRect().top<innerHeight*.9)return;el.classList.add('rb-rv');io.observe(el)});setTimeout(function(){$$('.rb-rv',root).forEach(function(el){el.classList.add('rb-in')})},6000)}
+  var hs=$('#rb-hs',root);if(hs&&!window.__rbPar){window.__rbPar=1;var tk=0;addEventListener('scroll',function(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;var h=document.getElementById('rb-hs');if(h)h.style.setProperty('--py',Math.min(scrollY,900)+'px')})},{passive:true})}}
+
 /* ═════════ montage ═════════ */
 var ST;ST={page:null,root:null,blocks:[],defaults:[],renderers:{},db:null,isAdmin:false,virtual:false,dirty:false,deleted:[],open:{},ed:null,fab:null,n:0,onRendered:null,specHead:null};
 
@@ -189,6 +231,8 @@ function render(){
     else if(b.type==='split_right')out+=renderSplit(b,false);
     else if(b.type==='text')out+=renderText(b);
     else if(b.type==='banner')out+=renderBanner(b,i);
+    else if(b.type==='cutout')out+=renderCutout(b);
+    else if(b.type==='ticker')out+=renderTicker(b);
     else if(b.type==='posters')out+=renderPosters(b);
     else if(b.type==='promo')out+=renderPromo(b);
     else if(b.type==='promo_tiles')out+=renderTiles(b);
@@ -196,6 +240,7 @@ function render(){
   });
   root.innerHTML=out;wireSlider(root);wireCopy(root);
   $$('.rb-prod-slot',root).forEach(function(el){var b=ST.blocks.filter(function(x){return String(x.id)===el.getAttribute('data-bid')})[0];if(b&&ST.renderers.products)ST.renderers.products(b,el)});
+  wireFx(root);
   if(ST.onRendered)ST.onRendered(root);
   if(window.WYK&&WYK.reveal)try{WYK.reveal()}catch(e){}
 }
@@ -208,7 +253,7 @@ async function load(){
 }
 
 /* ═════════ éditeur ═════════ */
-function newBlock(type){var d={slide:{title:'Nouveau titre',body:'Votre description ici.',props:{tag:'Nouveau'}},spec:{title:'Nouvelle spécialité',body:'Quelques mots sur ce plat.'},split_left:{title:'Titre de la section',body:'Racontez votre histoire, vos ingrédients, vos saveurs…',props:{tag:'Notre histoire'}},split_right:{title:'Titre de la section',body:'Racontez votre histoire, vos ingrédients, vos saveurs…',props:{tag:'Notre savoir-faire'}},text:{title:'Titre de la section',body:'Votre description.',props:{tag:''}},banner:{title:'Titre du bandeau',body:'Texte d\'accroche.',button_text:'Découvrir',button_url:'#',props:{tag:''}},posters:{title:'',body:'',props:{cols:'2',ratio:'4/5'}},promo:{title:'Offre spéciale',body:'Profitez-en avant la fin de la période.',button_text:'Voir les offres',button_url:'#selection',props:{tag:'Promotion',pct:'50',pre:'Jusqu\'à',code:'',until:''}},promo_tiles:{title:'Les gros rabais',body:'20 | Sur une sélection | /categories\n30 | Sur les coffrets | /categories\n50 | Dernières pièces | /categories',props:{tag:'Promotions'}},products:{title:'Notre carte',body:'',props:{kind:'all'}}}[type]||{title:''};
+function newBlock(type){var d={slide:{title:'Nouveau titre',body:'Votre description ici.',props:{tag:'Nouveau'}},spec:{title:'Nouvelle spécialité',body:'Quelques mots sur ce plat.'},split_left:{title:'Titre de la section',body:'Racontez votre histoire, vos ingrédients, vos saveurs…',props:{tag:'Notre histoire'}},split_right:{title:'Titre de la section',body:'Racontez votre histoire, vos ingrédients, vos saveurs…',props:{tag:'Notre savoir-faire'}},text:{title:'Titre de la section',body:'Votre description.',props:{tag:''}},banner:{title:'Titre du bandeau',body:'Texte d\'accroche.',button_text:'Découvrir',button_url:'#',props:{tag:''}},posters:{title:'',body:'',props:{cols:'2',ratio:'4/5'}},promo:{title:'Offre spéciale',body:'Profitez-en avant la fin de la période.',button_text:'Voir les offres',button_url:'#selection',props:{tag:'Promotion',pct:'50',pre:'Jusqu\'à',code:'',until:''}},promo_tiles:{title:'Les gros rabais',body:'20 | Sur une sélection | /categories\n30 | Sur les coffrets | /categories\n50 | Dernières pièces | /categories',props:{tag:'Promotions'}},cutout:{title:'Titre en grand',body:'Un court texte devant votre visuel.',button_text:'Découvrir',button_url:'#selection',props:{tag:'En vedette',ghost:'FÊTE',align:'right'}},ticker:{title:'',body:'Offres de fête | Livraison en Haïti | Stock limité | Cadeaux à petits prix',props:{}},products:{title:'Notre carte',body:'',props:{kind:'all'}}}[type]||{title:''};
   return Object.assign({id:'new-'+(++ST.n),page:ST.page,type:type,position:ST.blocks.length,is_active:true,props:{},_new:true},d)}
 function markDirty(){ST.dirty=true;var s=$('#rb-save');if(s)s.textContent='Enregistrer ●'}
 function fieldHtml(b){
@@ -222,7 +267,10 @@ function fieldHtml(b){
     for(var k=1;k<=nn;k++){var src=k===1?b.image_url:(b.props&&b.props['img'+k]);
       h+='<div class="rb-ed-slot"><label>Affiche '+k+'</label><div class="rb-ip"><img src="'+esc(src||art('gift',k,200,150))+'" alt=""><div style="flex:1"><button type="button" class="rb-bt g sm" data-up="'+k+'">Téléverser</button> <button type="button" class="rb-bt g sm" data-noimg="'+k+'">Retirer</button></div></div><input type="text" '+(k===1?'data-f="image_url"':'data-p="img'+k+'"')+' value="'+esc(src||'')+'" placeholder="ou lien d\'image https://…" style="margin-top:7px"><input type="text" data-p="cap'+k+'" value="'+esc(pc(b,'cap'+k,''))+'" placeholder="Légende (facultatif)" style="margin-top:7px"><input type="text" data-p="lnk'+k+'" value="'+esc(pc(b,'lnk'+k,''))+'" placeholder="Lien au clic (facultatif) ex : /categories" style="margin-top:7px"></div>'}
     return h}
-  if(b.type==='promo'){h+='<label>Pourcentage de réduction</label><input type="number" min="1" max="99" data-p="pct" value="'+esc(pc(b,'pct','50'))+'"><label>Mot avant le % (ex : Jusqu\'à)</label><input type="text" data-p="pre" value="'+esc(pc(b,'pre','Jusqu\'à'))+'"><label>Code promo (facultatif)</label><input type="text" data-p="code" value="'+esc(pc(b,'code',''))+'" placeholder="NOEL50"><label>Fin de l\'offre (compte à rebours)</label><input type="date" data-p="until" value="'+esc(pc(b,'until',''))+'"><label>Image de fond (facultatif)</label><div class="rb-ip"><img src="'+esc(b.image_url||art('gift',0,200,150))+'" alt=""><div style="flex:1"><button type="button" class="rb-bt g sm" data-up="1">Téléverser</button> <button type="button" class="rb-bt g sm" data-noimg="1">Retirer</button></div></div>'}
+  if(b.type==='cutout'){h+='<label>Image détourée (sans arrière-plan, PNG ou WebP)</label><div class="rb-ip"><img src="'+esc(b.image_url||art('gift',2,200,150))+'" alt="" style="object-fit:contain;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 50%/14px 14px"><div style="flex:1"><button type="button" class="rb-bt g sm" data-up="1">Téléverser</button> <button type="button" class="rb-bt g sm" data-noimg="1">Retirer</button></div></div><input type="text" data-f="image_url" value="'+esc(b.image_url||'')+'" placeholder="ou lien d\'image https://…" style="margin-top:7px"><label>Mot géant en arrière-plan</label><input type="text" data-p="ghost" value="'+esc(pc(b,'ghost',''))+'" placeholder="Ex : NOËL"><label>Position de l\'image</label><select data-p="align"><option value="right"'+(pc(b,'align','right')==='right'?' selected':'')+'>À droite</option><option value="left"'+(pc(b,'align','right')==='left'?' selected':'')+'>À gauche</option></select><label>Couleurs du dégradé</label><div style="display:flex;gap:10px"><input type="color" data-p="c1" value="'+esc(pc(b,'c1','#e8192c'))+'" style="height:44px"><input type="color" data-p="c2" value="'+esc(pc(b,'c2','#7a0c1e'))+'" style="height:44px"></div><label>Bouton (texte + lien)</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" data-f="button_text" value="'+esc(b.button_text||'')+'"><input type="text" data-f="button_url" value="'+esc(b.button_url||'')+'" placeholder="#selection"></div>';return h}
+  if(b.type==='ticker'){h+='<p style="font-size:12px;color:var(--t2);margin:8px 0 0">Écrivez les mots à faire défiler dans la description, séparés par <b>|</b> ou un retour à la ligne.</p><label>Couleurs du dégradé</label><div style="display:flex;gap:10px"><input type="color" data-p="c1" value="'+esc(pc(b,'c1','#e8192c'))+'" style="height:44px"><input type="color" data-p="c2" value="'+esc(pc(b,'c2','#7a0c1e'))+'" style="height:44px"></div>';return h}
+  if(b.type==='slide'){h+='<label>Image détourée devant le fond (facultatif)</label><div class="rb-ip"><img src="'+esc((b.props&&b.props.img2)||art('gift',2,200,150))+'" alt="" style="object-fit:contain"><div style="flex:1"><button type="button" class="rb-bt g sm" data-up="2">Téléverser</button> <button type="button" class="rb-bt g sm" data-noimg="2">Retirer</button></div></div>'}
+  if(b.type==='promo'){h+='<label>Pourcentage de réduction</label><input type="number" min="1" max="99" data-p="pct" value="'+esc(pc(b,'pct','50'))+'"><label>Mot avant le % (ex : Jusqu\'à)</label><input type="text" data-p="pre" value="'+esc(pc(b,'pre','Jusqu\'à'))+'"><label>Code promo (facultatif)</label><input type="text" data-p="code" value="'+esc(pc(b,'code',''))+'" placeholder="NOEL50"><label>Couleurs du dégradé</label><div style="display:flex;gap:10px"><input type="color" data-p="c1" value="'+esc(pc(b,'c1','#e8192c'))+'" style="height:44px"><input type="color" data-p="c2" value="'+esc(pc(b,'c2','#7a0c1e'))+'" style="height:44px"></div><label>Fin de l\'offre (compte à rebours)</label><input type="date" data-p="until" value="'+esc(pc(b,'until',''))+'"><label>Image de fond (facultatif)</label><div class="rb-ip"><img src="'+esc(b.image_url||art('gift',0,200,150))+'" alt=""><div style="flex:1"><button type="button" class="rb-bt g sm" data-up="1">Téléverser</button> <button type="button" class="rb-bt g sm" data-noimg="1">Retirer</button></div></div>'}
   if(b.type==='promo_tiles'){h+='<p style="font-size:12px;color:var(--t2);margin:8px 0 0">Une réduction par ligne : <b>pourcentage | texte | lien</b> (8 max).</p>'}
   if(b.type!=='text'&&b.type!=='products'&&b.type!=='promo'&&b.type!=='promo_tiles'){h+='<label>Image</label><div class="rb-ip"><img src="'+esc(b.image_url||art('food',0,200,150))+'" alt=""><div style="flex:1"><button type="button" class="rb-bt g sm" data-up>Choisir / téléverser</button> <button type="button" class="rb-bt g sm" data-noimg>Retirer</button><input type="text" data-f="image_url" value="'+esc(b.image_url||'')+'" placeholder="ou coller un lien d\'image https://…" style="margin-top:7px"></div></div>'}
   if(b.type==='promo'||b.type==='slide'||b.type==='split_left'||b.type==='split_right'||b.type==='banner'||b.type==='text'){h+='<label>Bouton (texte + lien)</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" data-f="button_text" value="'+esc(b.button_text||'')+'" placeholder="Ex : Commander"><input type="text" data-f="button_url" value="'+esc(b.button_url||'')+'" placeholder="/restolakay#carte"></div>'}
