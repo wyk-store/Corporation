@@ -1770,7 +1770,6 @@ function renderFavs(){
 function removeFav(e,id){if(e)e.stopPropagation();saveFavs(getFavs().filter(function(f){return f.id!==id}));renderFavs();showToast('Retiré des favoris')}
 function clearFavorites(){if(!getFavs().length)return;saveFavs([]);renderFavs();showToast('Favoris effacés')}
 
-W.pickSug=function(n){var a=(W.prods||[]).slice(),fx=null;for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}for(i=0;i<a.length;i++){if(/f[eé]nugr[eé]c|fenugreek/i.test((a[i].name||'')+' '+(a[i].title||''))){fx=a.splice(i,1)[0];break}}var r=a.slice(0,fx?n-1:n);if(fx)r.unshift(fx);return r};
 function renderCart(){
   var cart=getCart(),el=document.getElementById('cartList'),tb=document.getElementById('cartTotalBar'),badge=document.getElementById('badgeCart');
   var total=cart.reduce(function(s,i){return s+Number(i.price)*i.qty},0),tq=cart.reduce(function(s,i){return s+i.qty},0);

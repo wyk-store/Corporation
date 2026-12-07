@@ -1109,6 +1109,9 @@ var SLUG=(new URLSearchParams(location.search).get('s')||location.pathname.repla
 function shade(h,k){h=String(h||'#e8192c').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');var n=parseInt(h,16),r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return'#'+[r,g,b].map(function(x){return('0'+Math.max(0,Math.min(255,x)).toString(16)).slice(-2)}).join('')}
 function days(a,b){return Math.ceil((a-b)/86400000)}
 function notFound(){document.getElementById('blocks').innerHTML='<section class="rb-sec" style="text-align:center;padding:90px 18px"><h1 class="rb-h">Cette page de fête n\'existe pas (encore)</h1><p class="rb-p">Elle a peut-être été désactivée ou le lien est incorrect.</p><a class="rb-btn" href="/categories">Voir les catégories</a></section>'}
+function fail(m){var b=document.getElementById('blocks');if(b&&/Chargement…/.test(b.textContent))b.innerHTML='<section class="rb-sec" style="text-align:center;padding:90px 18px"><h1 class="rb-h">'+(m||'La page met du temps à charger')+'</h1><p class="rb-p">Vérifiez votre connexion puis réessayez.</p><a class="rb-btn" href="">Réessayer</a></section>'}
+setTimeout(fail,15000);
+if(!window.WYKBlocks){fail('Impossible de charger la page');return}
 W.load().then(async function(){
   try{await W.ensureDb()}catch(e){}var db=W.db,F=null;
   if(db&&SLUG){try{var r=await db.from('fete_pages').select('*').eq('slug',SLUG).maybeSingle();F=r.data}catch(e){}}
@@ -1127,9 +1130,13 @@ W.load().then(async function(){
   var DEFAULTS=[
    {type:'slide',title:F.title,body:F.subtitle||'Notre sélection pour célébrer comme il se doit.',image_url:F.hero_image||null,button_text:'Voir la sélection',button_url:'#selection',props:Object.assign({tag:(F.emoji?F.emoji+' ':'')+'Période de fête',glyph:'gift'},pal)},
    {type:'text',title:'L\'esprit de la fête',body:F.description||('Découvrez nos idées pour '+F.title+' : des cadeaux, des gourmandises et des attentions choisis avec soin.'),props:{tag:F.title}},
+   {type:'promo_tiles',is_active:false,title:'Les gros rabais',body:'20 | Sur une sélection | #selection\n30 | Sur les coffrets | #selection\n50 | Dernières pièces | #selection',props:{tag:'Promotions de '+F.title}},
    {type:'products',title:'Notre sélection',body:'Touchez un produit pour voir tous les détails et l\'ajouter au panier.',props:{tag:F.title}},
+   {type:'posters',title:'',body:'',props:{cols:'2',ratio:'16/10'}},
+   {type:'promo',is_active:false,title:'Offre de la période',body:'Une remise exceptionnelle sur notre **sélection de fête**, pour un temps limité.',button_text:'J\'en profite',button_url:'#selection',props:Object.assign({tag:'Offre spéciale',pct:'50',pre:'Jusqu\'à',code:'',until:F.ends_on||''},pal)},
    {type:'split_left',title:'Des idées pour chaque budget',body:'Petites attentions ou grands gestes : nous avons réuni des produits pour **toutes les envies** et tous les budgets.',button_text:'Explorer les catégories',button_url:'/categories',props:Object.assign({tag:'Inspirations',glyph:'gift'},pal)},
    {type:'split_right',title:'Livraison soignée',body:'Commandez en quelques clics, on s\'occupe de la **livraison** pour que votre cadeau arrive à temps, bien emballé.',props:Object.assign({tag:'Pratique',glyph:'heart'},pal)},
+   {type:'posters',title:'',body:'',props:{cols:'3',ratio:'4/5'}},
    {type:'banner',title:'Commandez avant qu\'il ne soit trop tard',body:'Les stocks de fête partent vite. Réservez dès maintenant.',button_text:'Voir la sélection',button_url:'#selection',props:Object.assign({tag:F.title,glyph:'star'},pal)}
   ];
   function grid(b,el){var L=ids.map(function(i){return W.byId(i)}).filter(Boolean);
@@ -1142,7 +1149,7 @@ W.load().then(async function(){
   WYKBlocks.mount({page:'fete:'+F.slug,root:'#blocks',defaults:DEFAULTS,renderers:{products:grid},onRendered:counter});
   try{var o=await db.from('fete_pages').select('slug,title,subtitle,emoji,hero_image').eq('is_active',true).neq('slug',F.slug).order('position');
    if(o.data&&o.data.length){document.getElementById('autres').style.display='';document.getElementById('fx-rail').innerHTML=o.data.map(function(f,i){return'<a class="fx-card" href="/'+esc(f.slug)+'"><img src="'+esc(f.hero_image||WYKBlocks.art(['gift','heart','tree','balloon'][i%4],i+2,900,560))+'" alt="" loading="lazy"><div><b>'+(f.emoji?esc(f.emoji)+' ':'')+esc(f.title)+'</b>'+(f.subtitle?'<small>'+esc(f.subtitle)+'</small>':'')+'</div></a>'}).join('')}}catch(e){}
-});
+}).catch(function(e){try{console.error(e)}catch(_){}fail('Impossible de charger la page')});
 })();
 </script>
 </body>
