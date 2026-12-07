@@ -1,7 +1,7 @@
 /* WYKHT — Service Worker. Version : changez VERSION pour forcer une mise à jour chez tous les clients.
    Règles de sécurité : aucune donnée personnelle n'est mise en cache. Compte, commande, paiement, admin
    et toutes les requêtes API (Supabase) passent toujours par le réseau. */
-const VERSION = '1.6.0';
+const VERSION = '1.6.1';
 const STATIC = 'wyk-static-' + VERSION;
 const PAGES = 'wyk-pages-' + VERSION;
 const IMAGES = 'wyk-images-v1';
