@@ -667,6 +667,111 @@ h1,h2,h3,h4{font-family:var(--fd);letter-spacing:-.02em;line-height:1.05}
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WYKHT"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>window.__wykBIP=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__wykBIP=e})</script><script src="/pwa-config.js" defer></script><script src="/pwa.js" defer></script>
+<style id="fete-redesign-2026">
+
+/* ===== WYK Fête — direction artistique immersive 2026 ===== */
+#fete{overflow:hidden}
+#fete .rb-sec{width:min(1440px,100%);margin-inline:auto;padding-inline:clamp(18px,4vw,58px);padding-top:clamp(54px,7vw,96px)}
+#fete .rb-hero{padding-inline:0}
+#fete .rb-hs{max-height: min(88vh,900px);min-height:430px;aspect-ratio:16/8.5;border-radius:0 0 54px 54px}
+#fete .rb-sc{left:clamp(24px,8vw,130px);bottom:clamp(54px,10vw,140px);max-width:min(650px,82%)}
+#fete .rb-sc .rb-h{font-size:clamp(42px,7.5vw,104px);line-height:.91;letter-spacing:-.065em;text-shadow:0 10px 40px rgba(0,0,0,.18)}
+#fete .rb-sc .rb-p{font-size:clamp(15px,1.5vw,18px);max-width:470px;line-height:1.65}
+#fete .rb-nav{right:clamp(20px,5vw,70px);bottom:34px}
+#fete .rb-ar{width:52px;height:52px;border-radius:20px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(22px)}
+#fete .rb-dots i{width:7px;height:7px;border-radius:10px}
+#fete .rb-dots i.on{width:28px}
+#fete .rb-h{font-size:clamp(30px,4.4vw,54px);letter-spacing:-.045em}
+#fete .rb-tag{font-size:10px;letter-spacing:.22em}
+#fete .rb-p{max-width:720px;line-height:1.75}
+#fete .rb-tx,#fete .rb-bn,#fete .rb-pm,#fete .rb-cu{border-radius:36px;box-shadow:0 24px 70px rgba(0,0,0,.09)}
+#fete .rb-po{border-radius:34px;box-shadow:0 26px 64px rgba(0,0,0,.16)}
+#fete .rb-po.empty{border:1px dashed color-mix(in srgb,var(--fa) 55%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--fa) 12%,var(--surface)),var(--surface))}
+#fete .rb-po>img{filter:saturate(.94);transition:transform 1.1s cubic-bezier(.2,.8,.2,1),filter .6s}
+#fete .rb-po:hover>img{transform:scale(1.07);filter:saturate(1.12)}
+#fete .rb-po figcaption{padding:22px 24px;border-radius:24px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.56));left:0;right:0;bottom:0}
+#fete .rb-ps{gap:clamp(12px,2vw,22px)}
+/* Product selection: editorial mosaic, more breathing room */
+#fete .fp-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,26px);margin-top:26px;align-items:stretch}
+#fete .card.fp{aspect-ratio:4/4.8;border-radius:34px;box-shadow:0 18px 50px rgba(0,0,0,.13)}
+#fete .fp-grid .card.fp.big{grid-column:span 2;grid-row:span 1;aspect-ratio:1.62}
+#fete .fp-grid .card.fp:nth-child(5n+4){transform:translateY(18px)}
+#fete .fp-grid .card.fp:nth-child(5n+4):hover{transform:translateY(8px)}
+#fete .fp-grid .card.fp.big .fp-im img{object-position:center 42%}
+#fete .fp::before{background:linear-gradient(0deg,rgba(5,5,8,.88) 0%,rgba(5,5,8,.28) 32%,transparent 66%),linear-gradient(180deg,rgba(5,5,8,.22),transparent 26%)}
+#fete .fp-bo{left:0;right:0;bottom:0;padding:22px 22px 20px;border:0;border-radius:0;background:linear-gradient(0deg,rgba(8,8,12,.94),rgba(8,8,12,.7) 64%,rgba(8,8,12,0));backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;grid-template-columns:1fr auto;gap:5px 12px}
+#fete .fp-ct{display:none}
+#fete .fp-bo h3{font-size:clamp(16px,1.45vw,20px);font-weight:700;letter-spacing:-.025em;line-height:1.2;min-height:0}
+#fete .fp-pr{padding-top:2px}
+#fete .fp-pr b{font-size:clamp(21px,2vw,27px);letter-spacing:-.04em}
+#fete .fp-pr s{font-size:13px}
+#fete .fp-bo .pkc{display:none}
+#fete .fp-bo .addw{grid-column:2;grid-row:1/3;align-self:center}
+#fete .fp-bo .addw .add{width:50px;height:50px;border-radius:18px;background:rgba(255,255,255,.94);color:#111;box-shadow:0 8px 26px rgba(0,0,0,.2)}
+#fete .fp-bo .addw .add:hover{background:var(--fa);color:#fff}
+#fete .fp-rk{font-size:96px;bottom:118px;right:22px;opacity:.6}
+#fete .fp-bd{left:18px;top:18px;border-radius:14px;padding:8px 12px}
+#fete .fp .wish{right:16px;top:16px;width:44px;height:44px;border-radius:17px}
+#fete .fp-grid .card.fp.big .fp-bo{padding:28px 28px 24px}
+#fete .fp-grid .card.fp.big .fp-bo h3{font-size:clamp(22px,2.4vw,34px);max-width:75%}
+#fete .fp-grid .card.fp.big .fp-pr b{font-size:32px}
+#fete .fe-chips{margin-top:26px;padding-bottom:18px}
+#fete .fe-chips button{padding:12px 20px;border-radius:17px}
+/* Larger, more premium product detail sheet */
+#fete~.fiche .fsheet,.fsheet{width:min(1280px,100vw);max-height:98vh;border-radius:38px 38px 0 0}
+.fgrid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+.fmedia{padding:28px 0 28px 28px}
+.fmain{aspect-ratio:1/1.08;border-radius:34px;box-shadow:0 20px 50px rgba(0,0,0,.08)}
+.fthumbs button{width:78px;height:78px;border-radius:19px}
+.finfo{padding:42px 42px 36px;gap:9px}
+.finfo h2{font-size:clamp(34px,4vw,52px);line-height:.98;letter-spacing:-.05em}
+.fprice{font-size:46px}
+.fdesc{font-size:15px;line-height:1.9}
+.fact{padding:17px 30px calc(17px + env(safe-area-inset-bottom,0px))}
+@media(max-width:900px){
+ #fete .fp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #fete .fp-grid .card.fp.big{grid-column:span 2;aspect-ratio:1.65}
+ #fete .fp-grid .card.fp:nth-child(5n+4){transform:none}
+ .fgrid{grid-template-columns:1fr}
+ .fmedia{padding:16px 16px 0}
+ .fmain{aspect-ratio:1.12;max-height:56vh}
+ .finfo{padding:24px 24px 14px}
+}
+@media(max-width:600px){
+ #fete .rb-hs{min-height:410px;aspect-ratio:4/5;border-radius:0 0 34px 34px}
+ #fete .rb-sc{left:22px;right:22px;bottom:64px;max-width:none}
+ #fete .rb-sc .rb-h{font-size:clamp(42px,12vw,62px)}
+ #fete .rb-nav{bottom:18px;right:18px}
+ #fete .rb-sec{padding-inline:16px;padding-top:52px}
+ #fete .fp-grid{gap:12px}
+ #fete .card.fp{aspect-ratio:4/5;border-radius:25px}
+ #fete .fp-grid .card.fp.big{aspect-ratio:1.18}
+ #fete .fp-bo{padding:14px 12px 13px;grid-template-columns:1fr auto}
+ #fete .fp-bo h3{font-size:14px;line-height:1.18}
+ #fete .fp-pr b{font-size:18px}
+ #fete .fp-pr s{font-size:11px}
+ #fete .fp-bo .addw{grid-column:2;grid-row:1/3;justify-self:auto;margin:0}
+ #fete .fp-bo .addw .add{width:38px;height:38px;border-radius:14px}
+ #fete .fp-grid .card.fp.big .fp-bo{padding:18px}
+ #fete .fp-grid .card.fp.big .fp-bo h3{font-size:20px}
+ #fete .fp-grid .card.fp.big .fp-pr b{font-size:24px}
+ #fete .fp-rk{display:none}
+ #fete .fp-bd{left:10px;top:10px;font-size:9px}
+ #fete .fp .wish{right:10px;top:10px;width:36px;height:36px;border-radius:13px}
+ .fsheet{max-height:99vh;border-radius:28px 28px 0 0}
+ .fmedia{padding:12px 12px 0}
+ .fmain{aspect-ratio:1/1;max-height:44vh;border-radius:24px}
+ .fthumbs button{width:58px;height:58px;border-radius:14px}
+ .finfo{padding:19px 19px 10px}
+ .finfo h2{font-size:32px}
+ .fprice{font-size:34px}
+ .fact{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){
+ #fete .rb-po,#fete .card.fp,#fete .rb-sl>img{transition:none!important;animation:none!important}
+}
+
+</style>
 </head>
 <body>
 <div id="wyk-top"></div>
@@ -1349,7 +1454,8 @@ function renderPosters(b){
   var n=Math.max(1,Math.min(3,+pc(b,'cols',2)||2)),r=String(pc(b,'ratio','4/5')).replace(/[^0-9/.]/g,'')||'4/5',h='',ed=editing(),shown=0;
   for(var k=1;k<=n;k++){
     var src=k===1?b.image_url:(b.props&&b.props['img'+k]),lnk=pc(b,'lnk'+k,''),cap=pc(b,'cap'+k,'');
-    if(!src){if(ed)h+='<div class="rb-po empty">Zone d\'affiche '+k+'<br>ajoutez un visuel dans l\'éditeur</div>';continue}
+    var demo=['https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=1200&q=85','https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=1200&q=85','https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1200&q=85'];
+    var isDemo=!src;if(!src)src=demo[(k-1)%demo.length];
     shown++;var inner='<img src="'+esc(src)+'" alt="'+esc(cap||b.title||'Affiche')+'" loading="lazy">'+(cap?'<figcaption>'+esc(cap)+'</figcaption>':'');
     h+=lnk?'<a class="rb-po'+(cap?' cap':'')+'" href="'+esc(lnk)+'">'+inner+'</a>':'<figure class="rb-po'+(cap?' cap':'')+'" style="margin:0">'+inner+'</figure>'}
   if(!shown&&!ed)return'';
