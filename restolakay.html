@@ -987,7 +987,7 @@ W.mount=function(active){var cur=active||'';
  '<aside class="drawer left" id="d-menu" aria-label="Menu"><div class="dh mh"><a class="m-user" href="/compte"><span class="mu-av">'+I('user')+'</span><span class="mh-t"><b>Bienvenue</b><small>Connectez-vous à votre compte</small></span></a><button class="dx" data-close aria-label="Fermer le menu">'+I('x')+'</button></div><div class="db" id="menu-b">'+
   '<button class="m-search" id="m-s">'+I('search')+'<span>Rechercher un produit…</span></button>'+
   '<section class="m-sec"><div class="m-title"><span>Boutique</span></div><nav class="m-links" aria-label="Boutique">'+ml('/','home','Accueil')+'<button id="m-allcats" aria-expanded="false" aria-controls="m-cats"><i>'+I('grid')+'</i><span>Catégories</span>'+I('chevd','m-chev')+'</button><div class="m-cats" id="m-cats"><div class="skel" style="aspect-ratio:auto;height:34px;margin:4px 0;border-radius:8px"></div><div class="skel" style="aspect-ratio:auto;height:34px;margin:4px 0;border-radius:8px"></div></div>'+ml('/restolakay','utensils','Resto Lakay')+ml('/ebook','book','Ebooks')+ml('/jeux','gamepad','Jeux')+'</nav></section>'+
-  '<section class="m-sec"><div class="m-title"><span>Mon espace</span></div><nav class="m-links" aria-label="Mon espace">'+ml('/compte','user','Mon compte')+ml('/compte#ordersSection','package','Mes commandes')+'<a href="/notifications"><i>'+I('bell')+'</i><span>Notifications</span><em class="bd" data-bd="notif"></em></a><button id="m-fav"><i>'+I('heart')+'</i><span>Mes favoris</span><em class="bd" data-bd="fav"></em></button><button id="m-cart"><i>'+I('cart')+'</i><span>Mon panier</span><em class="bd" data-bd="cart"></em></button><a id="m-admin" href="/command-wyk-k7x2q9" style="display:none"><i>'+I('settings')+'</i><span>Espace admin</span></a></nav></section>'+
+  '<section class="m-sec"><div class="m-title"><span>Mon espace</span></div><nav class="m-links" aria-label="Mon espace">'+ml('/compte','user','Mon compte')+ml('/compte#ordersSection','package','Mes commandes')+'<a href="/notifications"><i>'+I('bell')+'</i><span>Notifications</span><em class="bd" data-bd="notif"></em></a><button id="m-fav"><i>'+I('heart')+'</i><span>Mes favoris</span><em class="bd" data-bd="fav"></em></button><button id="m-cart"><i>'+I('cart')+'</i><span>Mon panier</span><em class="bd" data-bd="cart"></em></button><a id="m-admin" href="#" data-adm style="display:none"><i>'+I('settings')+'</i><span>Espace admin</span></a></nav></section>'+
   '<section class="m-sec"><div class="m-title"><span>Aide</span></div><nav class="m-links" aria-label="Aide">'+ml('/support','mail','Assistance en ligne')+ml('https://wa.me/'+WA,'wa','Service client',' target="_blank" rel="noopener"')+ml('/#faq','help','Centre d’aide')+ml('/apropos','info','À propos')+'</nav><div class="m-legal"><a href="/conditions-utilisation">Conditions</a><span>·</span><a href="/confidentiality">Confidentialité</a></div></section>'+
   '</div><div class="df mf"><button class="m-theme" id="m-theme"><span><span class="sun">'+I('sun')+'</span><span class="moon">'+I('moon')+'</span>Mode sombre</span><i class="swt"></i></button><a class="m-auth in" id="m-auth" href="/compte">'+I('login')+'<span>Se connecter</span></a></div></aside>'+
  /* recherche */
@@ -1546,10 +1546,18 @@ function edList(){
 function find(id){return ST.blocks.filter(function(b){return String(b.id)===String(id)})[0]}
 var curSlot=1;
 async function upload(file,b){
-  if(!file)return;if(file.size>8*1048576){alert('Image trop lourde (8 Mo max).');return}
-  var ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path='pages/'+ST.page.replace(/[^a-z0-9]+/gi,'-')+'/'+Date.now()+'-'+curSlot+'.'+ext;
-  var up=await ST.db.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type});if(up.error){alert('Téléversement impossible : '+up.error.message);return}
-  var pu=ST.db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;if(curSlot>1){b.props=b.props||{};b.props['img'+curSlot]=pu}else b.image_url=pu;markDirty();edList();render()}
+  if(!file)return;if(file.size>15*1048576){alert('Image trop lourde (15 Mo max).');return}
+  var pu;
+  try{
+    var small=await new Promise(function(res){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var M=2000,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(bl){res(bl&&bl.size<file.size?bl:file)},'image/jpeg',.86)};im.onerror=function(){URL.revokeObjectURL(u);res(file)};im.src=u});
+    var sig=await ST.db.functions.invoke('cloudinary-sign',{body:{folder:'fetes'}});
+    if(sig.error){var d=sig.error.message;try{d=(await sig.error.context.json()).error||d}catch(e){}throw new Error('Autorisation : '+d)}
+    var fd=new FormData();Object.keys(sig.data.fields).forEach(function(k){fd.append(k,sig.data.fields[k])});fd.append('file',small);
+    var rs=await fetch(sig.data.url,{method:'POST',body:fd}),js=await rs.json().catch(function(){return{}});
+    if(!rs.ok||!js.secure_url)throw new Error('Cloudinary : '+((js.error&&js.error.message)||rs.status));
+    pu=js.secure_url}
+  catch(e){alert('Image non envoyée.\n'+(e&&e.message||e));return}
+  if(curSlot>1){b.props=b.props||{};b.props['img'+curSlot]=pu}else b.image_url=pu;markDirty();edList();render()}
 async function save(){
   var btn=$('#rb-save');btn.disabled=true;btn.textContent='Enregistrement…';
   try{
@@ -1894,5 +1902,5 @@ $('#rl-an2').addEventListener('click',function(e){var c=e.target.closest('.rl-ac
  if(/[?&]edit=1/.test(location.search)&&isAdmin&&$('.ed-fab'))$('.ed-fab').click()})();
 })();
 </script>
-</body>
+<script>/* nav */document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("[data-adm]");if(a){e.preventDefault();location.href=["/command","wyk","k7x2q9"].join("-")}},true);</script></body>
 </html>

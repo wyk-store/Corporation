@@ -1,7 +1,7 @@
 /* WYKHT — Service Worker. Version : changez VERSION pour forcer une mise à jour chez tous les clients.
    Règles de sécurité : aucune donnée personnelle n'est mise en cache. Compte, commande, paiement, admin
    et toutes les requêtes API (Supabase) passent toujours par le réseau. */
-const VERSION = '1.6.1';
+const VERSION = '1.6.2';
 const STATIC = 'wyk-static-' + VERSION;
 const PAGES = 'wyk-pages-' + VERSION;
 const IMAGES = 'wyk-images-v1';
@@ -12,7 +12,7 @@ const PRECACHE = [
   '/assets/brand/wyk-logo-secondaire-transparent.png', '/assets/brand/wyk-logo-secondaire-dark-transparent.png', '/assets/brand/wyk-logo.png'
 ];
 /* Pages privées ou sensibles : toujours le réseau, jamais le cache. */
-const PRIVATE = /^\/(compte|commande|panier|profil|notifications|support|admin|command-wyk-k7x2q9|manager|employe|payment)(\/|$|\.html)/i;
+const PRIVATE = /^\/(compte|commande|panier|profil|notifications|support|admin|command-[a-z0-9-]+|manager|employe|payment)(\/|$|\.html)/i;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(STATIC).then(c => Promise.all(PRECACHE.map(u => c.add(u).catch(() => {})))));
