@@ -170,10 +170,18 @@ function edList(){
   $('.rb-edb',ST.ed).innerHTML=h}
 function find(id){return ST.blocks.filter(function(b){return String(b.id)===String(id)})[0]}
 async function upload(file,b){
-  if(!file)return;if(file.size>8*1048576){alert('Image trop lourde (8 Mo max).');return}
-  var ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path='pages/'+ST.page.replace(/[^a-z0-9]+/gi,'-')+'/'+Date.now()+'.'+ext;
-  var up=await ST.db.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type});if(up.error){alert('Téléversement impossible : '+up.error.message);return}
-  b.image_url=ST.db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;markDirty();edList();render()}
+  if(!file)return;if(file.size>15*1048576){alert('Image trop lourde (15 Mo max).');return}
+  var pu;
+  try{
+    var small=await new Promise(function(res){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var M=2000,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(bl){res(bl&&bl.size<file.size?bl:file)},'image/jpeg',.86)};im.onerror=function(){URL.revokeObjectURL(u);res(file)};im.src=u});
+    var sig=await ST.db.functions.invoke('cloudinary-sign',{body:{folder:'fetes'}});
+    if(sig.error){var d=sig.error.message;try{d=(await sig.error.context.json()).error||d}catch(e){}throw new Error('Autorisation : '+d)}
+    var fd=new FormData();Object.keys(sig.data.fields).forEach(function(k){fd.append(k,sig.data.fields[k])});fd.append('file',small);
+    var rs=await fetch(sig.data.url,{method:'POST',body:fd}),js=await rs.json().catch(function(){return{}});
+    if(!rs.ok||!js.secure_url)throw new Error('Cloudinary : '+((js.error&&js.error.message)||rs.status));
+    pu=js.secure_url}
+  catch(e){alert('Image non envoyée.\n'+(e&&e.message||e));return}
+  if(curSlot>1){b.props=b.props||{};b.props['img'+curSlot]=pu}else b.image_url=pu;markDirty();edList();render()}
 async function save(){
   var btn=$('#rb-save');btn.disabled=true;btn.textContent='Enregistrement…';
   try{
