@@ -2128,5 +2128,5 @@ W.ensureDb().then(function(d){db=d;if(!db){render();cartUi();reqLoad();return}
 })();
 
 </script>
-<script>/* nav */document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("[data-adm]");if(a){e.preventDefault();location.href=["/command","wyk","k7x2q9"].join("-")}},true);</script></body>
+<script>/* nav */document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("[data-adm]");if(!a)return;e.preventDefault();var W=window.WYK;if(!W||!W.ensureDb)return;W.ensureDb().then(function(){return W.db.rpc("admin_path")}).then(function(r){var p=r&&r.data;if(p&&/^[A-Za-z0-9_.\/-]+$/.test(p))location.href=p.charAt(0)==="/"?p:"/"+p;else alert("Accès réservé.")}).catch(function(){alert("Accès réservé.")})},true);</script></body>
 </html>
