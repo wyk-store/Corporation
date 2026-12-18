@@ -527,8 +527,8 @@ function renderSummary(){
   $('mini').innerHTML=mini;
   var pm=S.method==='moncash'||S.method==='natcash';
   var login=pm&&!S.user;
-  var txt=!pm?'Commander sur WhatsApp':login?'Se connecter pour envoyer la preuve':'Envoyer ma commande et ma preuve';
-  $('go-t').textContent=txt;$('m-go-t').textContent=login?'Se connecter':pm?'Envoyer':'Commander';
+  var gw=pm&&gwUse();var txt=!pm?'Commander sur WhatsApp':login?'Se connecter pour envoyer la preuve':gw?'Payer avec '+PM[S.method].n:'Envoyer ma commande et ma preuve';
+  $('go-t').textContent=txt;$('m-go-t').textContent=login?'Se connecter':gw?'Payer':pm?'Envoyer':'Commander';
   $('go-i').firstElementChild.setAttribute('href',pm&&!login?'#i-shield':login?'#i-lock':'#i-wa');
   $('go-wa').style.display=pm?'':'none';$('go-site').style.display=(S.user&&!pm)?'':'none';
   $('s3').className='st'+(S.method?' ok':'');
@@ -545,6 +545,10 @@ function renderZones(){
 /* ── paiement ── */
 var PM={moncash:{n:'MonCash',op:'Digicel',c:'#d9232d',l:'MC',i:'/assets/brand/icon-moncash.png'},natcash:{n:'NatCash',op:'Natcom',c:'#e8710a',l:'NC',i:'/assets/brand/icon-natcash.png'}};
 function pmImg(k){return '<img src="'+PM[k].i+'" alt="" onerror="this.remove()">'}
+/* ── Paiement en ligne Tranzak (phase de test : visible uniquement pour le compte admin) ── */
+var TZ_ADMIN_ONLY=true,TZ_ADMIN='dcdb1af5-6305-4138-b991-cf3a931740ed',TZ_FN='tranzak-webhook',TZ_PENDING='wyk_pay_pending';
+function gwOn(){return !!(S.user&&(S.method==='moncash'||S.method==='natcash')&&(!TZ_ADMIN_ONLY||S.user.id===TZ_ADMIN))}
+function gwUse(){return gwOn()&&S.gw!==false}
 function payCfg(k){return(S.cfg.payment||{})[k]||{}}
 function proofCfg(){var p=(S.cfg.payment||{}).proof||{};return{name:p.require_name!==false,phone:p.require_phone!==false,ref:p.require_ref!==false,shot:p.require_screenshot!==false,extra:Array.isArray(p.extra)?p.extra:[],notice:p.notice||'Votre paiement sera vérifié manuellement. Vous recevrez une réponse dans Mon compte.'}}
 function digits(s){return String(s||'').replace(/\D/g,'')}
@@ -566,6 +570,9 @@ function renderHow(){
     $('lock').style.display='none';$('proof').style.display='none';return}
   var a=PM[S.method],c=payCfg(S.method),num=c.number||'';
   how.style.setProperty('--ac',a.c);
+  if(gwUse()){
+    how.innerHTML='<h4><span class="pm-h">'+a.l+pmImg(S.method)+'</span>Paiement sécurisé '+a.n+'</h4><ol><li>Appuyez sur <b>Payer avec '+a.n+'</b> (<span class="amt" id="amt">'+fmt(totalNow())+'</span>).</li><li>Vous êtes redirigé vers la page de paiement sécurisée.</li><li>Validez dans votre application <b>'+a.n+'</b>. Votre commande est confirmée automatiquement.</li></ol><div class="hint" style="margin-top:10px">'+ic('info')+'Mode test (visible administrateur). <a href="#" data-gw="0">Utiliser la preuve manuelle</a></div>';
+    $('lock').style.display='none';$('proof').style.display='none';return}
   how.innerHTML='<h4><span class="pm-h">'+a.l+pmImg(S.method)+'</span>Instructions '+a.n+'</h4><ol><li>Ouvrez votre application <b>'+a.n+'</b>.</li><li>Envoyez <span class="amt" id="amt">'+fmt(totalNow())+'</span> à :</li></ol>'+
     '<div class="acct"><div><small>Bénéficiaire</small><span class="nm">'+esc(c.name||'—')+'</span><div class="no">'+(String(num).charAt(0)==='+'?'':'+509 ')+esc(num)+'</div></div><button type="button" class="cp" id="cp">'+ic('copy')+'Copier</button></div>'+
     '<ol start="3"><li>Notez l\'<b>ID de transaction</b> reçu par SMS.</li><li>Faites une <b>capture d\'écran</b> du reçu.</li><li>Remplissez la fiche ci-dessous pour joindre la preuve à votre commande.</li></ol>';
@@ -582,6 +589,7 @@ function renderHow(){
   $('pfields').innerHTML=f;$('pf-req').style.display=pc.shot?'':'none';
   var nm=$('pn'),ph=$('pp');if(nm&&!nm.value)nm.value=$('name').value;if(ph&&!ph.value)ph.value=digits($('phone').value).length>=8?fullPhone():'';
   var amt=$('amt');if(amt)amt.textContent=fmt(totalNow());
+  if(gwOn())how.insertAdjacentHTML('beforeend','<div class="hint" style="margin-top:10px">'+ic('info')+'<a href="#" data-gw="1">Payer en ligne avec Tranzak (test)</a></div>');
 }
 
 /* ── formulaire : sauvegarde locale + validation ── */
@@ -810,6 +818,23 @@ async function sendProof(){
     S.busy=false;$('go').disabled=false;$('m-go').disabled=false;renderSummary();return}
   S.busy=false}
 
+async function gwError(r){var m='';try{if(r.error&&r.error.context&&r.error.context.json){var j=await r.error.context.json();m=j&&(j.error||j.message)||''}}catch(e){}return m||(r.error&&r.error.message)||'Le paiement en ligne est indisponible.'}
+async function payGateway(){
+  if(!S.user){location.href='/compte?next=commande';return}
+  if(!check())return;if(S.busy)return;
+  S.busy=true;$('go').disabled=true;$('m-go').disabled=true;$('go-t').textContent='Redirection…';
+  var ref=newRef(),share=newShare();await withTimeout(saveShare(share,ref,'site'),6000);
+  try{
+    var o=await makeOrder(S.method,'site',ref,share&&share.code);
+    var r=await db.functions.invoke(TZ_FN,{body:{action:'create',order_id:o.id,method:S.method}});
+    if(r.error||!r.data||!r.data.payment_url)throw new Error(await gwError(r));
+    try{localStorage.setItem(TZ_PENDING,JSON.stringify({order_id:o.id,method:S.method,ref:ref,ts:Date.now()}))}catch(e){}
+    location.href=r.data.payment_url;
+  }catch(e){
+    console.error(e);bad('Paiement impossible : '+((e&&e.message)||String(e)));
+    S.busy=false;$('go').disabled=false;$('m-go').disabled=false;renderSummary();return}
+}
+
 /* allège les grosses captures (max 1600 px) pour un envoi rapide en 3G */
 function shrink(f){return new Promise(function(res){
   if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<1.2*1048576)return res(f);
@@ -818,7 +843,7 @@ function shrink(f){return new Promise(function(res){
 
 /* ── actions ── */
 function primary(){
-  if(S.method==='moncash'||S.method==='natcash')return sendProof();
+  if(S.method==='moncash'||S.method==='natcash')return gwUse()?payGateway():sendProof();
   if(!S.method){S.method='whatsapp';renderMethods();renderHow()}
   return sendWhatsApp()}
 
@@ -845,6 +870,7 @@ function bind(){
     var im=v.querySelector('img');if(im)im.onclick=function(){$('zi').src=v._u;$('zoom').classList.add('on')};
     $('pv-x').onclick=function(){$('ps').value='';S.file=null;v.className='pv'}});
   $('zoom').onclick=function(){this.classList.remove('on')};
+  $('how').addEventListener('click',function(e){var t=e.target.closest('[data-gw]');if(!t)return;e.preventDefault();S.gw=t.getAttribute('data-gw')==='1';renderHow();renderSummary()});
   $('go').onclick=primary;$('m-go').onclick=primary;$('go-wa').onclick=sendWhatsApp;$('go-site').onclick=sendSite}
 function themeIcon(){var d=document.documentElement.getAttribute('data-theme')==='dark';$('theme').innerHTML=ic(d?'sun':'moon')}
 
