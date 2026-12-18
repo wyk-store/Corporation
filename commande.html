@@ -527,7 +527,7 @@ function renderSummary(){
   $('mini').innerHTML=mini;
   var pm=S.method==='moncash'||S.method==='natcash';
   var login=pm&&!S.user;
-  var gw=pm&&gwUse();var txt=!pm?'Commander sur WhatsApp':login?'Se connecter pour envoyer la preuve':gw?'Payer avec '+PM[S.method].n:'Envoyer ma commande et ma preuve';
+  var gw=pm&&gwUse();var txt=!pm?'Commander sur WhatsApp':login?(gw?'Se connecter pour payer':'Se connecter pour envoyer la preuve'):gw?'Payer avec '+PM[S.method].n:'Envoyer ma commande et ma preuve';
   $('go-t').textContent=txt;$('m-go-t').textContent=login?'Se connecter':gw?'Payer':pm?'Envoyer':'Commander';
   $('go-i').firstElementChild.setAttribute('href',pm&&!login?'#i-shield':login?'#i-lock':'#i-wa');
   $('go-wa').style.display=pm?'':'none';$('go-site').style.display=(S.user&&!pm)?'':'none';
@@ -547,16 +547,17 @@ var PM={moncash:{n:'MonCash',op:'Digicel',c:'#d9232d',l:'MC',i:'/assets/brand/ic
 function pmImg(k){return '<img src="'+PM[k].i+'" alt="" onerror="this.remove()">'}
 /* ── Paiement en ligne Tranzak (phase de test : visible uniquement pour le compte admin) ── */
 var TZ_ADMIN_ONLY=true,TZ_ADMIN='dcdb1af5-6305-4138-b991-cf3a931740ed',TZ_FN='tranzak-webhook',TZ_PENDING='wyk_pay_pending';
-function gwOn(){return !!(S.user&&(S.method==='moncash'||S.method==='natcash')&&(!TZ_ADMIN_ONLY||S.user.id===TZ_ADMIN))}
-function gwUse(){return gwOn()&&S.gw!==false}
+function pmSel(){return S.method==='moncash'||S.method==='natcash'}
+function gwOn(){return pmSel()&&(!TZ_ADMIN_ONLY||!!(S.user&&S.user.id===TZ_ADMIN))}
+function gwUse(){return gwOn()&&(!TZ_ADMIN_ONLY||S.gw!==false)}
 function payCfg(k){return(S.cfg.payment||{})[k]||{}}
 function proofCfg(){var p=(S.cfg.payment||{}).proof||{};return{name:p.require_name!==false,phone:p.require_phone!==false,ref:p.require_ref!==false,shot:p.require_screenshot!==false,extra:Array.isArray(p.extra)?p.extra:[],notice:p.notice||'Votre paiement sera vérifié manuellement. Vous recevrez une réponse dans Mon compte.'}}
 function digits(s){return String(s||'').replace(/\D/g,'')}
 function renderMethods(){
   var h='';
   ['moncash','natcash'].forEach(function(k){var c=payCfg(k);if(c.enabled===false)return;var ok=!!digits(c.number);
-    h+='<button type="button" class="pmb'+(S.method===k?' on':'')+'" data-p="'+k+'"'+(ok?'':' disabled')+' style="--ac:'+PM[k].c+'"><span class="tick">'+ic('check')+'</span><span class="lg">'+PM[k].l+pmImg(k)+'</span><span><b>'+PM[k].n+'</b><small>'+(ok?PM[k].op+' · avec preuve':'Bientôt disponible')+'</small></span></button>'});
-  if((S.cfg.payment||{}).whatsapp_enabled!==false)h+='<button type="button" class="pmb'+(S.method==='whatsapp'?' on':'')+'" data-p="whatsapp" style="--ac:#25d366"><span class="tick">'+ic('check')+'</span><span class="lg">'+ic('wa')+'</span><span><b>WhatsApp</b><small>Paiement assisté, sans compte</small></span></button>';
+    h+='<button type="button" class="pmb'+(S.method===k?' on':'')+'" data-p="'+k+'"'+(ok?'':' disabled')+' style="--ac:'+PM[k].c+'"><span class="tick">'+ic('check')+'</span><span class="lg">'+PM[k].l+pmImg(k)+'</span><span><b>'+PM[k].n+'</b><small>'+(ok?PM[k].op+(TZ_ADMIN_ONLY||!(k==='moncash'||k==='natcash')?' · avec preuve':' · paiement en ligne'):'Bientôt disponible')+'</small></span></button>'});
+  if((S.cfg.payment||{}).whatsapp_enabled!==false)h+='<button type="button" class="pmb'+(S.method==='whatsapp'?' on':'')+'" data-p="whatsapp" style="--ac:#25d366"><span class="tick">'+ic('check')+'</span><span class="lg">'+ic('wa')+'</span><span><b>WhatsApp</b><small>Paiement hors site · preuve + contact</small></span></button>';
   $('pm').innerHTML=h||'<div class="hint">'+ic('info')+'Aucun mode de paiement disponible pour le moment.</div>';
 }
 function renderHow(){
@@ -566,13 +567,13 @@ function renderHow(){
   var how=$('how');
   if(S.method==='whatsapp'){
     how.style.setProperty('--ac','#25d366');
-    how.innerHTML='<h4>Paiement assisté sur WhatsApp</h4><ol><li>Appuyez sur <b>Commander sur WhatsApp</b>.</li><li>Votre panier, votre adresse et vos notes sont envoyés automatiquement.</li><li>Un conseiller confirme la commande et vous guide pour payer.</li></ol>';
+    how.innerHTML='<h4>Paiement assisté sur WhatsApp</h4><ol><li>Appuyez sur <b>Commander sur WhatsApp</b> : votre panier, votre adresse et vos notes sont envoyés automatiquement.</li><li>Le paiement se fait <b>en dehors du site</b> (MonCash, NatCash ou autre), selon les indications du conseiller.</li><li>Envoyez-lui simplement votre <b>preuve de paiement</b> (capture ou ID de transaction) et votre <b>numéro de contact</b>.</li><li>Il confirme votre commande.</li></ol>';
     $('lock').style.display='none';$('proof').style.display='none';return}
   var a=PM[S.method],c=payCfg(S.method),num=c.number||'';
   how.style.setProperty('--ac',a.c);
   if(gwUse()){
-    how.innerHTML='<h4><span class="pm-h">'+a.l+pmImg(S.method)+'</span>Paiement sécurisé '+a.n+'</h4><ol><li>Appuyez sur <b>Payer avec '+a.n+'</b> (<span class="amt" id="amt">'+fmt(totalNow())+'</span>).</li><li>Vous êtes redirigé vers la page de paiement sécurisée.</li><li>Validez dans votre application <b>'+a.n+'</b>. Votre commande est confirmée automatiquement.</li></ol><div class="hint" style="margin-top:10px">'+ic('info')+'Mode test (visible administrateur). <a href="#" data-gw="0">Utiliser la preuve manuelle</a></div>';
-    $('lock').style.display='none';$('proof').style.display='none';return}
+    how.innerHTML='<h4><span class="pm-h">'+a.l+pmImg(S.method)+'</span>Paiement sécurisé '+a.n+'</h4><ol><li>Appuyez sur <b>Payer avec '+a.n+'</b> (<span class="amt" id="amt">'+fmt(totalNow())+'</span>).</li><li>Vous êtes redirigé vers la page de paiement sécurisée.</li><li>Validez dans votre application <b>'+a.n+'</b>. Votre commande est confirmée automatiquement.</li></ol><div class="hint" style="margin-top:10px">'+ic('info')+''+(TZ_ADMIN_ONLY?'Mode test (visible administrateur). <a href="#" data-gw="0">Utiliser la preuve manuelle</a>':'Aucune preuve à envoyer : le paiement est vérifié automatiquement.')+'</div>';
+    $('lock').style.display=S.user?'none':'flex';$('proof').style.display='none';return}
   how.innerHTML='<h4><span class="pm-h">'+a.l+pmImg(S.method)+'</span>Instructions '+a.n+'</h4><ol><li>Ouvrez votre application <b>'+a.n+'</b>.</li><li>Envoyez <span class="amt" id="amt">'+fmt(totalNow())+'</span> à :</li></ol>'+
     '<div class="acct"><div><small>Bénéficiaire</small><span class="nm">'+esc(c.name||'—')+'</span><div class="no">'+(String(num).charAt(0)==='+'?'':'+509 ')+esc(num)+'</div></div><button type="button" class="cp" id="cp">'+ic('copy')+'Copier</button></div>'+
     '<ol start="3"><li>Notez l\'<b>ID de transaction</b> reçu par SMS.</li><li>Faites une <b>capture d\'écran</b> du reçu.</li><li>Remplissez la fiche ci-dessous pour joindre la preuve à votre commande.</li></ol>';
@@ -589,7 +590,7 @@ function renderHow(){
   $('pfields').innerHTML=f;$('pf-req').style.display=pc.shot?'':'none';
   var nm=$('pn'),ph=$('pp');if(nm&&!nm.value)nm.value=$('name').value;if(ph&&!ph.value)ph.value=digits($('phone').value).length>=8?fullPhone():'';
   var amt=$('amt');if(amt)amt.textContent=fmt(totalNow());
-  if(gwOn())how.insertAdjacentHTML('beforeend','<div class="hint" style="margin-top:10px">'+ic('info')+'<a href="#" data-gw="1">Payer en ligne avec Tranzak (test)</a></div>');
+  if(gwOn()&&TZ_ADMIN_ONLY)how.insertAdjacentHTML('beforeend','<div class="hint" style="margin-top:10px">'+ic('info')+'<a href="#" data-gw="1">Payer en ligne avec Tranzak (test)</a></div>');
 }
 
 /* ── formulaire : sauvegarde locale + validation ── */
