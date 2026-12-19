@@ -560,6 +560,25 @@ function renderMethods(){
   if((S.cfg.payment||{}).whatsapp_enabled!==false)h+='<button type="button" class="pmb'+(S.method==='whatsapp'?' on':'')+'" data-p="whatsapp" style="--ac:#25d366"><span class="tick">'+ic('check')+'</span><span class="lg">'+ic('wa')+'</span><span><b>WhatsApp</b><small>Paiement hors site · preuve + contact</small></span></button>';
   $('pm').innerHTML=h||'<div class="hint">'+ic('info')+'Aucun mode de paiement disponible pour le moment.</div>';
 }
+function waProofUI(){
+  var pc=proofCfg();$('lock').style.display='none';$('proof').style.display='block';
+  $('ptitle').textContent='Preuve de paiement';
+  $('pnotice').textContent='Le paiement se fait en dehors du site (MonCash, NatCash…). Vous fournissez seulement votre preuve et votre numéro de contact.'+(S.user?'':' Joignez la capture directement dans WhatsApp.');
+  var f='';function fld(id,label,req,ph,icn,extra){f+='<div class="fg"><label>'+esc(label)+(req?' <span class="req">*</span>':' <em>facultatif</em>')+'</label><div class="inp">'+ic(icn)+'<input id="'+id+'" placeholder="'+esc(ph)+'"'+(extra||'')+'></div></div>'}
+  fld('pn','Nom du payeur',pc.name,'Nom complet sur le compte utilisé','user',' autocomplete="name"');
+  fld('pp','Numéro de contact',pc.phone,'+509 XXXX XXXX','phone',' inputmode="tel"');
+  fld('pt','ID / N° de transaction',pc.ref,'Ex : TX123456789','note');
+  pc.extra.forEach(function(x,i){fld('px'+i,x.label||('Champ '+(i+1)),!!x.required,x.placeholder||'','info')});
+  $('pfields').innerHTML=f;var g=$('pf-req').closest('.fg');if(g)g.style.display=S.user?'':'none';$('pf-req').style.display=pc.shot?'':'none';
+  var nm=$('pn'),ph=$('pp');if(nm&&!nm.value)nm.value=$('name').value;if(ph&&!ph.value)ph.value=digits($('phone').value).length>=8?fullPhone():''}
+function readProof(){
+  var pc=proofCfg(),n=($('pn')||{}).value||'',p=($('pp')||{}).value||'',t=($('pt')||{}).value||'',f=S.file;n=n.trim();p=p.trim();t=t.trim();
+  if(pc.name&&!n)return bad('Indiquez le nom du payeur.','pn');
+  if(pc.phone&&digits(p).length<8)return bad('Indiquez votre numéro de contact.','pp');
+  if(pc.ref&&t.length<4)return bad('Indiquez l\'ID de la transaction.','pt');
+  var extra={};for(var i=0;i<pc.extra.length;i++){var v=(($('px'+i)||{}).value||'').trim();if(pc.extra[i].required&&!v)return bad('Renseignez : '+(pc.extra[i].label||'champ requis')+'.','px'+i);if(v)extra[pc.extra[i].label||('Champ '+(i+1))]=v}
+  if(pc.shot&&S.user&&!f)return bad('Joignez la capture d\'écran du paiement.');
+  return{n:n,p:p,t:t,f:f,extra:extra,any:!!(n||t||f||Object.keys(extra).length||digits(p).length>=8)}}
 function renderHow(){
   var box=$('paybox');
   if(!S.method){box.classList.remove('on');return}
@@ -568,7 +587,7 @@ function renderHow(){
   if(S.method==='whatsapp'){
     how.style.setProperty('--ac','#25d366');
     how.innerHTML='<h4>Paiement assisté sur WhatsApp</h4><ol><li>Appuyez sur <b>Commander sur WhatsApp</b> : votre panier, votre adresse et vos notes sont envoyés automatiquement.</li><li>Le paiement se fait <b>en dehors du site</b> (MonCash, NatCash ou autre), selon les indications du conseiller.</li><li>Envoyez-lui simplement votre <b>preuve de paiement</b> (capture ou ID de transaction) et votre <b>numéro de contact</b>.</li><li>Il confirme votre commande.</li></ol>';
-    $('lock').style.display='none';$('proof').style.display='none';return}
+    waProofUI();return}
   var a=PM[S.method],c=payCfg(S.method),num=c.number||'';
   how.style.setProperty('--ac',a.c);
   if(gwUse()){
@@ -767,12 +786,19 @@ function cardData(opts){var z=zone(),f=feeNow()||0,A=avail();
 
 async function sendWhatsApp(){
   if(!check())return;
+  var pf=readProof();if(pf===false)return;
   if(S.busy)return;S.busy=true;
   /* TOUT est prêt de façon synchrone : WhatsApp s'ouvre dans le même geste (clic) → l'application s'ouvre directement, sans page intermédiaire */
-  var ref=newRef(),share=newShare(),url=waLink(waMessage(ref,null,share)),acct=!!S.user;
+  var ref=newRef(),share=newShare(),acct=!!S.user;
+  var pnote='Paiement fait à l\'extérieur — preuve : '+(pf.t?'ID '+pf.t:'ID non fourni')+(pf.n?' · payeur '+pf.n:'')+(pf.p?' · contact '+pf.p:'')+(S.user&&pf.f?' · capture envoyée sur le site':'');
+  var url=waLink(waMessage(ref,pf.any?pnote:null,share));
   var w=null;try{w=window.open(url,'_blank')}catch(e){}
   /* enregistrements en arrière-plan (la page reste ouverte derrière WhatsApp) */
-  var pCart=saveShare(share,ref,'whatsapp'),pOrder=S.user?makeOrder('whatsapp','whatsapp',ref,share.code).catch(function(e){console.warn('order',e);toast('Suivi en ligne indisponible pour cette commande');return null}):Promise.resolve(null);
+  var pCart=saveShare(share,ref,'whatsapp'),pOrder=S.user?makeOrder('whatsapp','whatsapp',ref,share.code).then(async function(o){
+    if(o&&pf.any){var path=null;
+      if(pf.f){var file=await shrink(pf.f),ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');path=S.user.id+'/'+o.id+'-'+Date.now()+'.'+ext;var up=await db.storage.from('proofs').upload(path,file,{contentType:file.type||undefined});if(up.error)path=null}
+      await db.from('payment_proofs').insert({order_id:o.id,user_id:S.user.id,method:'whatsapp',payer_name:pf.n||null,phone:pf.p||null,tx_ref:pf.t||null,extra:pf.extra,screenshot_url:path})}
+    return o}).catch(function(e){console.warn('order',e);toast('Suivi en ligne indisponible pour cette commande');return null}):Promise.resolve(null);
   if(!w){await withTimeout(Promise.all([pCart,pOrder]),4000);location.href=url}   /* fenêtre bloquée : on redirige après l'enregistrement */
   S.busy=false;
   finish({title:'Commande transmise',text:'Votre commande est prête dans WhatsApp. Envoyez le message pour la valider : un conseiller vous répond.',ref:ref,account:acct,wa:'Bonjour WYK, je viens d\'envoyer ma commande '+ref+'.\nLien : '+share.pageUrl,
