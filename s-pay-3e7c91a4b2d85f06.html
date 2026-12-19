@@ -1,0 +1,98 @@
+<!doctype html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Paiements — WYKHT Admin</title>
+<script>try{var t=localStorage.getItem("wyk-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F7F5;--surface:#fff;--s2:#F0F0EE;--red:#E8192C;--red-s:rgba(232,25,44,.08);--text:#0F0F0E;--t2:#44443C;--t3:#8A8A82;--bdr:rgba(0,0,0,.08);--ok:#0a8a4f;--ok-s:rgba(10,138,79,.12);--wa:#b97812;--wa-s:rgba(185,120,18,.14);--ko:#d92e43;--ko-s:rgba(217,46,67,.12);--sh:0 2px 8px rgba(0,0,0,.06)}
+[data-theme=dark]{--bg:#0A0A09;--surface:#131312;--s2:#1A1A18;--text:#F2F2EC;--t2:#A0A098;--t3:#74746c;--bdr:rgba(255,255,255,.09);--red-s:rgba(232,25,44,.15);--ok:#3ecf8e;--ok-s:rgba(62,207,142,.14);--wa:#f0b24a;--wa-s:rgba(240,178,74,.14);--ko:#ff6b7d;--ko-s:rgba(255,107,125,.14);--sh:0 2px 8px rgba(0,0,0,.4)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--bdr);padding:12px 16px;display:flex;align-items:center;gap:10px}
+header a.back{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:var(--surface);border:1px solid var(--bdr);color:var(--text);text-decoration:none;box-shadow:var(--sh)}
+header h1{font-family:Syne,sans-serif;font-size:18px;flex:1}
+header h1 small{display:block;font:500 11px 'DM Sans';color:var(--t3);margin-top:2px}
+.btn{border:1px solid var(--bdr);background:var(--surface);color:var(--text);border-radius:12px;padding:9px 14px;font:600 13px 'DM Sans';cursor:pointer;box-shadow:var(--sh)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}.btn:disabled{opacity:.5}
+main{max-width:1100px;margin:0 auto;padding:14px 14px 60px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.k{background:var(--surface);border:1px solid var(--bdr);border-radius:16px;padding:14px;box-shadow:var(--sh)}
+.k small{font-size:11px;color:var(--t3);font-weight:600;letter-spacing:.04em;text-transform:uppercase}.k b{display:block;font-size:22px;margin-top:6px}.k span{font-size:12px;color:var(--t3)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar select,.bar input{flex:1 1 130px;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--bdr);background:var(--surface);color:var(--text);font:500 14px 'DM Sans'}
+.note{font-size:12px;color:var(--t3);margin:4px 2px 12px;line-height:1.45}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{background:var(--surface);border:1px solid var(--bdr);border-radius:16px;padding:12px 14px;box-shadow:var(--sh);display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font:800 13px Syne,sans-serif}
+.mc{background:#d9232d}.nc{background:#e8710a}.ot{background:#666}
+.m1{font-weight:700;font-size:15px}.m2{font-size:12px;color:var(--t3);margin-top:3px;line-height:1.45;word-break:break-word}
+.r{text-align:right}.r b{font-size:16px;display:block}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;margin-top:5px}
+.completed{background:var(--ok-s);color:var(--ok)}.processing,.pending{background:var(--wa-s);color:var(--wa)}.failed,.review,.refunded{background:var(--ko-s);color:var(--ko)}
+.t-test{background:var(--s2);color:var(--t3);margin-left:4px}.t-live{background:var(--red-s);color:var(--red);margin-left:4px}
+.chk{margin-top:6px;border:1px solid var(--bdr);background:var(--s2);color:var(--text);border-radius:9px;padding:4px 9px;font:600 11px 'DM Sans';cursor:pointer}
+.empty{text-align:center;color:var(--t3);padding:40px 10px;font-size:14px}
+#gate{padding:60px 20px;text-align:center;color:var(--t2)}
+</style></head><body>
+<div id="gate">Vérification de l'accès…</div>
+<div id="app" style="display:none">
+<header><a class="back" id="back" href="/" aria-label="Retour"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>Paiements en ligne<small>MonCash · NatCash via Tranzak</small></h1><button class="btn" id="csv">CSV</button><button class="btn red" id="ref">Actualiser</button></header>
+<main>
+<div class="kpis"><div class="k"><small>Encaissé (réel)</small><b id="k1">—</b><span id="k1s"></span></div><div class="k"><small>Paiements réussis</small><b id="k2">—</b><span id="k2s"></span></div><div class="k"><small>En attente</small><b id="k3">—</b><span>à vérifier</span></div><div class="k"><small>Échoués / à revoir</small><b id="k4">—</b><span>&nbsp;</span></div></div>
+<div class="bar"><select id="f-p"><option value="1">Aujourd'hui</option><option value="7" selected>7 jours</option><option value="30">30 jours</option><option value="0">Tout</option></select><select id="f-m"><option value="">MonCash + NatCash</option><option value="moncash">MonCash</option><option value="natcash">NatCash</option></select><select id="f-s"><option value="">Tous statuts</option><option value="completed">Réussis</option><option value="processing">En attente</option><option value="failed">Échoués</option><option value="review">À revoir</option><option value="refunded">Remboursés</option></select><select id="f-d"><option value="">Test + Réel</option><option value="live">Réel seulement</option><option value="test">Test seulement</option></select><input id="f-q" type="search" placeholder="Réf. commande, nom, téléphone, ID…"></div>
+<p class="note">Le numéro affiché est celui saisi dans la commande WYKHT. Il peut différer du numéro qui a payé : Tranzak ne le communique pas. Les montants « Encaissé » ne comptent que les paiements réels (mode live).</p>
+<div class="list" id="list"></div>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){'use strict';
+var ADMIN='dcdb1af5-6305-4138-b991-cf3a931740ed',db=supabase.createClient('https://byrklytqoucdskzvcoau.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ5cmtseXRxb3VjZHNrenZjb2F1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2OTQ0ODcsImV4cCI6MjA5NDI3MDQ4N30.nH7LKYevuBd9jGmFmv7KMNoJu3X_rDaY1BHXZR1v3wM',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+var $=function(i){return document.getElementById(i)},ROWS=[],ORD={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function htg(n){return Number(n||0).toLocaleString('fr-FR',{maximumFractionDigits:2})+' HTG'}
+function dt(s){var d=new Date(s);return isNaN(d)?'—':new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).format(d)}
+var LBL={completed:'Réussi',processing:'En attente',pending:'En attente',failed:'Échoué',review:'À revoir',refunded:'Remboursé'};
+async function guard(){
+  var s=await db.auth.getSession(),u=s&&s.data&&s.data.session&&s.data.session.user;
+  if(!u){location.href='/compte?next='+encodeURIComponent(location.pathname.replace(/^\//,''));return false}
+  if(u.id!==ADMIN){$('gate').textContent='Accès refusé.';return false}
+  $('gate').style.display='none';$('app').style.display='block';return true}
+async function load(){
+  $('ref').disabled=true;$('list').innerHTML='<div class="empty">Chargement…</div>';
+  var r=await db.from('gateway_payments').select('*').order('created_at',{ascending:false}).limit(500);
+  if(r.error){$('list').innerHTML='<div class="empty">Erreur : '+esc(r.error.message)+'</div>';$('ref').disabled=false;return}
+  ROWS=r.data||[];var ids=[];ROWS.forEach(function(x){if(x.order_id&&ids.indexOf(x.order_id)<0)ids.push(x.order_id)});ORD={};
+  for(var i=0;i<ids.length;i+=100){var o=await db.from('orders').select('id,order_ref,customer_name,phone,total,status,pay_status').in('id',ids.slice(i,i+100));(o.data||[]).forEach(function(x){ORD[x.id]=x})}
+  $('ref').disabled=false;render()}
+function filtered(){
+  var p=+$('f-p').value,m=$('f-m').value,s=$('f-s').value,d=$('f-d').value,q=$('f-q').value.trim().toLowerCase(),lim=p?Date.now()-p*864e5:0;
+  if(p===1){var t=new Date();t.setHours(0,0,0,0);lim=t.getTime()}
+  return ROWS.filter(function(x){
+    if(lim&&new Date(x.created_at).getTime()<lim)return false;
+    if(m&&x.method!==m)return false;if(s&&x.status!==s)return false;if(d&&x.mode!==d)return false;
+    if(q){var o=ORD[x.order_id]||{};var h=[o.order_ref,o.customer_name,o.phone,x.customer_phone,x.transaction_id,x.reference].join(' ').toLowerCase();if(h.indexOf(q)<0)return false}
+    return true})}
+function render(){
+  var L=filtered(),ok=L.filter(function(x){return x.status==='completed'}),live=ok.filter(function(x){return x.mode==='live'});
+  var sum=function(a){return a.reduce(function(t,x){return t+Number(x.amount||0)},0)};
+  $('k1').textContent=htg(sum(live));$('k1s').textContent=live.length+' paiement(s) réel(s)';
+  $('k2').textContent=ok.length;$('k2s').textContent=htg(sum(ok))+' (test inclus)';
+  $('k3').textContent=L.filter(function(x){return x.status==='processing'||x.status==='pending'}).length;
+  $('k4').textContent=L.filter(function(x){return x.status==='failed'||x.status==='review'}).length;
+  if(!L.length){$('list').innerHTML='<div class="empty">Aucune transaction pour ce filtre.</div>';return}
+  $('list').innerHTML=L.map(function(x){
+    var o=ORD[x.order_id]||{},mc=x.method==='moncash',ph=x.customer_phone||o.phone||'—',st=x.status;
+    return '<div class="row"><div class="ico '+(mc?'mc':x.method==='natcash'?'nc':'ot')+'">'+(mc?'MC':x.method==='natcash'?'NC':'?')+'</div>'+
+    '<div><div class="m1">'+(mc?'MonCash':x.method==='natcash'?'NatCash':esc(x.method))+' · '+esc(o.order_ref||'—')+'</div><div class="m2">'+dt(x.created_at)+(x.paid_at?' · payé '+dt(x.paid_at):'')+'<br>'+esc(o.customer_name||'')+' · '+esc(ph)+'<br>ID '+esc(x.transaction_id||'—')+'</div></div>'+
+    '<div class="r"><b>'+htg(x.amount)+'</b><span class="tag '+esc(st)+'">'+esc(LBL[st]||st)+'</span><span class="tag t-'+(x.mode==='live'?'live':'test')+'">'+(x.mode==='live'?'RÉEL':'TEST')+'</span>'+((st==='processing'||st==='pending')?'<br><button class="chk" data-o="'+esc(x.order_id)+'">Vérifier</button>':'')+'</div></div>'}).join('')}
+$('list').addEventListener('click',async function(e){var b=e.target.closest('.chk');if(!b)return;b.disabled=true;b.textContent='…';
+  try{await db.functions.invoke('tranzak-webhook',{body:{action:'verify',order_id:b.getAttribute('data-o')}})}catch(x){}
+  load()});
+['f-p','f-m','f-s','f-d'].forEach(function(i){$(i).onchange=render});$('f-q').oninput=render;$('ref').onclick=load;
+$('csv').onclick=function(){var L=filtered(),c=[['Date','Méthode','Montant','Statut','Mode','Commande','Client','Téléphone','ID transaction']];
+  L.forEach(function(x){var o=ORD[x.order_id]||{};c.push([x.created_at,x.method,x.amount,x.status,x.mode,o.order_ref||'',o.customer_name||'',x.customer_phone||o.phone||'',x.transaction_id||''])});
+  var t=c.map(function(r){return r.map(function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='paiements-wykht.csv';a.click()};
+$('back').href='/s-c4648cb68808fac11b92.html';
+guard().then(function(ok){if(ok)load()});
+})();
+</script></body></html>
