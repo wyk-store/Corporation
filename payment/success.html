@@ -74,4 +74,33 @@ rounded(c,128,750,944,490,28);c.fillStyle='#f6f8fa';c.fill();const rows=[['RÉF�
 fit(c,'wykht.com',600,1320,800,'800 25px Sora,Arial','#151b26','center');fit(c,'Récapitulatif visuel — la confirmation officielle reste celle du système WYK.',600,1360,900,'600 16px DM Sans,Arial','#7b8492','center');return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(Error('png')),'image/png',.96));}
 const share=$('share-proof');if(share)share.addEventListener('click',async()=>{share.disabled=true;try{const b=await proof(),f=new File([b],'WYKHT-transaction.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'WYKHT — transaction',text:'Récapitulatif de transaction WYKHT'});toast('Visuel prêt à partager')}else{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='WYKHT-transaction.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Image enregistrée')} }catch(e){if(e.name!=='AbortError')toast('Impossible de créer le visuel')}finally{share.disabled=false}});
 })();
+</script><script>
+/* Vérification serveur du paiement Tranzak : la page n'affiche « confirmé » que si la fonction serveur le confirme. */
+(()=>{'use strict';
+let p=null;try{p=JSON.parse(localStorage.getItem('wyk_pay_pending')||'null')}catch(e){}
+if(!p||!p.order_id||Date.now()-(p.ts||0)>864e5)return;
+const $=id=>document.getElementById(id),show=(id,v)=>{const e=$(id);if(e){e.textContent=v;const row=e.closest('.detail-row');if(row)row.hidden=false}};
+const ld=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+(async()=>{
+ try{await ld('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')}catch(e){return}
+ const db=supabase.createClient('https://byrklytqoucdskzvcoau.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ5cmtseXRxb3VjZHNrenZjb2F1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2OTQ0ODcsImV4cCI6MjA5NDI3MDQ4N30.nH7LKYevuBd9jGmFmv7KMNoJu3X_rDaY1BHXZR1v3wM',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ for(let i=0;i<8;i++){
+  try{
+   const r=await db.functions.invoke('tranzak-webhook',{body:{action:'verify',order_id:p.order_id}});
+   const d=r&&r.data;
+   if(d&&d.paid){
+    const g=await db.from('gateway_payments').select('transaction_id,amount,currency,method,paid_at').eq('order_id',p.order_id).eq('status','completed').maybeSingle();
+    const x=g&&g.data||{};
+    if(x.transaction_id)show('transaction-id',x.transaction_id);
+    show('order-id',p.ref||p.order_id);show('payment-method',p.method==='natcash'?'NatCash':'MonCash');
+    if(x.amount)show('payment-amount',x.amount+' '+(x.currency||'HTG'));
+    if(x.paid_at){const dt=new Date(x.paid_at);if(!isNaN(dt))show('payment-date',new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short'}).format(dt))}
+    try{localStorage.setItem('wyk_cart','[]');localStorage.removeItem('wyk_pay_pending')}catch(e){}
+    window.dispatchEvent(new CustomEvent('wyk:payment-result',{detail:{verified:true}}));return}
+   if(d&&(d.status==='failed'||d.status==='refunded')){const l=$('main-lead');if(l)l.textContent='Le paiement n\'a pas abouti. Votre commande reste en attente : vous pouvez réessayer depuis votre panier.';return}
+  }catch(e){}
+  await new Promise(r=>setTimeout(r,5000));
+ }
+})();
+})();
 </script></body></html>
