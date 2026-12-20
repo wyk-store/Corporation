@@ -29,6 +29,13 @@ setTimeout(function(){document.documentElement.style.visibility=''},4000)})();
 .nf-n{font:800 clamp(64px,16vw,110px)/1 'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.05em;background:linear-gradient(135deg,#d4101f,#ff4b5c);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nf h1{font:800 24px 'Bricolage Grotesque',Inter,sans-serif;margin:8px 0 8px}.nf p{color:var(--mut);font-size:14.5px;line-height:1.6}
 .nf-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}.nf-b a{padding:13px 22px;border-radius:30px;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);box-shadow:5px 5px 12px var(--lo),-5px -5px 12px var(--hi);transition:.25s}.nf-b a:hover{box-shadow:inset 3px 3px 8px var(--lo),inset -3px -3px 8px var(--hi)}.nf-b a.p{background:linear-gradient(135deg,#e8192c,#ff4b5c);color:#fff;box-shadow:7px 7px 16px rgba(232,25,44,.32),-4px -4px 10px var(--hi)}
+
+.nc-acc{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:24px;background:var(--surface,#fff);border:1px solid var(--bdr,rgba(0,0,0,.08));box-shadow:0 6px 24px rgba(0,0,0,.06);margin:0 0 16px}
+.nc-acc-i{flex:none;width:46px;height:46px;border-radius:15px;background:#E8192C;display:grid;place-items:center}
+.nc-acc-i svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nc-acc b{display:block;font-size:15px;line-height:1.3;margin-bottom:5px}
+.nc-acc p{font-size:13px;line-height:1.5;color:var(--t2,#666);margin:0 0 12px}
+.nc-acc-b{display:inline-block;padding:11px 18px;border-radius:14px;background:#E8192C;color:#fff!important;font-weight:700;font-size:13px;text-decoration:none}
 </style>
 <style id="ssl-badge-css">
 /* Badge SSL — pastille minimaliste, adaptative, suit le thème clair/sombre */
@@ -845,8 +852,8 @@ var $=function(i){return document.getElementById(i)};
 var W=window.WYK||{},db=null,uid=null,tab='all',items=[],shown=15,prefs=null,ch=null;
 var TABS=[['all','Tout'],['order','Commandes'],['message','Messages'],['news','Actualités WYK'],['promo','Promotions'],['app','Application'],['prefs','Paramètres']];
 var IC={order:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',message:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',promo:'<path d="M20 12l-8 8-9-9V3h8l9 9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',news:'<path d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1z"/>',app:'<path d="M12 3v12M7 11l5 5 5-5M5 21h14"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>'};
-var STG={received:['Commande reçue','#8e8e93'],payment:['Paiement en vérification','#f5a623'],preparing:['En préparation','#f5a623'],shipping:['En route','#2f7df6'],delivered:['Livrée','#34c759'],cancelled:['Annulée','#ff3b30'],refused:['Paiement refusé','#ff3b30']};
-var SI={shipping:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',delivered:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',cancelled:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',refused:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',preparing:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',payment:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>'};
+var STG={received:['Commande reçue','#8e8e93'],payment:['Paiement en vérification','#f5a623'],preparing:['En préparation','#f5a623'],shipping:['En route','#2f7df6'],delivered:['Livrée','#34c759'],cancelled:['Annulée','#ff3b30'],refused:['Paiement refusé','#ff3b30'],payfail:['Paiement non abouti','#ff3b30']};
+var SI={shipping:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',delivered:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',cancelled:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',refused:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',payfail:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M9 14l4 0"/>',preparing:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',payment:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>'};
 var PREF=[['support','Messages du support','Réponses de l’équipe WYK'],['orders','Commandes','Changements de statut'],['promos','Promotions','Offres et réductions'],['news','Actualités WYK','Annonces officielles'],['important','Informations importantes','Services, sécurité, maintenance'],['app','Mises à jour de l’application','Nouvelle version disponible']];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function safe(u){return /^(\/(?!\/)|https:\/\/)/.test(u||'')?u:''}
@@ -855,6 +862,11 @@ function ago(d){var t=new Date(d),s=(Date.now()-t)/1000;if(s<60)return'À l’in
 function day(d){var t=new Date(d),n=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),b=new Date(n.getFullYear(),n.getMonth(),n.getDate()),k=Math.round((b-a)/864e5);return k<=0?'Aujourd’hui':k===1?'Hier':t.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:t.getFullYear()===n.getFullYear()?undefined:'numeric'})}
 function annCat(t){t=(t||'').toLowerCase();return t==='promo'||t==='promotion'?'promo':t==='update'||t==='maj'?'app':'news'}
 
+var LK='wyk_local_notifs';
+function lget(){try{var a=JSON.parse(localStorage.getItem(LK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function lset(a){try{localStorage.setItem(LK,JSON.stringify(a))}catch(e){}}
+function lDel(id){lset(lget().filter(function(x){return x.id!==id}));return{}}
+function lRead(id){lset(lget().map(function(x){if(x.id===id)x.read=true;return x}))}
 function load(){
   var now=new Date().toISOString();
   var pa=db.from('announcements').select('*').eq('active',true).eq('show_in_center',true).lte('starts_at',now).or('ends_at.is.null,ends_at.gt.'+now).order('created_at',{ascending:false}).limit(40);
@@ -865,6 +877,7 @@ function load(){
     var out=[];
     ((r[0]&&r[0].data)||[]).forEach(function(a){out.push({src:'a',id:a.id,k:annCat(a.type),title:a.title,body:a.description,url:safe(a.link_url),label:a.link_label||'En savoir plus',cover:safe(a.cover_url),date:a.created_at,unread:uid?!seen[a.id]:false,pin:!!a.pinned,imp:!!a.important})});
     ((r[1]&&r[1].data)||[]).forEach(function(n){out.push({src:'n',id:n.id,k:n.kind==='info'?'news':n.kind,title:n.title,body:n.body,url:safe(n.url),date:n.created_at,unread:!n.read,imp:!!n.important,stage:n.stage||''})});
+    if(!uid)lget().forEach(function(n){out.push({src:'l',id:n.id,k:n.k||'order',title:n.title,body:n.body,url:safe(n.url),date:n.date,unread:!n.read,imp:false,stage:n.stage||''})});
     out.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)||new Date(b.date)-new Date(a.date)});
     items=out;render();var dm=(location.hash||'').match(/^#annonce-(.+)$/);if(dm){var el=document.querySelector('.ann[data-id="'+decodeURIComponent(dm[1])+'"]');if(el){el.classList.add('open');var tx=el.querySelector('.tx');if(tx)tx.classList.remove('short');setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'center'})},250)}}}).catch(function(){$('ncList').innerHTML='<div class="nc-empty"><b>Chargement impossible</b>Vérifiez votre connexion puis réessayez.</div>'})
 }
@@ -875,13 +888,13 @@ function card(i){
   if(i.src==='a'){
     var kind=i.k==='promo'?'Promotion':i.k==='app'?'Mise à jour':'Actualité';
     return'<article class="ann'+(i.unread?' u':'')+(i.cover?' hc':'')+'" data-s="a" data-id="'+i.id+'" data-k="'+i.k+'">'+(i.cover?'<div class="cv" style="background-image:url(\''+esc(i.cover)+'\')"></div>':'')+'<div class="in"><div class="top"><span class="pill">'+(i.pin?'À la une':kind)+'</span><span class="dt">'+ago(i.date)+'</span></div><h3>'+esc(i.title)+'</h3>'+(i.body?'<div class="tx short">'+esc(i.body)+'</div>':'')+'<div class="meta"><button class="shr" type="button" data-share aria-label="Partager sur WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>Partager</button><span class="of"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>Officiel WYK</span>'+(i.url?'<a class="go" href="'+esc(i.url)+'">'+esc(i.label)+'</a>':'')+'</div></div></article>'}
-  return'<div class="nw" data-s="n" data-id="'+i.id+'">'+(i.imp?'':'<button class="del" type="button" data-del>Supprimer</button>')+'<div class="ni'+(i.unread?' u':'')+'" data-k="'+i.k+'"'+(i.url?' data-url="'+esc(i.url)+'"':'')+'><div class="ni-ic"><svg viewBox="0 0 24 24">'+ic+'</svg></div><div class="ni-h"><div class="ni-t">'+esc(i.title)+'</div><span class="ni-d">'+ago(i.date)+'</span></div>'+(i.body?'<div class="ni-p">'+esc(i.body)+'</div>':'')+(sg?'<div class="stp"><i style="background:'+sg[1]+'"></i>'+sg[0]+'</div>':'')+(i.imp?'':'<button class="ni-x" type="button" data-del aria-label="Supprimer">×</button>')+'</div></div>'}
+  return'<div class="nw" data-s="'+i.src+'" data-id="'+i.id+'">'+(i.imp?'':'<button class="del" type="button" data-del>Supprimer</button>')+'<div class="ni'+(i.unread?' u':'')+'" data-k="'+i.k+'"'+(i.url?' data-url="'+esc(i.url)+'"':'')+'><div class="ni-ic"><svg viewBox="0 0 24 24">'+ic+'</svg></div><div class="ni-h"><div class="ni-t">'+esc(i.title)+'</div><span class="ni-d">'+ago(i.date)+(i.src==='l'?' · sur cet appareil':'')+'</span></div>'+(i.body?'<div class="ni-p">'+esc(i.body)+'</div>':'')+(sg?'<div class="stp"><i style="background:'+sg[1]+'"></i>'+sg[0]+'</div>':'')+(i.imp?'':'<button class="ni-x" type="button" data-del aria-label="Supprimer">×</button>')+'</div></div>'}
 function render(){
   renderTabs();
   var isP=tab==='prefs';$('ncList').hidden=isP;$('ncPrefs').hidden=!isP;
   if(isP){if(!uid){$('ncPrefs').hidden=true;$('ncList').hidden=false;$('ncList').innerHTML='<div class="nc-empty"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i><b>Paramètres de notifications</b>Connectez-vous pour choisir ce que vous souhaitez recevoir.<br><a href="/compte">Se connecter</a></div>'}return}
   var rows=items.filter(function(i){return tab==='all'||i.k===tab});
-  if(!rows.length){$('ncList').innerHTML='<div class="nc-empty"><i><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></i><b>'+(tab==='all'?'Tout est à jour':'Rien dans cette catégorie')+'</b>'+(uid?'Vos prochaines notifications apparaîtront ici.':'Connectez-vous pour suivre vos commandes et les réponses de l’équipe.')+(uid?'':'<br><a href="/compte">Se connecter</a>')+'</div>';return}
+  if(!rows.length){$('ncList').innerHTML='<div class="nc-empty"><i><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></i><b>'+(tab==='all'?'Tout est à jour':'Rien dans cette catégorie')+'</b>'+(uid?'Vos prochaines notifications apparaîtront ici.':'Connectez-vous pour suivre vos commandes et les réponses de l’équipe.')+(uid?'':'<br><a href="/compte">Se connecter</a>')+'</div>'+(uid?'':'');if(!uid)$('ncList').innerHTML=BANNER+$('ncList').innerHTML;return}
   var vis=rows.slice(0,shown),h='',last='',open=false;
   vis.forEach(function(i){
     var isA=i.src==='a',d=isA&&i.pin?'':day(i.date);
@@ -890,10 +903,11 @@ function render(){
     h+=card(i)});
   if(open)h+='</div>';
   if(rows.length>shown)h+='<button class="nc-more" id="ncMore" type="button">Afficher plus ('+(rows.length-shown)+')</button>';
-  if(!uid)h+='<div class="nc-empty"><b>Vos notifications personnelles</b>Connectez-vous pour suivre vos commandes et les réponses de l’équipe.<br><a href="/compte">Se connecter</a></div>';
+  if(!uid)h=BANNER+h;
   $('ncList').innerHTML=h}
+var BANNER='<aside class="nc-acc"><div class="nc-acc-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></div><div><b>Gardez l’historique de vos commandes et paiements</b><p>Sans compte, vos notifications restent seulement sur cet appareil. Avec un compte gratuit : suivi en direct, alertes de paiement (confirmé, solde insuffisant, annulé), retrouvez tout depuis n’importe quel téléphone.</p><a class="nc-acc-b" href="/compte">Créer mon compte</a></div></aside>';
 function find(s,id){return items.filter(function(i){return i.src===s&&String(i.id)===String(id)})[0]}
-function markRead(i){if(!uid||!i.unread)return;i.unread=false;
+function markRead(i){if(i.src==='l'){if(i.unread){i.unread=false;lRead(i.id)}return}if(!uid||!i.unread)return;i.unread=false;
   (i.src==='n'?db.from('notifications').update({read:true}).eq('id',i.id):db.from('announcement_reads').upsert({user_id:uid,announcement_id:i.id})).then(function(){if(W.notifRefresh)W.notifRefresh()})}
 function markAll(){if(!uid)return;var b=$('ncAll');b.disabled=true;
   var un=items.filter(function(i){return i.unread&&i.src==='a'}).map(function(i){return{user_id:uid,announcement_id:i.id}});
@@ -904,7 +918,7 @@ $('ncAll').addEventListener('click',markAll);
 $('ncList').addEventListener('click',function(e){
   if(e.target.id==='ncMore'){shown+=15;render();return}
   var w=e.target.closest('.nw'),a=e.target.closest('.ann'),el=w||a;if(!el)return;var i=find(el.getAttribute('data-s'),el.getAttribute('data-id'));if(!i)return;
-  if(e.target.closest('[data-del]')){e.stopPropagation();db.from('notifications').delete().eq('id',i.id).then(function(r){if(r&&r.error){toast('Suppression impossible');return}el.style.transition='opacity .25s,max-height .3s';el.style.maxHeight=el.offsetHeight+'px';requestAnimationFrame(function(){el.style.opacity='0';el.style.maxHeight='0'});setTimeout(function(){items=items.filter(function(x){return x!==i});render();if(W.notifRefresh)W.notifRefresh()},300)});return}
+  if(e.target.closest('[data-del]')){e.stopPropagation();(i.src==='l'?Promise.resolve(lDel(i.id)):db.from('notifications').delete().eq('id',i.id)).then(function(r){if(r&&r.error){toast('Suppression impossible');return}el.style.transition='opacity .25s,max-height .3s';el.style.maxHeight=el.offsetHeight+'px';requestAnimationFrame(function(){el.style.opacity='0';el.style.maxHeight='0'});setTimeout(function(){items=items.filter(function(x){return x!==i});render();if(W.notifRefresh)W.notifRefresh()},300)});return}
   if(i.src==='a'){var sh=e.target.closest('[data-share]');if(sh){e.stopPropagation();var tp=i.k==='promo'?'promo':i.k==='app'?'update':'news';window.WYKShareAnnonce({id:i.id,title:i.title,text:i.body||'',type:tp,date:day(i.date)==='Aujourd’hui'?new Date(i.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):day(i.date)});return}
     if(e.target.closest('.go')){markRead(i);return}a.classList.toggle('open');var s=a.querySelector('.tx');if(s)s.classList.toggle('short',!a.classList.contains('open'));markRead(i);a.classList.remove('u');renderTabs();return}
   var ni=w.querySelector('.ni');if(ni.dataset.mv)return;if(ni.classList.contains('sw')){ni.classList.remove('sw');ni.style.transform='';return}

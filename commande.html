@@ -546,8 +546,9 @@ function renderZones(){
 var PM={moncash:{n:'MonCash',op:'Digicel',c:'#d9232d',l:'MC',i:'/assets/brand/icon-moncash.png'},natcash:{n:'NatCash',op:'Natcom',c:'#e8710a',l:'NC',i:'/assets/brand/icon-natcash.png'}};
 function pmImg(k){return '<img src="'+PM[k].i+'" alt="" onerror="this.remove()">'}
 /* ── Paiement en ligne Tranzak (phase de test : visible uniquement pour le compte admin) ── */
-var TZ_ADMIN_ONLY=true,TZ_ADMIN='dcdb1af5-6305-4138-b991-cf3a931740ed',TZ_FN='tranzak-webhook',TZ_PENDING='wyk_pay_pending';
+var TZ_ADMIN_ONLY=false,TZ_ADMIN='dcdb1af5-6305-4138-b991-cf3a931740ed',TZ_FN='tranzak-webhook',TZ_PENDING='wyk_pay_pending';
 function pmSel(){return S.method==='moncash'||S.method==='natcash'}
+function wykLN(ref,t,b,stage){try{var k='wyk_local_notifs',a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[];if(a.some(function(x){return x.ref===ref}))return;a.unshift({id:'l-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),ref:ref,k:'order',title:t,body:b,stage:stage,url:'/notifications',date:new Date().toISOString(),read:false});localStorage.setItem(k,JSON.stringify(a.slice(0,60)))}catch(e){}}
 function gwOn(){return pmSel()&&(!TZ_ADMIN_ONLY||!!(S.user&&S.user.id===TZ_ADMIN))}
 function gwUse(){return gwOn()&&(!TZ_ADMIN_ONLY||S.gw!==false)}
 function payCfg(k){return(S.cfg.payment||{})[k]||{}}
@@ -563,7 +564,7 @@ function renderMethods(){
 function waProofUI(){
   var pc=proofCfg();$('lock').style.display='none';$('proof').style.display='block';
   $('ptitle').textContent='Preuve de paiement';
-  $('pnotice').textContent='Le paiement se fait en dehors du site (MonCash, NatCash…). Vous fournissez seulement votre preuve et votre numéro de contact.'+(S.user?'':' Joignez la capture directement dans WhatsApp.');
+  $('pnotice').textContent='Le paiement se fait en dehors du site (MonCash, NatCash…). Vous fournissez seulement votre preuve et votre numéro de contact.'+(S.user?'':' Joignez la capture directement dans WhatsApp.')+(((S.cfg.payment||{}).proof||{}).notice?' '+(S.cfg.payment.proof.notice):'');
   var f='';function fld(id,label,req,ph,icn,extra){f+='<div class="fg"><label>'+esc(label)+(req?' <span class="req">*</span>':' <em>facultatif</em>')+'</label><div class="inp">'+ic(icn)+'<input id="'+id+'" placeholder="'+esc(ph)+'"'+(extra||'')+'></div></div>'}
   fld('pn','Nom du payeur',pc.name,'Nom complet sur le compte utilisé','user',' autocomplete="name"');
   fld('pp','Numéro de contact',pc.phone,'+509 XXXX XXXX','phone',' inputmode="tel"');
@@ -801,6 +802,7 @@ async function sendWhatsApp(){
     return o}).catch(function(e){console.warn('order',e);toast('Suivi en ligne indisponible pour cette commande');return null}):Promise.resolve(null);
   if(!w){await withTimeout(Promise.all([pCart,pOrder]),4000);location.href=url}   /* fenêtre bloquée : on redirige après l'enregistrement */
   S.busy=false;
+  if(!acct)wykLN('wa-'+ref,'Commande transmise','Commande '+ref+' envoyée sur WhatsApp. Un conseiller vous répond pour confirmer et organiser le paiement.','received');
   finish({title:'Commande transmise',text:'Votre commande est prête dans WhatsApp. Envoyez le message pour la valider : un conseiller vous répond.',ref:ref,account:acct,wa:'Bonjour WYK, je viens d\'envoyer ma commande '+ref+'.\nLien : '+share.pageUrl,
     steps:[['Commande préparée','Message WhatsApp avec tout le détail'],['Confirmation','Un conseiller confirme les articles et le paiement'],['Livraison','Vous êtes livré à l\'adresse indiquée']]})}
 

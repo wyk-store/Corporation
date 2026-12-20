@@ -674,7 +674,7 @@ input,select,textarea,.finput{background:var(--bg)!important;border:none!importa
 .ph-banner div{flex:1;min-width:0}.ph-banner b{display:block;font-size:.82rem;color:var(--text)}.ph-banner span{font-size:.72rem;color:var(--t2);line-height:1.4;display:block}
 .ph-banner button{background:#d97706;color:#fff;font-weight:700;font-size:.75rem;padding:8px 14px;border-radius:20px;flex:none}
 .ord-list{display:grid;gap:12px}
-.ord{background:var(--surface);border:1px solid var(--bdr);border-radius:20px;overflow:hidden;box-shadow:var(--sh1)}
+.ord{background:var(--surface);border:1px solid var(--bdr);border-radius:26px;overflow:hidden;box-shadow:var(--sh1)}
 .ord-h{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;width:100%;text-align:left}
 .ord-th{display:flex;flex:none}.ord-th span{width:40px;height:40px;border-radius:11px;background:#fff;border:2px solid var(--surface);margin-left:-12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.14);display:grid;place-items:center}
 .ord-th span:first-child{margin-left:0}.ord-th img{width:100%;height:100%;object-fit:contain}.ord-th .m{background:var(--red);color:#fff;font-size:.68rem;font-weight:800}
@@ -685,21 +685,21 @@ input,select,textarea,.finput{background:var(--bg)!important;border:none!importa
 .ord-st{display:inline-flex;align-items:center;gap:5px;font-size:.6rem;font-weight:800;border-radius:20px;padding:3px 9px;margin-top:4px}
 .ord-st.s0{background:rgba(217,119,6,.12);color:#d97706}.ord-st.s1{background:rgba(37,99,235,.12);color:#2563eb}.ord-st.s2{background:rgba(124,58,237,.12);color:#7c3aed}.ord-st.s3{background:rgba(8,145,178,.12);color:#0891b2}.ord-st.s4{background:rgba(22,163,74,.12);color:#16a34a}.ord-st.sx{background:rgba(239,68,68,.12);color:#ef4444}
 .ord-b{display:none;padding:0 14px 14px;border-top:1px solid var(--bdr)}.ord.open .ord-b{display:block}
-.trk{display:flex;margin:16px 0 6px}
-.trk div{flex:1;text-align:center;position:relative;font-size:.58rem;font-weight:700;color:var(--t3);line-height:1.25;padding:0 2px}
-.trk div::before{content:"";position:absolute;top:11px;left:-50%;width:100%;height:2px;background:var(--bdr2)}.trk div:first-child::before{display:none}
-.trk i{display:grid;place-items:center;width:24px;height:24px;margin:0 auto 6px;border-radius:50%;background:var(--s2);border:2px solid var(--bdr2);position:relative;z-index:1;font-style:normal;font-size:.6rem}
-.trk i svg{width:12px;height:12px;stroke:#fff;stroke-width:3;fill:none}
+.trk{display:flex;margin:22px 0 14px}
+.trk div{flex:1;text-align:center;position:relative;font-size:.72rem;font-weight:700;color:var(--t3);line-height:1.3;padding:0 3px}
+.trk div::before{content:"";position:absolute;top:17px;left:-50%;width:100%;height:3px;border-radius:3px;background:var(--bdr2)}.trk div:first-child::before{display:none}
+.trk i{display:grid;place-items:center;width:36px;height:36px;margin:0 auto 9px;border-radius:50%;background:var(--s2);border:2px solid var(--bdr2);position:relative;z-index:1;font-style:normal;font-size:.6rem}
+.trk i svg{width:17px;height:17px;stroke:#fff;stroke-width:3;fill:none}
 .trk div.done{color:var(--text)}.trk div.done i{background:#16a34a;border-color:#16a34a}.trk div.done::before{background:#16a34a}
 .trk div.cur i{background:var(--red);border-color:var(--red);box-shadow:0 0 0 4px var(--red-s)}.trk div.cur{color:var(--red)}.trk div.cur::before{background:#16a34a}
 .ord-it{display:flex;gap:11px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--bdr)}
 .ord-it .im{width:52px;height:52px;border-radius:12px;background:#fff;border:1px solid var(--bdr);overflow:hidden;flex:none;display:grid;place-items:center}.ord-it .im img{width:100%;height:100%;object-fit:contain}
 .ord-it b{font-size:.8rem;display:block;color:var(--text)}.ord-it small{font-size:.68rem;color:var(--t3);display:block;margin-top:2px}.ord-it .pr{margin-left:auto;font-weight:800;font-size:.8rem;white-space:nowrap}
-.ord-inf{display:grid;gap:8px;margin:12px 0;font-size:.76rem;color:var(--t2)}
-.ord-inf div{display:flex;gap:8px}.ord-inf span{flex:none;width:86px;color:var(--t3);font-weight:600}.ord-inf b{font-weight:600;color:var(--text);word-break:break-word}
-.ord-alert{padding:11px 13px;border-radius:12px;font-size:.76rem;margin:10px 0;line-height:1.45}.ord-alert.bad{background:rgba(239,68,68,.1);color:#dc2626}.ord-alert.warn{background:rgba(217,119,6,.1);color:#b45309}.ord-alert.ok{background:rgba(22,163,74,.1);color:#15803d}
+.ord-inf{display:grid;gap:10px;margin:14px 0;font-size:.82rem;color:var(--t2)}
+.ord-inf div{display:flex;gap:8px}.ord-inf>div>span{flex:none;width:108px;color:var(--t3);font-weight:600}.ord-inf b{font-weight:600;color:var(--text);word-break:break-word}
+.ord-alert{padding:14px 16px;border-radius:18px;font-size:.82rem;margin:12px 0;line-height:1.5}.ord-alert.bad{background:rgba(239,68,68,.1);color:#dc2626}.ord-alert.warn{background:rgba(217,119,6,.1);color:#b45309}.ord-alert.ok{background:rgba(22,163,74,.1);color:#15803d}
 .ord-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.ord-act button,.ord-act a{padding:9px 14px;border-radius:30px;border:1.5px solid var(--bdr2);font-size:.74rem;font-weight:700;color:var(--text);background:var(--surface);text-decoration:none}
+.ord-act button,.ord-act a{padding:12px 18px;border-radius:16px;border:1.5px solid var(--bdr2);font-size:.74rem;font-weight:700;color:var(--text);background:var(--surface);text-decoration:none}
 .ord-act .pri{background:var(--red);border-color:var(--red);color:#fff}
 .sup{display:grid;gap:12px}
 .sup-dot{background:var(--red);color:#fff;font-size:.6rem;border-radius:20px;padding:1px 7px;margin-left:6px;vertical-align:middle}
@@ -868,8 +868,8 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
 .pv-e{padding:6px 16px 16px;font-size:.78rem;color:var(--t3)}
 .pv-sup p{padding:0 16px;font-size:.78rem;line-height:1.5;color:var(--t2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .pv-go{display:inline-block;margin:12px 16px 16px;padding:9px 16px;border-radius:30px;background:var(--red);color:#fff;font-size:.76rem;font-weight:700}
-.pay-ic{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;border-radius:50%;overflow:hidden;vertical-align:-5px;background:var(--pc,#999);color:#fff;font:800 .5rem 'DM Sans',sans-serif}
-.pay-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.pay-ic{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;margin-right:9px;border-radius:9px;overflow:hidden;vertical-align:-9px;box-shadow:0 0 0 1px rgba(0,0,0,.08);background:var(--pc,#999);color:#fff;font:800 .5rem 'DM Sans',sans-serif}
+.pay-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--pc,#fff)}
 #viewDashboard .sec-lbl{padding-top:22px}.pf .badge-req-btn{background:var(--s2);color:var(--t2);border:1px solid var(--bdr)}
 @media(prefers-reduced-motion:reduce){.ac-icon,.ac-btn:after{animation:none}}
 
@@ -2026,18 +2026,26 @@ document.getElementById('addrModal').addEventListener('click',function(e){if(e.t
 /* ══════════════════════════════════
    COMMANDES — suivi, preuve, support
 ══════════════════════════════════ */
-var _orders=[],_proofs={},_openOrd={},_rtUid=null,_chatOrder=null,_msgs=[],_unread=0,_proofOrder=null,_payCfg=null;
+var _gw={},_gwAuto=0,_orders=[],_proofs={},_openOrd={},_rtUid=null,_chatOrder=null,_msgs=[],_unread=0,_proofOrder=null,_payCfg=null;
+function gwOf(o){return _gw[o.id]||null}
 function ordStage(o){
   if(o.status==='annulee')return -1;
   if(o.delivery_status==='livree'||o.status==='livree')return 4;
   if(o.delivery_status==='en_route')return 3;
-  if(o.pay_status==='verifie'||o.status==='confirmee')return 2;
+  var g=gwOf(o);
+  if(o.pay_status==='verifie'||o.status==='confirmee'||(g&&g.status==='completed'))return 2;
+  if(g&&g.status==='processing')return 1;
   var pr=_proofs[o.id];
   return (pr||o.pay_method==='whatsapp'||!o.pay_method)?1:0;
 }
-var STAGE_LBL=['Commande reçue','Paiement en vérification','En préparation','En route','Livrée'];
+var STAGE_LBL=['Commande reçue','Paiement','Préparation','En route','Livrée'];
 function ordChip(o){var s=ordStage(o);if(s<0)return '<span class="ord-st sx">Annulée</span>';
   if(o.pay_status==='refuse')return '<span class="ord-st sx">Paiement refusé</span>';
+  var g=gwOf(o),mp=o.pay_method==='moncash'||o.pay_method==='natcash';
+  if(s<2&&g&&g.status==='processing')return '<span class="ord-st s1">Paiement en cours</span>';
+  if(s<2&&g&&g.status==='failed')return '<span class="ord-st sx">Paiement non abouti</span>';
+  if(s<2&&g&&g.status==='review')return '<span class="ord-st s1">Paiement en contrôle</span>';
+  if(s===0&&mp&&!_proofs[o.id])return '<span class="ord-st s0">Paiement à finaliser</span>';
   var lbl=s===1&&(o.pay_method==='whatsapp')?'Confirmation WhatsApp':STAGE_LBL[s];return '<span class="ord-st s'+s+'">'+lbl+'</span>'}
 function fmtItemLine(i){var p=[];if(i.sku)p.push(i.sku);if(i.size)p.push('Taille '+i.size);if(i.color)p.push(i.color_name||colorName(i.color));if(i.pack)p.push(i.pack+(i.pack_units?' ('+i.pack_units+' u.)':''));return p.join(' · ')}
 function buildOrder(o){
@@ -2051,10 +2059,15 @@ function buildOrder(o){
   if(st>=0){
     b+='<div class="trk">'+STAGE_LBL.map(function(l,i){var c=i<st?'done':i===st?'cur':'';if(i===0)c='done';return '<div class="'+c+'"><i>'+(c==='done'?'<svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7"/></svg>':'')+'</i>'+l+'</div>'}).join('')+'</div>';
   }
-  if(o.pay_status==='refuse')b+='<div class="ord-alert bad"><b>Paiement refusé.</b> '+escHtml((pr&&pr.admin_note)||'Veuillez renvoyer une preuve valide ou nous contacter.')+'</div>';
-  else if(pr&&pr.status==='en_attente'&&o.pay_status!=='verifie')b+='<div class="ord-alert warn">Votre preuve a bien été reçue. Elle est en cours de vérification.</div>';
-  else if(o.pay_status==='verifie')b+='<div class="ord-alert ok">Paiement vérifié, merci !</div>';
-  else if((o.pay_method==='moncash'||o.pay_method==='natcash')&&!pr)b+='<div class="ord-alert warn">Aucune preuve de paiement envoyée pour cette commande.</div>';
+  var g=gwOf(o),mm=({moncash:'MonCash',natcash:'NatCash'})[o.pay_method]||'',isG=!!mm;
+  if(o.pay_status==='refuse')b+='<div class="ord-alert bad"><b>Paiement refusé.</b> '+escHtml((pr&&pr.admin_note)||'Veuillez réessayer ou nous contacter.')+'</div>';
+  else if(o.pay_status==='verifie'||(g&&g.status==='completed'))b+='<div class="ord-alert ok"><b>Paiement confirmé.</b> '+(g&&g.status==='completed'?'Vérifié automatiquement avec '+escHtml(mm)+'. ':'')+'Merci !</div>';
+  else if(g&&g.status==='processing')b+='<div class="ord-alert warn"><b>Paiement en cours.</b> Si vous avez déjà validé dans votre application '+escHtml(mm)+', patientez quelques secondes puis touchez « Vérifier mon paiement ».</div>';
+  else if(g&&g.status==='review')b+='<div class="ord-alert warn"><b>Paiement en contrôle.</b> Notre équipe vérifie votre paiement et vous répond dans ce compte. Ne payez pas une seconde fois.</div>';
+  else if(g&&g.status==='failed')b+='<div class="ord-alert bad"><b>Le paiement n\'a pas abouti.</b> Solde insuffisant, paiement annulé ou délai dépassé : aucun montant n\'a été retenu pour cette tentative. Vous pouvez réessayer.</div>';
+  else if(g&&g.status==='refunded')b+='<div class="ord-alert warn"><b>Paiement remboursé.</b> Contactez-nous si vous avez une question.</div>';
+  else if(pr&&pr.status==='en_attente')b+='<div class="ord-alert warn">Votre preuve a bien été reçue. Elle est en cours de vérification.</div>';
+  else if(isG&&!pr)b+='<div class="ord-alert warn"><b>Paiement non finalisé.</b> Touchez « Payer maintenant » pour le terminer en toute sécurité.</div>';
   b+=items.map(function(i){var f=fmtItemLine(i);return '<div class="ord-it"><div class="im">'+(i.img?'<img src="'+escHtml(i.img)+'" alt="" loading="lazy">':'')+'</div><div><b>'+escHtml(i.name)+'</b><small>'+(f?escHtml(f)+' · ':'')+(Number(i.qty)||1)+' × '+fmtPrice(i.price)+'</small></div><div class="pr">'+fmtPrice((Number(i.price)||0)*(Number(i.qty)||1))+'</div></div>'}).join('');
   var inf=[];
   inf.push(['Mode',o.delivery_mode==='retrait'?'Retrait en boutique':'Livraison'+(o.zone?' · '+o.zone:'')]);
@@ -2062,11 +2075,16 @@ function buildOrder(o){
   if(o.receiver)inf.push(['Réceptionne',o.receiver]);
   if(o.phone)inf.push(['Téléphone',o.phone]);
   if(o.notes)inf.push(['Note',o.notes]);
+  if(g){inf.push(['Statut paiement',({completed:'Confirmé',processing:'En cours',failed:'Non abouti',review:'En contrôle',refunded:'Remboursé'})[g.status]||g.status]);if(g.transaction_id)inf.push(['ID transaction',g.transaction_id]);if(g.paid_at)inf.push(['Payé le',new Date(g.paid_at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})])}
   if(o.pay_method)inf.push(['Paiement',({moncash:'MonCash',natcash:'NatCash',whatsapp:'WhatsApp'})[o.pay_method]||o.pay_method]);
   if(Number(o.delivery_fee))inf.push(['Livraison',fmtPrice(o.delivery_fee)]);
   b+='<div class="ord-inf">'+inf.map(function(x){return '<div><span>'+x[0]+'</span><b>'+(x[0]==='Paiement'?payIco(o.pay_method):'')+escHtml(x[1])+'</b></div>'}).join('')+'</div>';
   b+='<div class="ord-act">';
-  if((o.pay_method==='moncash'||o.pay_method==='natcash')&&st>=0&&o.pay_status!=='verifie'&&(!pr||o.pay_status==='refuse'))b+='<button type="button" class="pri" data-proof="'+o.id+'">'+(pr?'Renvoyer une preuve':'Envoyer ma preuve')+'</button>';
+  var unpaid=st>=0&&o.pay_status!=='verifie'&&!(g&&g.status==='completed');
+  if(isG&&unpaid&&(!pr||o.pay_status==='refuse')){
+    if(g&&g.status==='processing')b+='<button type="button" class="pri" data-gwv="'+o.id+'">Vérifier mon paiement</button><button type="button" data-gwp="'+o.id+'">Reprendre le paiement</button>';
+    else if(!(g&&g.status==='review'))b+='<button type="button" class="pri" data-gwp="'+o.id+'">'+(g&&g.status==='failed'?'Réessayer le paiement':'Payer maintenant')+'</button>'}
+  else if(o.pay_method==='whatsapp'&&unpaid&&(!pr||o.pay_status==='refuse'))b+='<button type="button" class="pri" data-proof="'+o.id+'">'+(pr?'Renvoyer une preuve':'Envoyer ma preuve')+'</button>';
   b+='<button type="button" data-ask="'+o.id+'">Question sur cette commande</button>';
   if(o.geo)b+='<a href="'+escHtml(o.geo)+'" target="_blank" rel="noopener">Ma position</a>';
   b+='</div></div>';
@@ -2077,7 +2095,7 @@ function renderOrders(list){
   var ph=getProfile().phone;document.getElementById('phoneBanner').style.display=ph?'none':'flex';
   if(!list.length){el._empty=null;emptyMini(el,'<path stroke-linecap="round" d="M20 7L12 3 4 7m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>','Aucune commande pour l\'instant.<br><a href="/categories">Découvrir la boutique</a>');return}
   el._empty=null;
-  syncList(el,list,function(o){return o.id},function(o){var pr=_proofs[o.id];return JSON.stringify([o,pr&&pr.status,pr&&pr.admin_note,!!_openOrd[o.id]])},buildOrder);
+  syncList(el,list,function(o){return o.id},function(o){var pr=_proofs[o.id];return JSON.stringify([o,pr&&pr.status,pr&&pr.admin_note,_gw[o.id]&&_gw[o.id].status,!!_openOrd[o.id]])},buildOrder);
 }
 async function loadOrders(){
   if(!_currentUser)return;
@@ -2085,7 +2103,27 @@ async function loadOrders(){
   if(r.error){console.error('loadOrders',r.error);return}
   var ids=(r.data||[]).map(function(o){return o.id}),px={};
   if(ids.length){try{var q=await sb.from('payment_proofs').select('*').in('order_id',ids).order('created_at',{ascending:true});(q.data||[]).forEach(function(p){px[p.order_id]=p})}catch(e){}}
-  _proofs=px;renderOrders(r.data||[]);
+  var gx={};
+  if(ids.length){try{var q2=await sb.from('gateway_payments').select('order_id,status,method,amount,transaction_id,paid_at,created_at,payment_url').in('order_id',ids).order('created_at',{ascending:true});(q2.data||[]).forEach(function(p){var c=gx[p.order_id];if(!c||c.status!=='completed')gx[p.order_id]=p})}catch(e){}}
+  _gw=gx;_proofs=px;renderOrders(r.data||[]);
+  /* vérification automatique d'un paiement en cours (au plus toutes les 20 s) */
+  var pend=(r.data||[]).filter(function(o){var g=gx[o.id];return g&&g.status==='processing'&&Date.now()-new Date(g.created_at).getTime()<20*60000})[0];
+  if(pend&&Date.now()-_gwAuto>20000){_gwAuto=Date.now();try{await sb.functions.invoke('tranzak-webhook',{body:{action:'verify',order_id:pend.id}});setTimeout(loadOrders,1200)}catch(e){}}
+}
+async function gwPay(id){
+  var o=_orders.filter(function(x){return x.id===id})[0];if(!o)return;
+  showToast('Ouverture du paiement sécurisé…');
+  try{var r=await sb.functions.invoke('tranzak-webhook',{body:{action:'create',order_id:id,method:o.pay_method}});
+    if(r.error||!r.data||!r.data.payment_url){var m='';try{var j=await r.error.context.json();m=j.error||''}catch(e){}throw new Error(m||'Paiement indisponible pour le moment.')}
+    try{localStorage.setItem('wyk_pay_pending',JSON.stringify({order_id:id,method:o.pay_method,ref:o.order_ref,ts:Date.now()}))}catch(e){}
+    location.href=r.data.payment_url}
+  catch(e){showToast(e.message||'Paiement impossible')}
+}
+async function gwVerify(id){
+  showToast('Vérification en cours…');
+  try{var r=await sb.functions.invoke('tranzak-webhook',{body:{action:'verify',order_id:id}});await loadOrders();
+    showToast(r.data&&r.data.paid?'Paiement confirmé':'Pas encore confirmé par '+'l\'opérateur')}
+  catch(e){showToast('Vérification impossible')}
 }
 function subscribeRealtime(){
   if(!_currentUser||_rtUid===_currentUser.id)return;_rtUid=_currentUser.id;
@@ -2099,6 +2137,9 @@ function subscribeRealtime(){
 document.getElementById('ordersList').addEventListener('click',function(e){
   var t=e.target.closest('[data-tg]'),pf=e.target.closest('[data-proof]'),ask=e.target.closest('[data-ask]');
   if(t){var id=t.getAttribute('data-tg');_openOrd[id]=!_openOrd[id];var card=t.closest('.ord');card.classList.toggle('open',!!_openOrd[id]);if(card._s)card._s=card._s.replace(/(true|false)\]$/,(!!_openOrd[id])+']');return}
+  var gp=e.target.closest('[data-gwp]'),gv=e.target.closest('[data-gwv]');
+  if(gp){gwPay(gp.getAttribute('data-gwp'));return}
+  if(gv){gwVerify(gv.getAttribute('data-gwv'));return}
   if(pf){openProofModal(pf.getAttribute('data-proof'));return}
   if(ask){askSupport(ask.getAttribute('data-ask'))}
 });
