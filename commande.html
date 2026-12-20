@@ -365,8 +365,8 @@ html,body{overflow-x:clip;width:100%}
 
           <div class="lock" id="lock" style="display:none">
             <svg class="i"><use href="#i-lock"/></svg>
-            <div><b>Connectez-vous pour envoyer votre preuve</b><p>Le suivi de paiement et de livraison se fait dans votre compte. Vous pouvez aussi commander directement sur WhatsApp, sans compte : tout le contenu du panier sera transmis.</p>
-              <a class="btn" style="width:auto;display:inline-flex;padding:11px 18px;font-size:14px" id="login-link" href="/compte?next=commande">Se connecter / créer un compte</a></div>
+            <div><b>Créez votre compte pour finaliser le paiement</b><p>Un compte gratuit vous permet de payer en ligne en toute sécurité, de suivre votre paiement et la livraison de votre commande, et de retrouver l’historique de vos achats. Cela prend moins d’une minute. Vous pouvez aussi commander sur WhatsApp, sans compte.</p>
+              <a class="btn" style="width:auto;display:inline-flex;padding:11px 18px;font-size:14px" id="login-link" href="/compte?next=commande#inscription">Créer mon compte</a> <a href="/compte?next=commande" style="margin-left:12px;font-size:13px;font-weight:600;color:var(--red)">J’ai déjà un compte</a></div>
           </div>
 
           <div class="proof" id="proof" style="display:none">
@@ -808,7 +808,7 @@ async function sendWhatsApp(){
 
 /* connecté : envoyer le panier directement sur le site (sans passer par WhatsApp) */
 async function sendSite(){
-  if(!S.user){location.href='/compte?next=commande';return}
+  if(!S.user){location.href='/compte?next=commande#inscription';return}
   if(!check())return;if(S.busy)return;S.busy=true;
   $('go-site').disabled=true;$('go-site').querySelector('span').textContent='Envoi en cours…';
   var ref=newRef(),share=newShare();await withTimeout(saveShare(share,ref,'site'),6000);
@@ -823,7 +823,7 @@ async function sendSite(){
     S.busy=false;$('go-site').disabled=false;$('go-site').querySelector('span').textContent='Envoyer mon panier sur le site'}}
 
 async function sendProof(){
-  if(!S.user){location.href='/compte?next=commande';return}
+  if(!S.user){location.href='/compte?next=commande#inscription';return}
   if(!check())return;if(S.busy)return;
   var pc=proofCfg(),n=$('pn').value.trim(),p=$('pp').value.trim(),t=$('pt').value.trim(),f=S.file;
   if(pc.name&&!n)return bad('Indiquez le nom du payeur.','pn');if(pc.phone&&digits(p).length<8)return bad('Indiquez le téléphone utilisé pour payer.','pp');if(pc.ref&&t.length<4)return bad('Indiquez l\'ID de la transaction.','pt');
@@ -849,7 +849,7 @@ async function sendProof(){
 
 async function gwError(r){var m='';try{if(r.error&&r.error.context&&r.error.context.json){var j=await r.error.context.json();m=j&&(j.error||j.message)||''}}catch(e){}return m||(r.error&&r.error.message)||'Le paiement en ligne est indisponible.'}
 async function payGateway(){
-  if(!S.user){location.href='/compte?next=commande';return}
+  if(!S.user){location.href='/compte?next=commande#inscription';return}
   if(!check())return;if(S.busy)return;
   S.busy=true;$('go').disabled=true;$('m-go').disabled=true;$('go-t').textContent='Redirection…';
   var ref=newRef(),share=newShare();await withTimeout(saveShare(share,ref,'site'),6000);

@@ -442,6 +442,21 @@ header{position:sticky;top:0;z-index:90;background:var(--glass);backdrop-filter:
 .danger-item{color:#ef4444}
 .danger-item .mi-ico{background:rgba(239,68,68,.1);color:#ef4444}
 .rec-text{font-size:.82rem;color:var(--t2);line-height:1.6;margin-bottom:14px}
+
+/* ── écran de bienvenue (après inscription) ── */
+.wl{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;background:#fff;color:#111;opacity:0;transition:opacity .35s ease}
+[data-theme="dark"] .wl{background:#0D0D0C;color:#f5f5f0}
+.wl.on{opacity:1}
+.wl-ring{width:104px;height:104px;margin-bottom:30px}
+.wl-ring circle{fill:none;stroke:#E8192C;stroke-width:4;stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:289;transform:rotate(-90deg);transform-origin:50% 50%;animation:wlc .9s .15s cubic-bezier(.65,0,.35,1) forwards}
+.wl-ring path{fill:none;stroke:#E8192C;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:wlc .45s .9s ease-out forwards}
+.wl small{font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8a8a82;opacity:0;animation:wlu .6s .7s ease forwards}
+.wl h2{font-family:'Syne','DM Sans',sans-serif;font-size:clamp(38px,11vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:10px 0 12px;max-width:92vw;word-break:break-word;opacity:0;transform:translateY(14px);animation:wlu .7s .9s cubic-bezier(.2,.8,.2,1) forwards}
+.wl p{font-size:15px;color:#8a8a82;opacity:0;animation:wlu .6s 1.3s ease forwards}
+.wl-bar{position:absolute;left:50%;bottom:calc(46px + env(safe-area-inset-bottom));width:120px;height:3px;border-radius:3px;background:rgba(128,128,128,.22);transform:translateX(-50%);overflow:hidden}
+.wl-bar i{display:block;height:100%;width:0;background:#E8192C;border-radius:3px;animation:wlb 2.8s .1s linear forwards}
+@keyframes wlc{to{stroke-dashoffset:0}}@keyframes wlu{to{opacity:1;transform:none}}@keyframes wlb{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.wl-ring circle,.wl-ring path{animation:none;stroke-dashoffset:0}.wl small,.wl h2,.wl p{animation:none;opacity:1;transform:none}}
 </style>
 <style id="wyk-auth-v2">
 #viewAuth{padding:0 0 90px!important;min-height:calc(100vh - 70px);background:radial-gradient(900px 500px at 12% -10%,var(--red-s),transparent 60%),radial-gradient(700px 500px at 100% 110%,rgba(245,200,66,.16),transparent 60%),var(--bg)}
@@ -2364,6 +2379,14 @@ async function doLogin(){
   showDashboard(data.user);
 }
 
+window._wykWelcoming=false;
+function wykWelcome(name,done){
+  var d=document.createElement('div');d.className='wl';d.setAttribute('role','status');
+  var t=document.createElement('h2');t.textContent=name;
+  d.innerHTML='<svg class="wl-ring" viewBox="0 0 104 104"><circle cx="52" cy="52" r="46"/><path d="M33 54l13 13 25-28"/></svg><small>Bienvenue</small><p>Votre compte WYKHT est prêt</p><div class="wl-bar"><i></i></div>';
+  d.insertBefore(t,d.querySelector('p'));
+  document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('on')});
+  setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove();window._wykWelcoming=false;done()},350)},3000)}
 async function doRegister(){
   var email=document.getElementById('regEmail').value.trim(),pw=document.getElementById('regPw').value,name=document.getElementById('regName').value.trim();
   var phone=(document.getElementById('regPhone').value||'').replace(/\D/g,''),cc=(document.getElementById('regCc').value||'+509').replace(/[^\d+]/g,'');if(cc.charAt(0)!=='+')cc='+'+cc.replace(/\+/g,'');if(cc.length<2)cc='+509';
@@ -2371,13 +2394,13 @@ async function doRegister(){
   if(!email||!email.includes('@')){document.getElementById('regEmailErr').classList.add('show');return}
   if(cc==='+509'?phone.length!==8:phone.length<6){showToast(cc==='+509'?'Entrez un numéro de téléphone valide (8 chiffres)':'Entrez un numéro de téléphone valide');document.getElementById('regPhone').focus();return}
   if(pw.length<6){showToast('Mot de passe trop court (min 6 caractères)');return}
-  document.getElementById('btnRegister').classList.add('loading');
+  document.getElementById('btnRegister').classList.add('loading');window._wykWelcoming=true;
   var {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{full_name:name,phone:(cc==='+509'?cc+' '+phone.slice(0,4)+' '+phone.slice(4):cc+' '+phone)}}});
   document.getElementById('btnRegister').classList.remove('loading');
-  if(error){if(error.message.includes('already'))document.getElementById('regEmailErr').classList.add('show');else showToast('Erreur : '+error.message);return}
+  if(error){window._wykWelcoming=false;if(error.message.includes('already'))document.getElementById('regEmailErr').classList.add('show');else showToast('Erreur : '+error.message);return}
   var fullPh=cc==='+509'?cc+' '+phone.slice(0,4)+' '+phone.slice(4):cc+' '+phone;
   localStorage.setItem('wyk-profile',JSON.stringify({name:name,phone:fullPh}));
-  if(data.user){_currentUser=data.user;if(data.session){try{await upsertProfile({name:name,phone:fullPh})}catch(e){}}showDashboard(data.user);showToast('Bienvenue sur WYK')}
+  if(data.user){_currentUser=data.user;if(data.session){try{await upsertProfile({name:name,phone:fullPh})}catch(e){}wykWelcome(name||email.split('@')[0],function(){showDashboard(data.user)})}else{window._wykWelcoming=false;showDashboard(data.user);showToast('Bienvenue sur WYK')}}else window._wykWelcoming=false;
 }
 
 async function resetPassword(e){
@@ -2398,6 +2421,7 @@ async function doLogout(){
 
 async function showDashboard(user){
   _currentUser=user;
+  if(window._wykWelcoming)return;
   if(_nextDest==='commande'){try{sessionStorage.removeItem('wyk_next')}catch(e){}location.replace('/commande');return}
   var isAdmin=user.id===ADMIN_UID;
   var dbProfile=await loadProfileFromDB(user.id);
