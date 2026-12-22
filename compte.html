@@ -1171,10 +1171,10 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
 
   <section class="pf a1">
     <div class="pf-top">
-      <div class="profile-avatar" id="dashAvatar"><span id="dashInitial">U</span></div>
+      <div class="profile-avatar" id="dashAvatar"><span id="dashInitial"></span></div>
       <div class="profile-info">
-        <div class="profile-name"><span id="dashName">Utilisateur WYK</span><span id="dashBadge"></span></div>
-        <div class="profile-email-sm" id="dashEmail">email@exemple.com</div>
+        <div class="profile-name"><span id="dashName"></span><span id="dashBadge"></span></div>
+        <div class="profile-email-sm" id="dashEmail"></div>
         <div class="pf-phone" id="dashPhone"></div>
         <div class="pf-chips">
           <span class="profile-member-badge" id="memberBadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 7.5 7.5 9.5 4.5-2 7.5-5 7.5-9.5V6L12 3z"/><path d="m9 12 2 2 4-4"/></svg><span id="memberBadgeText">Client WYK</span></span>
@@ -1259,8 +1259,8 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
     <div class="sup a3">
       <div class="sup-how"><h4>Comment se passe votre livraison</h4>
         <ol class="sup-steps">
-          <li><i>1</i><div><b>Commande reçue</b><span>Vous envoyez votre panier et votre preuve de paiement.</span></div></li>
-          <li><i>2</i><div><b>Paiement vérifié</b><span>Notre équipe contrôle la preuve MonCash / NatCash.</span></div></li>
+          <li><i>1</i><div><b>Commande reçue</b><span>Vous passez commande et payez en ligne (ou envoyez votre preuve si vous payez via WhatsApp).</span></div></li>
+          <li><i>2</i><div><b>Paiement vérifié</b><span>Un paiement MonCash / NatCash est confirmé automatiquement ; une preuve WhatsApp est contrôlée par notre équipe.</span></div></li>
           <li><i>3</i><div><b>Préparation</b><span>Votre commande est emballée avec soin.</span></div></li>
           <li><i>4</i><div><b>En route</b><span>Le livreur vous appelle sur le numéro indiqué.</span></div></li>
           <li><i>5</i><div><b>Livrée</b><span>Vous recevez et vérifiez vos articles.</span></div></li>
@@ -1268,8 +1268,8 @@ button.st-row:hover,a.st-row:hover{background:var(--s2)}
       </div>
       <a class="sup-go" href="/support"><span class="sup-go-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg></span><span class="sup-go-t"><b>Écrire à l'équipe WYK</b><small>Messagerie, commandes et historique des échanges</small></span><svg class="sup-go-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
       <details class="faq"><summary>Quels sont les délais de livraison ?</summary><p>Ils dépendent de votre zone et sont affichés au moment de la commande.</p></details>
-      <details class="faq"><summary>Comment payer avec MonCash ou NatCash ?</summary><p>Envoyez le montant au numéro indiqué à l'étape Paiement, puis joignez l'ID de transaction et la capture d'écran depuis votre compte connecté.</p></details>
-      <details class="faq"><summary>Mon paiement a été refusé, que faire ?</summary><p>Ouvrez la commande concernée et utilisez « Renvoyer une preuve », ou écrivez-nous depuis la page Support.</p></details>
+      <details class="faq"><summary>Comment payer avec MonCash ou NatCash ?</summary><p>Connectez-vous, choisissez MonCash ou NatCash à l'étape Paiement, puis touchez « Payer avec… ». Vous confirmez sur la page sécurisée, et votre commande est validée automatiquement. Si vous payez via WhatsApp, le paiement se fait en dehors du site et vous envoyez seulement la preuve.</p></details>
+      <details class="faq"><summary>Mon paiement a été refusé, que faire ?</summary><p>Si le paiement échoue (solde insuffisant, annulation, délai dépassé), la commande n'est pas validée. Ouvrez-la dans votre compte et touchez « Réessayer le paiement ». Si vous avez été débité, touchez « Vérifier mon paiement » ou écrivez-nous depuis la page Support avec l'ID de transaction.</p></details>
       <a class="sup-wa" href="https://wa.me/50940300966" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>Urgent ? Écrire sur WhatsApp</a>
     </div>
   </div>
@@ -2771,7 +2771,7 @@ W.carousel=function(root,opt){var tr=$('.hs-track',root),n=tr.children.length,i=
 var LOGO_NB='https://wykht.com/assets/brand/wyk-logo.png',LOGO_WB='https://wykht.com/assets/brand/wyk-logo-dark.png';
 W.LOGO_NB=LOGO_NB;W.LOGO_WB=LOGO_WB;
 function brand(cls){return'<a class="brand '+(cls||'')+'" href="/" aria-label="WYK"><img class="lg lg-l" src="'+LOGO_NB+'" alt="WYK" onerror="this.parentNode.classList.add(\'nologo\')"><img class="lg lg-d" src="'+LOGO_WB+'" alt="WYK" onerror="this.parentNode.classList.add(\'nologo\')"><span class="lg-t">W<em>YK</em></span></a>'}
-var DEF_TICK=['Livraison rapide — dès 500 HTG','Abonnements Netflix & Spotify en HTG','Commandez en 1 clic sur WhatsApp','Nouveautés chaque semaine sur WYK'];
+var DEF_TICK=['Livraison rapide — dès 500 HTG','Abonnements Netflix & Spotify en HTG','Payez avec MonCash ou NatCash','Nouveautés chaque semaine sur WYK'];
 W.stars=function(n){n=n==null?5:n;var h='';for(var i=1;i<=5;i++)h+=I(i<=n?'starf':'star','st');return'<span class="stars" aria-label="'+n+' sur 5">'+h+'</span>'};
 function np(p){return String(p||'').replace(/[?#].*$/,'').replace(/\/index\.html$/,'/').replace(/\.html$/,'').replace(/(.)\/$/,'$1')||'/'}
 W.mount=function(active){var cur=active||'';
@@ -2976,10 +2976,10 @@ W.openProduct=function(id){var p=W.byId(id);if(!p)return;var _hs=W._hs;W._hs=nul
   (off?spec('percent','Économie','<b>'+fmt(p.old_price-p.price)+' <span class="fsv">-'+off+'%</span></b>'):'')+
   (sizes.length?spec('grid','Tailles','<div class="fchips">'+sizes.map(function(z){return'<span>'+esc(z)+'</span>'}).join('')+'</div>',true):'')+
   (cols.length?spec('sparkles','Couleurs','<div class="fdots">'+cols.map(function(c){return'<span style="background:'+esc(c)+'"></span>'}).join('')+'</div>',true):'');
- var qa=[['Comment commander ?','Choisissez la quantité'+((sizes.length||cols.length)?', la taille ou la couleur':'')+', ajoutez au panier puis envoyez votre commande sur WhatsApp. Nous confirmons avec vous avant toute livraison.'],
+ var qa=[['Comment commander ?','Choisissez la quantité'+((sizes.length||cols.length)?', la taille ou la couleur':'')+', ajoutez au panier puis finalisez votre commande en ligne (MonCash, NatCash) ou envoyez-la sur WhatsApp. Nous confirmons avec vous avant toute livraison.'],
   ['Ce produit est-il disponible ?',st==null?'Oui, il est en stock. Si besoin, écrivez-nous pour confirmer la quantité souhaitée.':st<=0?'Il est momentanément en rupture. Écrivez-nous sur WhatsApp, nous vous prévenons dès son retour.':'Oui, '+(st<=5?'il reste '+st+' unité'+(st>1?'s':'')+' : ne tardez pas.':'il est en stock.')],
   (sizes.length||cols.length)?['Puis-je choisir la taille ou la couleur ?','Oui. Sélectionnez-les au-dessus du bouton d\'ajout : elles sont incluses dans votre commande.']:null,
-  ['Comment payer ?','Les prix sont en gourdes (HTG). Le mode de paiement est convenu avec vous sur WhatsApp, jamais sur le site.']].filter(Boolean);
+  ['Comment payer ?','Les prix sont en gourdes (HTG). Payez en ligne avec MonCash ou NatCash, ou convenez du paiement avec nous sur WhatsApp.']].filter(Boolean);
  f.innerHTML='<div class="bk" data-fc></div><div class="fsheet"><div class="fgrab"></div>'+
  '<div class="ftop"><button class="ibtn fback" data-fc aria-label="Retour">'+I('chevl')+'<span>Retour</span></button><div class="ftop-a"><button class="ibtn'+(W.isFav(p.id)?' on':'')+'" data-id="'+p.id+'" id="f-fav" aria-label="Favori">'+I('heart')+'</button><button class="ibtn" id="f-sh" aria-label="Partager ce produit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg></button><button class="ibtn fx" data-fc aria-label="Fermer">'+I('x')+'</button></div></div>'+
  '<div class="fgrid"><div class="fmedia"><div class="fmain"><div class="fscroll" id="fsc">'+(imgs.length?imgs.map(function(u){return'<div><img src="'+esc(u)+'" alt="'+esc(p.name)+'" draggable="false"></div>'}).join(''):'<div class="fph">'+I('bag')+'</div>')+'</div>'+(off?'<span class="bdg promo" style="left:14px;top:14px">-'+off+'%</span>':bl?'<span class="bdg" style="left:14px;top:14px">'+esc(bl)+'</span>':'')+(imgs.length>1?'<span class="fcount" id="fcnt">1 / '+imgs.length+'</span>':'')+'</div>'+(imgs.length>1?'<div class="fthumbs" id="fth">'+imgs.map(function(u,i){return'<button class="'+(i?'':'on')+'" data-th="'+i+'" aria-label="Image '+(i+1)+'"><img src="'+esc(u)+'" alt=""></button>'}).join('')+'</div>':'')+'</div>'+

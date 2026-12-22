@@ -470,6 +470,14 @@ select.form-input{cursor:pointer}
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WYKHT"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>window.__wykBIP=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__wykBIP=e})</script><script src="/pwa-config.js" defer></script><script src="/pwa.js" defer></script>
+<style>
+.rating-form.locked>*:not(.rf-title):not(.rf-lock){display:none!important}
+.rf-lock{display:none;text-align:center;padding:6px 4px 2px}
+.rating-form.locked .rf-lock{display:block}
+.rf-lock p{margin:0 0 12px;font-size:.84rem;line-height:1.5;color:var(--t2,#666)}
+.rf-lock a{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border-radius:14px;background:var(--red,#E8192C);color:#fff;font-weight:700;font-size:.84rem;text-decoration:none}
+.rf-lock a.sec{background:none;color:var(--red,#E8192C);padding:8px 10px;font-weight:600}
+</style>
 </head>
 <body>
 
@@ -693,6 +701,7 @@ select.form-input{cursor:pointer}
     </div>
     <div class="rating-form">
       <div class="rf-title"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-linecap="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Laisse ton avis</div>
+      <div class="rf-lock" id="rfLock"><p id="rfLockMsg">Connecte-toi pour laisser ton avis. Un seul avis par compte : ça garde les notes fiables.</p><a href="/compte?next=apropos#inscription" id="rfLockBtn">Créer mon compte</a><br><a class="sec" href="/compte?next=apropos" id="rfLockLogin">J'ai déjà un compte</a></div>
       <div class="star-picker" id="starPicker">
         <button type="button" class="star-pick" data-v="1" onclick="pickStar(1)"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
         <button type="button" class="star-pick" data-v="2" onclick="pickStar(2)"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
@@ -811,6 +820,7 @@ const db = createClient(SUPA_URL, SUPA_KEY);
 // STATE
 // ════════════════════════════════════════
 let isAdmin = false;
+let reviewUser = null, myReviewDone = false;
 let selectedStar = 0;
 let reviews = [];
 let annonces = [];
@@ -999,6 +1009,7 @@ async function checkAuth() {
   try{
     var res = await db.auth.getSession();
     var session = res && res.data ? res.data.session : null;
+    setReviewUser(session);
     if (session && session.user && session.user.id === ADMIN_UID) {
       isAdmin = true;
       document.getElementById('adminBar').classList.add('show');
@@ -1573,7 +1584,7 @@ async function loadReviews(){
     '</div>';
   try {
     var timeout=new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},10000)});
-    var res=await Promise.race([db.from('reviews').select('*').order('created_at',{ascending:false}),timeout]);
+    var res=await Promise.race([db.from('reviews').select('id,name,location,stars,text,created_at').order('created_at',{ascending:false}),timeout]);
     if(res.error) throw res.error;
     reviews=res.data||[];
   } catch(e){
@@ -1637,26 +1648,63 @@ function updateRatingStats(){
   setTimeout(function(){document.querySelectorAll('.rbar-fill').forEach(function(b){b.style.width=b.dataset.w})},120);
 }
 
+function setReviewUser(session){
+  reviewUser = session && session.user ? session.user : null;
+  myReviewDone = false;
+  syncReviewForm();
+  if(reviewUser){
+    var n=document.getElementById('rName');
+    if(n && !n.value){
+      var md=reviewUser.user_metadata||{}, nm=md.first_name||md.full_name||md.name||md.display_name||'';
+      nm=String(nm).trim().split(/\s+/)[0];
+      if(nm) n.value=nm.slice(0,32);
+    }
+    try{
+      db.from('reviews').select('id').eq('user_id',reviewUser.id).limit(1).then(function(r){
+        myReviewDone = !!(r && r.data && r.data.length); syncReviewForm();
+      });
+    }catch(e){}
+  }
+}
+function syncReviewForm(){
+  var form=document.querySelector('.rating-form'); if(!form) return;
+  var msg=document.getElementById('rfLockMsg'), b1=document.getElementById('rfLockBtn'), b2=document.getElementById('rfLockLogin');
+  if(!reviewUser){
+    form.classList.add('locked');
+    if(msg) msg.textContent='Connecte-toi pour laisser ton avis. Un seul avis par compte : ça garde les notes fiables.';
+    if(b1) b1.style.display=''; if(b2) b2.style.display='';
+  } else if(myReviewDone){
+    form.classList.add('locked');
+    if(msg) msg.textContent='Merci, tu as déjà laissé ton avis sur WYK.';
+    if(b1) b1.style.display='none'; if(b2) b2.style.display='none';
+  } else {
+    form.classList.remove('locked');
+  }
+}
+
 async function submitReview(){
+  if(!reviewUser){showToast('Connecte-toi pour laisser un avis.','err');syncReviewForm();return;}
   var name=document.getElementById('rName').value.trim();
   var text=document.getElementById('rText').value.trim();
   var loc=document.getElementById('rLocation').value.trim();
   if(!name){showToast('Entre ton prénom !','err');return;}
   if(!selectedStar){showToast('Choisis une note !','err');return;}
-  if(!text){showToast('Écris ton avis !','err');return;}
+  if(text.length<3){showToast('Écris ton avis !','err');return;}
   var btn=document.getElementById('rfSubmit'); btn.classList.add('loading');
   try {
-    var res=await db.from('reviews').insert([{name:name,location:loc||'Carrefour',stars:selectedStar,text:text}]).select().single();
+    var res=await db.from('reviews').insert([{user_id:reviewUser.id,name:name.slice(0,32),location:(loc||'Carrefour').slice(0,40),stars:selectedStar,text:text.slice(0,500)}]).select('id,name,location,stars,text,created_at').single();
     if(res.error) throw res.error;
     reviews.unshift(res.data);
-    document.getElementById('rName').value='';
     document.getElementById('rText').value='';
     document.getElementById('rLocation').value='';
     selectedStar=0; document.querySelectorAll('.star-pick').forEach(function(s){s.classList.remove('on')});
+    myReviewDone=true; syncReviewForm();
     renderReviews(); updateRatingStats(); showToast('Merci pour ton avis !');
   } catch(e){
     console.error(e);
-    showToast(e&&e.code==='42P01'?'Table reviews manquante':'Erreur, réessaie.','err');
+    if(e&&e.code==='23505'){myReviewDone=true;syncReviewForm();showToast('Tu as déjà laissé un avis.','err');}
+    else if(e&&(e.code==='42501'||/row-level security/i.test(e.message||''))) showToast('Connecte-toi pour laisser un avis.','err');
+    else showToast(e&&e.code==='42P01'?'Table reviews manquante':'Erreur, réessaie.','err');
   }
   btn.classList.remove('loading');
 }
@@ -3813,7 +3861,7 @@ W.carousel=function(root,opt){var tr=$('.hs-track',root),n=tr.children.length,i=
 var LOGO_NB='https://wykht.com/assets/brand/wyk-logo.png',LOGO_WB='https://wykht.com/assets/brand/wyk-logo-dark.png';
 W.LOGO_NB=LOGO_NB;W.LOGO_WB=LOGO_WB;
 function brand(cls){return'<a class="brand '+(cls||'')+'" href="/" aria-label="WYK"><img class="lg lg-l" src="'+LOGO_NB+'" alt="WYK" onerror="this.parentNode.classList.add(\'nologo\')"><img class="lg lg-d" src="'+LOGO_WB+'" alt="WYK" onerror="this.parentNode.classList.add(\'nologo\')"><span class="lg-t">W<em>YK</em></span></a>'}
-var DEF_TICK=['Livraison rapide — dès 500 HTG','Abonnements Netflix & Spotify en HTG','Commandez en 1 clic sur WhatsApp','Nouveautés chaque semaine sur WYK'];
+var DEF_TICK=['Livraison rapide — dès 500 HTG','Abonnements Netflix & Spotify en HTG','Payez avec MonCash ou NatCash','Nouveautés chaque semaine sur WYK'];
 W.stars=function(n){n=n==null?5:n;var h='';for(var i=1;i<=5;i++)h+=I(i<=n?'starf':'star','st');return'<span class="stars" aria-label="'+n+' sur 5">'+h+'</span>'};
 function np(p){return String(p||'').replace(/[?#].*$/,'').replace(/\/index\.html$/,'/').replace(/\.html$/,'').replace(/(.)\/$/,'$1')||'/'}
 W.mount=function(active){var cur=active||'';
@@ -3910,7 +3958,7 @@ W.mount=function(active){var cur=active||'';
   var fc=$('#f-cats');if(fc)fc.innerHTML=d.cats.slice(0,6).map(function(c){return'<a href="'+W.catUrl(c)+'">'+esc(c.name)+'</a>'}).join('');
   var mc=$('#m-cats');if(mc)mc.innerHTML=d.cats.length?d.cats.map(function(c){return'<a class="m-cat" href="'+W.catUrl(c)+'" style="'+W.catStyle(c)+'"><span class="mc-i">'+W.catIcon(c)+'</span><b>'+esc(c.name)+'</b><small>'+c._n+' produit'+(c._n>1?'s':'')+'</small></a>'}).join(''):'<p style="grid-column:1/-1;font-size:13px;color:var(--mut);padding:6px 2px">Les catégories arrivent bientôt.</p>';
   var qs=new URLSearchParams(location.search),pid=qs.get('p')||(location.hash.match(/^#p-(.+)/)||[])[1];if(pid&&W.byId(pid))W.openProduct(pid)});
- ensureDb().then(function(){if(!db)return;db.auth.getSession().then(function(r){var ss=r&&r.data&&r.data.session;menuUser(ss);notifSess(ss)}).catch(function(){});try{db.auth.onAuthStateChange(function(ev,s){menuUser(s);notifSess(s)})}catch(e){}});
+ ensureDb().then(function(){if(!db)return;db.auth.getSession().then(function(r){var ss=r&&r.data&&r.data.session;menuUser(ss);notifSess(ss)}).catch(function(){});try{db.auth.onAuthStateChange(function(ev,s){menuUser(s);notifSess(s);try{setReviewUser(s)}catch(e){}})}catch(e){}});
  W.reveal()};
 /* ---- tiroirs ---- */
 function closeDOM(){$$('.drawer.on,.ov.on').forEach(function(x){x.classList.remove('on')});document.body.style.overflow=''}
@@ -4019,10 +4067,10 @@ W.openProduct=function(id){var p=W.byId(id);if(!p)return;var _hs=W._hs;W._hs=nul
   (off?spec('percent','Économie','<b>'+fmt(p.old_price-p.price)+' <span class="fsv">-'+off+'%</span></b>'):'')+
   (sizes.length?spec('grid','Tailles','<div class="fchips">'+sizes.map(function(z){return'<span>'+esc(z)+'</span>'}).join('')+'</div>',true):'')+
   (cols.length?spec('sparkles','Couleurs','<div class="fdots">'+cols.map(function(c){return'<span style="background:'+esc(c)+'"></span>'}).join('')+'</div>',true):'');
- var qa=[['Comment commander ?','Choisissez la quantité'+((sizes.length||cols.length)?', la taille ou la couleur':'')+', ajoutez au panier puis envoyez votre commande sur WhatsApp. Nous confirmons avec vous avant toute livraison.'],
+ var qa=[['Comment commander ?','Choisissez la quantité'+((sizes.length||cols.length)?', la taille ou la couleur':'')+', ajoutez au panier puis finalisez votre commande en ligne (MonCash, NatCash) ou envoyez-la sur WhatsApp. Nous confirmons avec vous avant toute livraison.'],
   ['Ce produit est-il disponible ?',st==null?'Oui, il est en stock. Si besoin, écrivez-nous pour confirmer la quantité souhaitée.':st<=0?'Il est momentanément en rupture. Écrivez-nous sur WhatsApp, nous vous prévenons dès son retour.':'Oui, '+(st<=5?'il reste '+st+' unité'+(st>1?'s':'')+' : ne tardez pas.':'il est en stock.')],
   (sizes.length||cols.length)?['Puis-je choisir la taille ou la couleur ?','Oui. Sélectionnez-les au-dessus du bouton d\'ajout : elles sont incluses dans votre commande.']:null,
-  ['Comment payer ?','Les prix sont en gourdes (HTG). Le mode de paiement est convenu avec vous sur WhatsApp, jamais sur le site.']].filter(Boolean);
+  ['Comment payer ?','Les prix sont en gourdes (HTG). Payez en ligne avec MonCash ou NatCash, ou convenez du paiement avec nous sur WhatsApp.']].filter(Boolean);
  f.innerHTML='<div class="bk" data-fc></div><div class="fsheet"><div class="fgrab"></div>'+
  '<div class="ftop"><button class="ibtn fback" data-fc aria-label="Retour">'+I('chevl')+'<span>Retour</span></button><div class="ftop-a"><button class="ibtn'+(W.isFav(p.id)?' on':'')+'" data-id="'+p.id+'" id="f-fav" aria-label="Favori">'+I('heart')+'</button><button class="ibtn" id="f-sh" aria-label="Partager ce produit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg></button><button class="ibtn fx" data-fc aria-label="Fermer">'+I('x')+'</button></div></div>'+
  '<div class="fgrid"><div class="fmedia"><div class="fmain"><div class="fscroll" id="fsc">'+(imgs.length?imgs.map(function(u){return'<div><img src="'+esc(u)+'" alt="'+esc(p.name)+'" draggable="false"></div>'}).join(''):'<div class="fph">'+I('bag')+'</div>')+'</div>'+(off?'<span class="bdg promo" style="left:14px;top:14px">-'+off+'%</span>':bl?'<span class="bdg" style="left:14px;top:14px">'+esc(bl)+'</span>':'')+(imgs.length>1?'<span class="fcount" id="fcnt">1 / '+imgs.length+'</span>':'')+'</div>'+(imgs.length>1?'<div class="fthumbs" id="fth">'+imgs.map(function(u,i){return'<button class="'+(i?'':'on')+'" data-th="'+i+'" aria-label="Image '+(i+1)+'"><img src="'+esc(u)+'" alt=""></button>'}).join('')+'</div>':'')+'</div>'+

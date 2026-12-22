@@ -260,7 +260,7 @@ header{position:sticky;top:0;z-index:90;background:var(--glass);backdrop-filter:
   <div class="p-eyebrow">Légal</div>
   <h1 class="p-title">Politique de Confidentialité</h1>
   <div class="p-meta-row">
-    <span class="p-updated" id="updatedDate">Dernière mise à jour : 16 août 2026</span>
+    <span class="p-updated" id="updatedDate">Dernière mise à jour : 21 décembre 2026</span>
     <span class="p-meta-dot"></span>
     <span class="p-readtime"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 3"/></svg><span id="readTime">2 min de lecture</span></span>
   </div>
@@ -302,7 +302,9 @@ header{position:sticky;top:0;z-index:90;background:var(--glass);backdrop-filter:
       <li>Votre numéro de téléphone (pour la livraison et le contact WhatsApp)</li>
       <li>Votre adresse de livraison</li>
       <li>L'historique de vos commandes et de vos favoris</li>
-      <li>Les informations liées au paiement (via MonCash/NatCash — nous ne stockons jamais vos identifiants de paiement)</li>
+      <li>Les informations liées au paiement : méthode choisie (MonCash, NatCash ou WhatsApp), montant, statut, date, référence et ID de la transaction, et le numéro de contact fourni. Nous ne stockons jamais votre code secret MonCash/NatCash ni vos codes de confirmation</li>
+      <li>Pour les commandes payées en dehors du site (WhatsApp) : la preuve de paiement que vous nous envoyez (ID de transaction, numéro de contact, éventuellement une capture d'écran)</li>
+      <li>Vos notifications (état des commandes et des paiements) et vos préférences de notification</li>
     </ul>
   </div>
 
@@ -322,7 +324,7 @@ header{position:sticky;top:0;z-index:90;background:var(--glass);backdrop-filter:
     <h2><span class="p-sec-num">4</span>Partage des informations</h2>
     <p>Vos informations peuvent être partagées uniquement avec :</p>
     <div class="p-card"><h3><span class="p-card-ico"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3zm0 0v10c0 1.66 3.58 3 8 3s8-1.34 8-3V7M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg></span>Supabase</h3><p>Notre hébergeur de base de données sécurisée, qui stocke votre compte, vos commandes et vos préférences.</p></div>
-    <div class="p-card"><h3><span class="p-card-ico"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M17 9V7a5 5 0 00-10 0v2m-2 0h14l1 12H4L5 9z"/></svg></span>MonCash / NatCash</h3><p>Nos partenaires de paiement mobile, uniquement au moment de la transaction.</p></div>
+    <div class="p-card"><h3><span class="p-card-ico"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M17 9V7a5 5 0 00-10 0v2m-2 0h14l1 12H4L5 9z"/></svg></span>MonCash / NatCash</h3><p>Nos partenaires de paiement mobile. Les paiements en ligne passent par la plateforme <strong>Tranzak</strong>, qui reçoit le montant, la référence de commande et la méthode choisie, et nous renvoie le statut du paiement. Vous saisissez vos codes uniquement sur les pages de MonCash, NatCash ou Tranzak, jamais sur WYK.</p></div>
     <div class="p-card"><h3><span class="p-card-ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606a10 10 0 00.446-.52.7.7 0 00.298-.497.5.5 0 00-.025-.52c-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a10 10 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074A11.5 11.5 0 009.9 16.6c1.65 1.14 1.65 1.14 2.25 1.36.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.173-.485.173-1.05 0-1.283z"/></svg></span>WhatsApp</h3><p>Utilisé pour confirmer et organiser la livraison de vos commandes.</p></div>
   </div>
 
@@ -342,7 +344,7 @@ header{position:sticky;top:0;z-index:90;background:var(--glass);backdrop-filter:
 
   <div class="p-sec" id="sec-7">
     <h2><span class="p-sec-num">7</span>Cookies et stockage local</h2>
-    <p>Notre site utilise le stockage local de votre navigateur (localStorage) pour retenir votre panier, vos favoris et vos préférences d'affichage (thème clair/sombre). Ces informations restent sur votre appareil et ne sont pas transmises à des tiers publicitaires — WYK n'affiche aucune publicité tierce.</p>
+    <p>Notre site utilise le stockage local de votre navigateur (localStorage) pour retenir votre panier, vos favoris et vos préférences d'affichage (thème clair/sombre). Lorsque vous êtes connecté, le navigateur conserve aussi votre session de connexion (jeton d'authentification) ; elle est supprimée quand vous vous déconnectez. Un paiement en cours et, pour les visiteurs sans compte, certaines notifications sont également mémorisés sur votre appareil. Ces informations restent sur votre appareil et ne sont pas transmises à des tiers publicitaires — WYK n'affiche aucune publicité tierce.</p>
   </div>
 
   <div class="p-sec" id="sec-8">
@@ -691,7 +693,7 @@ W.carousel=function(root,opt){var tr=$('.hs-track',root),n=tr.children.length,i=
 var LOGO_NB='https://wykht.com/assets/brand/wyk-logo.png',LOGO_WB='https://wykht.com/assets/brand/wyk-logo-dark.png';
 W.LOGO_NB=LOGO_NB;W.LOGO_WB=LOGO_WB;
 function brand(cls){return'<a class="brand '+(cls||'')+'" href="/" aria-label="WYK"><img class="lg lg-l" src="'+LOGO_NB+'" alt="WYK" onerror="this.parentNode.classList.add(\'nologo\')"><img class="lg lg-d" src="'+LOGO_WB+'" alt="WYK" onerror="this.parentNode.classList.add(\'nologo\')"><span class="lg-t">W<em>YK</em></span></a>'}
-var DEF_TICK=['Livraison rapide — dès 500 HTG','Abonnements Netflix & Spotify en HTG','Commandez en 1 clic sur WhatsApp','Nouveautés chaque semaine sur WYK'];
+var DEF_TICK=['Livraison rapide — dès 500 HTG','Abonnements Netflix & Spotify en HTG','Payez avec MonCash ou NatCash','Nouveautés chaque semaine sur WYK'];
 W.stars=function(n){n=n==null?5:n;var h='';for(var i=1;i<=5;i++)h+=I(i<=n?'starf':'star','st');return'<span class="stars" aria-label="'+n+' sur 5">'+h+'</span>'};
 function np(p){return String(p||'').replace(/[?#].*$/,'').replace(/\/index\.html$/,'/').replace(/\.html$/,'').replace(/(.)\/$/,'$1')||'/'}
 W.mount=function(active){var cur=active||'';
@@ -897,10 +899,10 @@ W.openProduct=function(id){var p=W.byId(id);if(!p)return;var _hs=W._hs;W._hs=nul
   (off?spec('percent','Économie','<b>'+fmt(p.old_price-p.price)+' <span class="fsv">-'+off+'%</span></b>'):'')+
   (sizes.length?spec('grid','Tailles','<div class="fchips">'+sizes.map(function(z){return'<span>'+esc(z)+'</span>'}).join('')+'</div>',true):'')+
   (cols.length?spec('sparkles','Couleurs','<div class="fdots">'+cols.map(function(c){return'<span style="background:'+esc(c)+'"></span>'}).join('')+'</div>',true):'');
- var qa=[['Comment commander ?','Choisissez la quantité'+((sizes.length||cols.length)?', la taille ou la couleur':'')+', ajoutez au panier puis envoyez votre commande sur WhatsApp. Nous confirmons avec vous avant toute livraison.'],
+ var qa=[['Comment commander ?','Choisissez la quantité'+((sizes.length||cols.length)?', la taille ou la couleur':'')+', ajoutez au panier puis finalisez votre commande en ligne (MonCash, NatCash) ou envoyez-la sur WhatsApp. Nous confirmons avec vous avant toute livraison.'],
   ['Ce produit est-il disponible ?',st==null?'Oui, il est en stock. Si besoin, écrivez-nous pour confirmer la quantité souhaitée.':st<=0?'Il est momentanément en rupture. Écrivez-nous sur WhatsApp, nous vous prévenons dès son retour.':'Oui, '+(st<=5?'il reste '+st+' unité'+(st>1?'s':'')+' : ne tardez pas.':'il est en stock.')],
   (sizes.length||cols.length)?['Puis-je choisir la taille ou la couleur ?','Oui. Sélectionnez-les au-dessus du bouton d\'ajout : elles sont incluses dans votre commande.']:null,
-  ['Comment payer ?','Les prix sont en gourdes (HTG). Le mode de paiement est convenu avec vous sur WhatsApp, jamais sur le site.']].filter(Boolean);
+  ['Comment payer ?','Les prix sont en gourdes (HTG). Payez en ligne avec MonCash ou NatCash, ou convenez du paiement avec nous sur WhatsApp.']].filter(Boolean);
  f.innerHTML='<div class="bk" data-fc></div><div class="fsheet"><div class="fgrab"></div>'+
  '<div class="ftop"><button class="ibtn fback" data-fc aria-label="Retour">'+I('chevl')+'<span>Retour</span></button><div class="ftop-a"><button class="ibtn'+(W.isFav(p.id)?' on':'')+'" data-id="'+p.id+'" id="f-fav" aria-label="Favori">'+I('heart')+'</button><button class="ibtn" id="f-sh" aria-label="Partager ce produit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg></button><button class="ibtn fx" data-fc aria-label="Fermer">'+I('x')+'</button></div></div>'+
  '<div class="fgrid"><div class="fmedia"><div class="fmain"><div class="fscroll" id="fsc">'+(imgs.length?imgs.map(function(u){return'<div><img src="'+esc(u)+'" alt="'+esc(p.name)+'" draggable="false"></div>'}).join(''):'<div class="fph">'+I('bag')+'</div>')+'</div>'+(off?'<span class="bdg promo" style="left:14px;top:14px">-'+off+'%</span>':bl?'<span class="bdg" style="left:14px;top:14px">'+esc(bl)+'</span>':'')+(imgs.length>1?'<span class="fcount" id="fcnt">1 / '+imgs.length+'</span>':'')+'</div>'+(imgs.length>1?'<div class="fthumbs" id="fth">'+imgs.map(function(u,i){return'<button class="'+(i?'':'on')+'" data-th="'+i+'" aria-label="Image '+(i+1)+'"><img src="'+esc(u)+'" alt=""></button>'}).join('')+'</div>':'')+'</div>'+

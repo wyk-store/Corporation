@@ -1196,7 +1196,7 @@ W.carousel=function(root,opt){var tr=$('.hs-track',root),n=tr.children.length,i=
 var LOGO_NB='https://wykht.com/assets/brand/wyk-logo.png',LOGO_WB='https://wykht.com/assets/brand/wyk-logo-dark.png';
 W.LOGO_NB=LOGO_NB;W.LOGO_WB=LOGO_WB;
 function brand(cls){return'<a class="brand '+(cls||'')+'" href="/" aria-label="WYK"><img class="lg lg-l" src="'+LOGO_NB+'" alt="WYK" onerror="this.parentNode.classList.add(\'nologo\')"><img class="lg lg-d" src="'+LOGO_WB+'" alt="WYK" onerror="this.parentNode.classList.add(\'nologo\')"><span class="lg-t">W<em>YK</em></span></a>'}
-var DEF_TICK=['Livraison rapide — dès 500 HTG','Abonnements Netflix & Spotify en HTG','Commandez en 1 clic sur WhatsApp','Nouveautés chaque semaine sur WYK'];
+var DEF_TICK=['Livraison rapide — dès 500 HTG','Abonnements Netflix & Spotify en HTG','Payez avec MonCash ou NatCash','Nouveautés chaque semaine sur WYK'];
 W.stars=function(n){n=n==null?5:n;var h='';for(var i=1;i<=5;i++)h+=I(i<=n?'starf':'star','st');return'<span class="stars" aria-label="'+n+' sur 5">'+h+'</span>'};
 (function(){var l0=W.load,first=true,ric=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:2500})}:function(f){setTimeout(f,900)};
  W.load=function(){if(first){first=false;return new Promise(function(res){ric(function(){res(l0())})})}return l0()}})();
@@ -1404,10 +1404,10 @@ W.openProduct=function(id){var p=W.byId(id);if(!p)return;var _hs=W._hs;W._hs=nul
   (off?spec('percent','Économie','<b>'+fmt(p.old_price-p.price)+' <span class="fsv">-'+off+'%</span></b>'):'')+
   (sizes.length?spec('grid','Tailles','<div class="fchips">'+sizes.map(function(z){return'<span>'+esc(z)+'</span>'}).join('')+'</div>',true):'')+
   (cols.length?spec('sparkles','Couleurs','<div class="fdots">'+cols.map(function(c){return'<span style="background:'+esc(c)+'"></span>'}).join('')+'</div>',true):'');
- var qa=[['Comment commander ?','Choisissez la quantité'+((sizes.length||cols.length)?', la taille ou la couleur':'')+', ajoutez au panier puis envoyez votre commande sur WhatsApp. Nous confirmons avec vous avant toute livraison.'],
+ var qa=[['Comment commander ?','Choisissez la quantité'+((sizes.length||cols.length)?', la taille ou la couleur':'')+', ajoutez au panier puis finalisez votre commande en ligne (MonCash, NatCash) ou envoyez-la sur WhatsApp. Nous confirmons avec vous avant toute livraison.'],
   ['Ce produit est-il disponible ?',st==null?'Oui, il est en stock. Si besoin, écrivez-nous pour confirmer la quantité souhaitée.':st<=0?'Il est momentanément en rupture. Écrivez-nous sur WhatsApp, nous vous prévenons dès son retour.':'Oui, '+(st<=5?'il reste '+st+' unité'+(st>1?'s':'')+' : ne tardez pas.':'il est en stock.')],
   (sizes.length||cols.length)?['Puis-je choisir la taille ou la couleur ?','Oui. Sélectionnez-les au-dessus du bouton d\'ajout : elles sont incluses dans votre commande.']:null,
-  ['Comment payer ?','Les prix sont en gourdes (HTG). Le mode de paiement est convenu avec vous sur WhatsApp, jamais sur le site.']].filter(Boolean);
+  ['Comment payer ?','Les prix sont en gourdes (HTG). Payez en ligne avec MonCash ou NatCash, ou convenez du paiement avec nous sur WhatsApp.']].filter(Boolean);
  f.innerHTML='<div class="bk" data-fc></div><div class="fsheet"><div class="fgrab"></div>'+
  '<div class="ftop"><button class="ibtn fback" data-fc aria-label="Retour">'+I('chevl')+'<span>Retour</span></button><div class="ftop-a"><button class="ibtn'+(W.isFav(p.id)?' on':'')+'" data-id="'+p.id+'" id="f-fav" aria-label="Favori">'+I('heart')+'</button><button class="ibtn" id="f-sh" aria-label="Partager ce produit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg></button><button class="ibtn fx" data-fc aria-label="Fermer">'+I('x')+'</button></div></div>'+
  '<div class="fgrid"><div class="fmedia"><div class="fmain"><div class="fscroll" id="fsc">'+(imgs.length?imgs.map(function(u){return'<div><img src="'+esc(u)+'" alt="'+esc(p.name)+'" draggable="false"></div>'}).join(''):'<div class="fph">'+I('bag')+'</div>')+'</div>'+(off?'<span class="bdg promo" style="left:14px;top:14px">-'+off+'%</span>':bl?'<span class="bdg" style="left:14px;top:14px">'+esc(bl)+'</span>':'')+(imgs.length>1?'<span class="fcount" id="fcnt">1 / '+imgs.length+'</span>':'')+'</div>'+(imgs.length>1?'<div class="fthumbs" id="fth">'+imgs.map(function(u,i){return'<button class="'+(i?'':'on')+'" data-th="'+i+'" aria-label="Image '+(i+1)+'"><img src="'+esc(u)+'" alt=""></button>'}).join('')+'</div>':'')+'</div>'+
@@ -1581,7 +1581,7 @@ var DB=(function(){var S='Une histoire à lire d\'une traite, pensée pour accom
  slides:[{id:'ds1',demo:1,tag:'Exemple',color:'#7b2d26',title:'Les Ombres de la nuit',author:'A. Dupont',spine:'LES OMBRES DE LA NUIT',spineColor:'#ffffff',text:'Votre prochaine annonce apparaîtra ici : couverture, titre, texte et bouton, le tout personnalisable.',btn:'Voir le livre',bookId:'db0',bg1:'#4a5a8a',bg2:'#10152b',tx:'#ffffff',active:true},{id:'ds2',demo:1,tag:'Bandes dessinées',type:'bd',color:'#8a1c1c',title:'Kanaval',author:'Chroniques',spine:'KANAVAL T2',spineColor:'#ffffff',text:'Albums, séries et mangas, avec une fiche pensée pour eux.',btn:'Explorer',link:'#list',bg1:'#8a4b1c',bg2:'#1d0d06',tx:'#ffffff',active:true}],
  posters:[{id:'dp1',demo:1,tag:'Exclusivité du moment',seal:'Exclusif',side:'right',color:'#1f3a5f',title:'Le livre dont tout le monde parle',author:'M. Joseph',spine:'LE CERCLE BRISÉ',text:'Une grande affiche pour mettre en avant un titre exclusif : fond personnalisé, sceau, texte et bouton.',btn:'Découvrir',bookId:'db1',bg1:'#2b4a7a',bg2:'#0b1424',tx:'#ffffff',active:true},{id:'dp2',demo:1,tag:'Coup de cœur',seal:'Nouveau',side:'left',type:'manga',color:'#c0392b',title:'Kokoro no Hi',author:'Studio Aya',spine:'KOKORO NO HI 1',text:'Un second emplacement d\'affiche, au milieu de la page.',btn:'Lire le tome 1',bookId:'dm0',bg1:'#b5483a',bg2:'#2a0d0a',tx:'#ffffff',active:true}]}})();
 var EF=null;function eff(){return EF||(EF=eff0())}
-function eff0(){var pick=function(t,d){var r=D.books.filter(function(b){return(b.type||'book')===t});return r.length?r:d};return{books:pick('book',DB.books).concat(pick('bd',DB.bd),pick('manga',DB.mg)),cats:D.cats.length?D.cats:DB.cats,slides:D.slides.length?D.slides:DB.slides,posters:D.posters.length?D.posters:DB.posters,demo:!D.books.length&&!D.slides.length}}
+function eff0(){var pick=function(t,d){var r=D.books.filter(function(b){return(b.type||'book')===t});return r.length?r:(ED?d:[])};return{books:pick('book',DB.books).concat(pick('bd',DB.bd),pick('manga',DB.mg)),cats:D.cats.length?D.cats:(ED?DB.cats:[]),slides:D.slides.length?D.slides:(ED?DB.slides:[]),posters:D.posters.length?D.posters:(ED?DB.posters:[]),demo:!D.books.length&&!D.slides.length}}
 /* ---------- gabarit livre ---------- */
 function lm(h){h=String(h||'#111').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');var n=parseInt(h,16);return isNaN(n)?0:(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255}
 function sp(o){var t=o.type||'book',s=SH[o.shape]||SH[DSH[t]],th=(TH[o.thick]||TH[DTH[t]])[0];return{r:s[0],k:s[1],th:th,hc:(o.bind||DBD[t])==='hard',n:s[2]}}
@@ -1635,7 +1635,7 @@ function intro(t,n){var r=ry(t);return'<div class="ry r-'+t+'">'+(r.i?'<div clas
 /* ---------- rendu ---------- */
 function render(){EF=null;var X=eff(),sl=X.slides.filter(function(s){return ED||s.active!==false});
  $('#trk').innerHTML=sl.length?sl.map(function(s){return slide(s)}).join(''):'<div class="sl"><div class="st"><h2>Aucun slide</h2></div></div>';
- var h=$('#hs'),h2=h.cloneNode(true);h.parentNode.replaceChild(h2,h);h=h2;$('#dots').innerHTML='';car=W.carousel?W.carousel(h,{ms:6500}):null;
+ var h=$('#hs'),h2=h.cloneNode(true);h.parentNode.replaceChild(h2,h);h=h2;h.style.display=(sl.length||ED)?'':'none';$('#dots').innerHTML='';car=W.carousel?W.carousel(h,{ms:6500}):null;
  var bs=X.books.filter(function(b){return b.active!==false}),it=bs.map(function(b){return'<div class="it" data-l="'+b.id+'">'+bk(b)+'</div>'});
  if(it.length){it=it.slice(0,12);while(it.length<8)it=it.concat(it);var t=it.join('');$('#mq').innerHTML='<div class="mq-t">'+t+t+'</div>';mqWatch()}else $('#mq').innerHTML='';
  var ps=X.posters.filter(function(p){return ED||p.active!==false});$('#po1').innerHTML=ps[0]?poster(ps[0]):'';ui()}
@@ -2044,14 +2044,15 @@ function find(s){var p=s.split('|');return[p[0],D[p[0]].findIndex(function(x){re
 /* ---------- suggestions de titres : demandes partagées + votes (1 voix par appareil ou compte) ---------- */
 var RQ={list:[],mode:'server',sort:'top',loading:true,more:false,det:false},REQ_KEY='wyk_ebook_requests_v1',DEVICE_KEY='wyk_ebook_device_v1',MYV='eb_myvotes',ADM=false,USER=null;
 function deviceId(){var id=lr(DEVICE_KEY,'');if(!id){id='d-'+uid()+Date.now().toString(36);lw(DEVICE_KEY,id)}return id}
-function voterId(){return USER?'u:'+USER:'d:'+deviceId()}
+function voterId(){return USER?'u:'+USER:''}
+function needLogin(){W.toast('Connectez-vous pour proposer ou voter.');return false}
 function myVotes(){var m=lr(MYV,{});return m&&typeof m==='object'?m:{}}
 function reqLocal(){var a=lr(REQ_KEY,[]);return Array.isArray(a)?a:[]}
 function rqSort(a){return a.slice().sort(function(x,y){return RQ.sort==='new'?((y.created||0)-(x.created||0)):((y.votes||0)-(x.votes||0)||((y.created||0)-(x.created||0)))})}
 async function reqLoad(){RQ.loading=true;renderRequests();
  try{if(!db)throw new Error('nodb');var r=await db.from('ebook_requests').select('id,title,author,note,votes,status,created_at').order('votes',{ascending:false}).limit(80);if(r.error)throw r.error;RQ.mode='server';
   RQ.list=(r.data||[]).map(function(x){return{id:x.id,title:x.title,author:x.author||'',note:x.note||'',votes:x.votes||0,status:x.status||'open',created:Date.parse(x.created_at)||0}});
-  var v=await db.rpc('ebook_my_votes',{p_voter:voterId()});if(!v.error&&Array.isArray(v.data)){var m=myVotes();v.data.forEach(function(x){m[typeof x==='object'&&x?x.request_id:x]=1});lw(MYV,m)}
+  var v=USER?await db.rpc('ebook_my_votes_v2'):{error:1};if(!v.error&&Array.isArray(v.data)){var m=myVotes();v.data.forEach(function(x){m[typeof x==='object'&&x?x.request_id:x]=1});lw(MYV,m)}
  }catch(e){RQ.mode='local';RQ.list=reqLocal()}
  RQ.loading=false;renderRequests()}
 function renderRequests(){var box=$('#book-requests');if(!box)return;var keep=['rqT','rqA','rqN'].map(function(i){var e=$('#'+i);return e?e.value:''}),foc=document.activeElement&&document.activeElement.id;
@@ -2063,16 +2064,17 @@ function renderRequests(){var box=$('#book-requests');if(!box)return;var keep=['
  +'<div class="rq-top"><b>Les plus demandés</b><div class="seg"><button class="'+(RQ.sort==='top'?'on':'')+'" data-rqs="top">Populaires</button><button class="'+(RQ.sort==='new'?'on':'')+'" data-rqs="new">Récentes</button></div></div><ul class="rq-list">'+list+'</ul>'
  +(open.length>4?'<button class="rq-more c" data-rqmore>'+(RQ.more?'Réduire la liste':'Voir les '+open.length+' suggestions')+'</button>':'')
  +(done.length?'<div class="rq-d"><small>Déjà ajoutés</small>'+done.map(function(x){return'<span class="rq-ok">'+I('check')+E(x.title)+'</span>'}).join('')+'</div>':'')
- +'<p class="request-note">Une voix par navigateur, ou par compte connecté. Les doublons sont regroupés.'+(ADM&&RQ.mode==='local'?' <b>Mode aperçu : base des suggestions non configurée.</b>':'')+'</p></div>';
+ +'<p class="request-note">'+(USER?'Une voix par compte. Les doublons sont regroupés.':'<a href="/compte?next=ebook#inscription">Créez un compte</a> ou <a href="/compte?next=ebook">connectez-vous</a> pour proposer un titre ou voter.')+(ADM&&RQ.mode==='local'?' <b>Mode aperçu : base des suggestions non configurée.</b>':'')+'</p></div>';
  ['rqT','rqA','rqN'].forEach(function(i,k){var e=$('#'+i);if(e&&keep[k])e.value=keep[k]});if(foc&&/^rq[TAN]$/.test(foc)){var f=$('#'+foc);if(f)f.focus()}}
 async function reqSubmit(title,author,note){title=String(title||'').trim().replace(/\s+/g,' ');author=String(author||'').trim().slice(0,80);note=String(note||'').trim().slice(0,240);if(title.length<2){W.toast('Saisissez un titre valide');return false}
- if(RQ.mode==='server'){try{var r=await db.rpc('ebook_add_request',{p_title:title,p_author:author,p_note:note,p_voter:voterId()});if(r.error)throw r.error;var d=r.data||{};
+ if(!USER&&db)return needLogin();
+ if(RQ.mode==='server'){try{var r=await db.rpc('ebook_add_request_v2',{p_title:title,p_author:author,p_note:note});if(r.error)throw r.error;var d=r.data||{};
    if(d.error==='limit'){W.toast('Vous avez déjà proposé 3 titres aujourd\'hui. Soutenez ceux de la liste !');return false}if(d.error){W.toast('Demande impossible pour le moment');return false}
    var m=myVotes();if(d.id)m[d.id]=1;lw(MYV,m);W.toast(d.existing?'Ce titre existait déjà : votre soutien est ajouté':'Suggestion publiée');await reqLoad();return true}catch(e){RQ.mode='local';RQ.list=reqLocal()}}
  var a=reqLocal(),f=a.find(function(x){return x.title.toLowerCase()===title.toLowerCase()});if(f){reqVote(f.id);return true}
  var id='rq-'+uid()+Date.now().toString(36),mm=myVotes();a.unshift({id:id,title:title,author:author,note:note,votes:1,created:Date.now(),status:'open'});lw(REQ_KEY,a);mm[id]=1;lw(MYV,mm);RQ.list=a;W.toast('Suggestion publiée');renderRequests();return true}
-async function reqVote(id){var m=myVotes();if(m[id]){W.toast('Votre soutien est déjà enregistré');return}m[id]=1;lw(MYV,m);var x=RQ.list.find(function(y){return y.id===id});if(x)x.votes=(x.votes||0)+1;renderRequests();
- if(RQ.mode==='server'){try{var r=await db.rpc('ebook_vote',{p_request:id,p_voter:voterId()});if(r.error)throw r.error;if(r.data&&typeof r.data.votes==='number'&&x){x.votes=r.data.votes;renderRequests()}}catch(e){}}
+async function reqVote(id){if(!USER&&db){needLogin();return}var m=myVotes();if(m[id]){W.toast('Votre soutien est déjà enregistré');return}m[id]=1;lw(MYV,m);var x=RQ.list.find(function(y){return y.id===id});if(x)x.votes=(x.votes||0)+1;renderRequests();
+ if(RQ.mode==='server'){try{var r=await db.rpc('ebook_vote_v2',{p_request:String(id)});if(r.error)throw r.error;if(r.data&&typeof r.data.votes==='number'&&x){x.votes=r.data.votes;renderRequests()}}catch(e){var m2=myVotes();delete m2[id];lw(MYV,m2);if(x)x.votes=Math.max(0,(x.votes||1)-1);renderRequests();W.toast('Vote impossible pour le moment')}}
  else{var a=reqLocal(),y=a.find(function(z){return z.id===id});if(y){y.votes=(y.votes||0)+1;lw(REQ_KEY,a)}}}
 async function reqDel(id){if(!ADM||!confirm('Supprimer cette suggestion ?'))return;if(RQ.mode==='server'){var r=await db.from('ebook_requests').delete().eq('id',id);if(r.error){W.toast('Suppression impossible : '+r.error.message);return}}else lw(REQ_KEY,reqLocal().filter(function(x){return x.id!==id}));RQ.list=RQ.list.filter(function(x){return x.id!==id});renderRequests();W.toast('Suggestion supprimée')}
 async function reqDone(id){if(!ADM)return;if(RQ.mode==='server'){var r=await db.from('ebook_requests').update({status:'done'}).eq('id',id);if(r.error){W.toast('Action impossible : '+r.error.message);return}}else{var a=reqLocal(),y=a.find(function(z){return z.id===id});if(y){y.status='done';lw(REQ_KEY,a)}}var x=RQ.list.find(function(z){return z.id===id});if(x)x.status='done';renderRequests();W.toast('Marquée comme ajoutée')}
