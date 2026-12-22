@@ -438,6 +438,7 @@ function _wrap(promise){promise.select=function(){return promise};return promise
 // ── Proxy "db" : lectures directes, écritures produits via RPC sécurisée ──
 // (Catégories retiré de WRITE_TABLES : un employé ne peut plus créer/modifier
 //  de catégorie — même en contournant l'UI, staff_upsert le refuse côté serveur.)
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 const WRITE_TABLES=['products'];
 const db={
   storage:supa.storage,
@@ -496,7 +497,7 @@ async function doLogin(){
   var {data,error}=await supa.rpc('staff_login',{p_login:login,p_password:pw});
   btn.textContent='Se connecter';btn.disabled=false;
   if(error||!data||!data.length){
-    errEl.textContent=(error&&error.message==='account_disabled')?'Ce compte a été suspendu.':'Identifiant ou mot de passe incorrect';
+    errEl.textContent=(error&&error.message==='account_disabled')?'Ce compte a été suspendu.':(error&&error.message==='too_many_attempts')?'Trop de tentatives. Réessayez dans 15 minutes.':'Identifiant ou mot de passe incorrect';
     errEl.classList.add('show');return;
   }
   var row=data[0];
@@ -556,8 +557,8 @@ async function loadProducts(){
     var imgUrl=imgs[0]?imgs[0].url:null;
     var badgeHtml=p.badge?'<span class="badge-pill badge-'+p.badge+'">'+(p.badge==='new'?'NOUVEAU':p.badge==='promo'?'PROMO':'⭐')+'</span>':'';
     var item=document.createElement('div');item.className='data-item';
-    item.innerHTML='<div class="data-item-img">'+(imgUrl?'<img src="'+imgUrl+'" alt="">':'<svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"/></svg>')+'</div>'
-      +'<div class="data-item-body"><div class="data-item-name">'+p.name+'</div><div class="data-item-sub">'+(p.categories?p.categories.name:'Sans catégorie')+' · Stock: '+(p.stock||0)+packSummary(p)+'</div>'+badgeHtml+'</div>'
+    item.innerHTML='<div class="data-item-img">'+(imgUrl?'<img src="'+esc(imgUrl)+'" alt="">':'<svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"/></svg>')+'</div>'
+      +'<div class="data-item-body"><div class="data-item-name">'+esc(p.name)+'</div><div class="data-item-sub">'+(p.categories?esc(p.categories.name):'Sans catégorie')+' · Stock: '+(p.stock||0)+packSummary(p)+'</div>'+badgeHtml+'</div>'
       +'<span class="data-item-price">'+formatPrice(p.price)+'</span>'
       +'<div class="data-item-actions"><button class="btn-edit" onclick="editProduct(\''+p.id+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div>';
     list.appendChild(item);
@@ -605,7 +606,7 @@ function renderTags(type){
   var wrap=document.getElementById(type+'-wrap');var input=document.getElementById(type+'-input');
   wrap.querySelectorAll('.tag-pill').forEach(function(t){t.remove()});
   var data=type==='sizes'?sizesData:[];
-  data.forEach(function(t,i){var pill=document.createElement('span');pill.className='tag-pill';pill.innerHTML=t+'<button onclick="removeTag('+i+',\''+type+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></svg></button>';wrap.insertBefore(pill,input);});
+  data.forEach(function(t,i){var pill=document.createElement('span');pill.className='tag-pill';pill.innerHTML=esc(t)+'<button onclick="removeTag('+i+',\''+type+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></svg></button>';wrap.insertBefore(pill,input);});
 }
 
 var colorsData=[];
@@ -634,7 +635,7 @@ async function loadCatSelect(){
   var {data}=await db.from('categories').select('id,name').order('name');
   var sel=document.getElementById('prod-category');
   sel.innerHTML='<option value="">Aucune catégorie</option>';
-  (data||[]).forEach(function(c){sel.innerHTML+='<option value="'+c.id+'">'+c.name+'</option>';});
+  (data||[]).forEach(function(c){sel.innerHTML+='<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>';});
 }
 
 /* ---- vente par lot ---- */

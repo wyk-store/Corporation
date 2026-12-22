@@ -1060,6 +1060,7 @@ function _checkStaffErr(err){
   }
 }
 function _wrap(promise){promise.select=function(){return promise};return promise}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 const WRITE_TABLES=['products','categories','promos','offers','slides','ticker_messages','reviews','about_content'];
 const db={
   auth:supa.auth,
@@ -1278,7 +1279,7 @@ async function doLogin(){
   var {data,error}=await supa.rpc('staff_login',{p_login:login,p_password:pw});
   btn.textContent='Se connecter';btn.disabled=false;
   if(error||!data||!data.length){
-    errEl.textContent=(error&&error.message==='account_disabled')?'Ce compte a été suspendu.':'Identifiant ou mot de passe incorrect';
+    errEl.textContent=(error&&error.message==='account_disabled')?'Ce compte a été suspendu.':(error&&error.message==='too_many_attempts')?'Trop de tentatives. Réessayez dans 15 minutes.':'Identifiant ou mot de passe incorrect';
     errEl.classList.add('show');return;
   }
   var row=data[0];
@@ -1365,8 +1366,8 @@ async function loadProducts(){
     var imgUrl=imgs[0]?imgs[0].url:null;
     var badgeHtml=p.badge?'<span class="badge-pill badge-'+p.badge+'">'+(p.badge==='new'?'NOUVEAU':p.badge==='promo'?'PROMO':'⭐')+'</span>':'';
     var item=document.createElement('div');item.className='data-item';
-    item.innerHTML='<div class="data-item-img">'+(imgUrl?'<img src="'+imgUrl+'" alt="">':'<svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"/></svg>')+'</div>'
-      +'<div class="data-item-body"><div class="data-item-name">'+p.name+'</div><div class="data-item-sub">'+(p.categories?p.categories.name:'Sans catégorie')+' · Stock: '+(p.stock||0)+packSummary(p)+' · '+(p.active?'<span style="color:#16a34a">Actif</span>':'<span style="color:#ef4444">Inactif</span>')+'</div>'+badgeHtml+'</div>'
+    item.innerHTML='<div class="data-item-img">'+(imgUrl?'<img src="'+esc(imgUrl)+'" alt="">':'<svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"/></svg>')+'</div>'
+      +'<div class="data-item-body"><div class="data-item-name">'+esc(p.name)+'</div><div class="data-item-sub">'+(p.categories?esc(p.categories.name):'Sans catégorie')+' · Stock: '+(p.stock||0)+packSummary(p)+' · '+(p.active?'<span style="color:#16a34a">Actif</span>':'<span style="color:#ef4444">Inactif</span>')+'</div>'+badgeHtml+'</div>'
       +'<span class="data-item-price">'+formatPrice(p.price)+'</span>'
       +'<div class="data-item-actions"><button class="btn-edit" onclick="editProduct(\''+p.id+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button><button class="btn-del" onclick="deleteProduct(\''+p.id+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></div>';
     list.appendChild(item);
@@ -1414,7 +1415,7 @@ function renderTags(type){
   var wrap=document.getElementById(type+'-wrap');var input=document.getElementById(type+'-input');
   wrap.querySelectorAll('.tag-pill').forEach(function(t){t.remove()});
   var data=type==='sizes'?sizesData:[];
-  data.forEach(function(t,i){var pill=document.createElement('span');pill.className='tag-pill';pill.innerHTML=t+'<button onclick="removeTag('+i+',\''+type+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></svg></button>';wrap.insertBefore(pill,input);});
+  data.forEach(function(t,i){var pill=document.createElement('span');pill.className='tag-pill';pill.innerHTML=esc(t)+'<button onclick="removeTag('+i+',\''+type+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></svg></button>';wrap.insertBefore(pill,input);});
 }
 
 var colorsData=[];
@@ -1441,7 +1442,7 @@ async function loadCatSelect(){
   var {data}=await db.from('categories').select('id,name').order('name');
   var sel=document.getElementById('prod-category');
   sel.innerHTML='<option value="">Aucune catégorie</option>';
-  (data||[]).forEach(function(c){sel.innerHTML+='<option value="'+c.id+'">'+c.name+'</option>';});
+  (data||[]).forEach(function(c){sel.innerHTML+='<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>';});
 }
 
 /* ---- vente par lot ---- */
@@ -1550,7 +1551,7 @@ async function loadCategories(){
     else{iconHtml='<span style="font-size:1.2rem">📦</span>';}
     var item=document.createElement('div');item.className='data-item';
     item.innerHTML='<div class="data-item-img" style="background:'+(c.color||'#fff0f1')+'">'+iconHtml+'</div>'
-      +'<div class="data-item-body"><div class="data-item-name">'+c.name+'</div><div class="data-item-sub">'+(c.description||'Pas de description')+'</div></div>'
+      +'<div class="data-item-body"><div class="data-item-name">'+esc(c.name)+'</div><div class="data-item-sub">'+esc(c.description||'Pas de description')+'</div></div>'
       +'<div class="data-item-actions"><a class="btn-edit" href="/categorie?c='+encodeURIComponent(c.slug||catSlugify(c.name))+'" target="_blank" rel="noopener" title="Voir la page de la catégorie" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px">↗</a><button class="btn-edit" onclick="copyCatLink(\''+c.id+'\')" title="Copier le lien de la page" style="font-size:12px">Lien</button><button class="btn-edit" onclick="editCat(\''+c.id+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button><button class="btn-del" onclick="deleteCat(\''+c.id+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></div>';
     list.appendChild(item);
   });
@@ -1711,7 +1712,7 @@ async function loadOffers(){
   offersList.forEach(function(o){
     var card=document.createElement('div');card.className='offer-card';
     card.innerHTML=(o.image_url?'<img class="offer-img" src="'+o.image_url+'" alt="">':'<div class="offer-img-placeholder"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>')
-      +'<div class="offer-body"><div style="flex:1;min-width:0">'+(o.badge?'<div class="offer-badge">'+o.badge+'</div>':'')+'<div class="data-item-name">'+o.title+'</div>'+(o.description?'<div class="data-item-sub">'+o.description+'</div>':'')+'</div>'
+      +'<div class="offer-body"><div style="flex:1;min-width:0">'+(o.badge?'<div class="offer-badge">'+esc(o.badge)+'</div>':'')+'<div class="data-item-name">'+esc(o.title)+'</div>'+(o.description?'<div class="data-item-sub">'+esc(o.description)+'</div>':'')+'</div>'
       +'<div class="data-item-actions"><button class="btn-edit" onclick="editOffer(\''+o.id+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button><button class="btn-del" onclick="deleteOffer(\''+o.id+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></div></div>';
     el.appendChild(card);
   });
@@ -1848,7 +1849,7 @@ function renderTickerList(){
   tickerData.forEach(function(t){
     var item=document.createElement('div');item.className='ticker-item';
     item.innerHTML='<div class="ticker-item-drag"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></div>'
-      +'<div class="ticker-item-txt">'+t.message+'</div>'
+      +'<div class="ticker-item-txt">'+esc(t.message)+'</div>'
       +'<div class="data-item-actions"><label class="toggle" style="margin-right:6px"><input type="checkbox" '+(t.active?'checked':'')+' onchange="toggleTickerActive(\''+t.id+'\',this.checked)"><div class="toggle-track"></div></label>'
       +'<button class="btn-del" onclick="deleteTickerMsg(\''+t.id+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></div>';
     el.appendChild(item);
@@ -1934,8 +1935,8 @@ async function loadReviews(){
   reviewsData.forEach(function(r){
     var card=document.createElement('div');card.className='review-card';
     var stars='';for(var i=1;i<=5;i++){stars+='<svg viewBox="0 0 24 24" width="12" height="12" style="fill:'+(i<=r.stars?'#f59e0b':'var(--bdr2)')+'"><path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>';}
-    card.innerHTML='<div class="review-header"><div><div class="review-name">'+r.name+'</div>'+(r.location?'<div class="review-loc">📍 '+r.location+'</div>':'')+'</div><div style="display:flex;align-items:center;gap:8px"><div class="review-stars">'+stars+'</div><button class="btn-del" onclick="deleteReview(\''+r.id+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></div></div>'
-      +'<div class="review-text">'+r.text+'</div>';
+    card.innerHTML='<div class="review-header"><div><div class="review-name">'+esc(r.name)+'</div>'+(r.location?'<div class="review-loc">📍 '+esc(r.location)+'</div>':'')+'</div><div style="display:flex;align-items:center;gap:8px"><div class="review-stars">'+stars+'</div><button class="btn-del" onclick="deleteReview(\''+r.id+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></div></div>'
+      +'<div class="review-text">'+esc(r.text)+'</div>';
     el.appendChild(card);
   });
 }
@@ -1977,7 +1978,7 @@ async function loadEmployees(){
   var list=document.createElement('div');list.className='data-list';
   employeesList.forEach(function(e){
     var item=document.createElement('div');item.className='data-item';
-    item.innerHTML='<div class="data-item-body"><div class="data-item-name">'+e.display_name+'</div><div class="data-item-sub">ID: '+e.login+' · '+(e.active?'<span style="color:#16a34a">Actif</span>':'<span style="color:#ef4444">Suspendu</span>')+'</div></div>'
+    item.innerHTML='<div class="data-item-body"><div class="data-item-name">'+esc(e.display_name)+'</div><div class="data-item-sub">ID: '+esc(e.login)+' · '+(e.active?'<span style="color:#16a34a">Actif</span>':'<span style="color:#ef4444">Suspendu</span>')+'</div></div>'
       +'<div class="data-item-actions">'
       +'<label class="toggle" style="margin-right:6px"><input type="checkbox" '+(e.active?'checked':'')+' onchange="toggleEmployee(\''+e.id+'\',this.checked)"><div class="toggle-track"></div></label>'
       +'<button class="btn-edit" onclick="openResetModal(\''+e.id+'\')"><svg viewBox="0 0 24 24"><path stroke-linecap="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>'
@@ -2057,7 +2058,7 @@ async function loadTeamLogs(){
     groups[day].forEach(function(l){
       var time=new Date(l.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
       var item=document.createElement('div');item.className='data-item';
-      item.innerHTML='<div class="data-item-body"><div class="data-item-name">'+(l.staff_login||'—')+' — '+(ACTION_LABELS[l.action]||l.action)+'</div><div class="data-item-sub">'+(l.details||'')+'</div></div><span class="data-item-price" style="color:var(--t3);font-size:.7rem;font-weight:700">'+time+'</span>';
+      item.innerHTML='<div class="data-item-body"><div class="data-item-name">'+esc(l.staff_login||'—')+' — '+esc(ACTION_LABELS[l.action]||l.action)+'</div><div class="data-item-sub">'+esc(l.details||'')+'</div></div><span class="data-item-price" style="color:var(--t3);font-size:.7rem;font-weight:700">'+time+'</span>';
       list.appendChild(item);
     });
     el.appendChild(list);
