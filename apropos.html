@@ -515,6 +515,79 @@ main{width:100%;max-width:none!important;margin:0 auto!important}
   .hero-btn{padding-inline:16px}
 }
 
+
+/* WYK ABOUT — HERO v2 : composition éditoriale, desktop-first et mobile fluide */
+.about-hero{
+  isolation:isolate; position:relative; min-height: min(760px, calc(100svh - 68px));
+  display:grid; place-items:center; overflow:hidden; padding:clamp(48px,6vw,88px) clamp(20px,5vw,76px) 76px;
+  background:#101010;
+}
+.about-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 76% 48%,rgba(232,25,44,.22),transparent 38%),
+  radial-gradient(ellipse at 12% 95%,rgba(232,25,44,.12),transparent 34%),
+  linear-gradient(112deg,#101010 0%,#171313 55%,#100e0e 100%)}
+.hero-bg{background:transparent!important}
+.hero-fluid-canvas{opacity:.12!important;mix-blend-mode:screen;pointer-events:none}
+.hero-scrim{background:linear-gradient(90deg,rgba(12,12,12,.12),rgba(12,12,12,.05) 60%,rgba(12,12,12,.16))}
+.hero-glow{top:15%;left:76%;width:min(46vw,600px);height:min(46vw,600px);background:radial-gradient(circle,rgba(232,25,44,.19),transparent 68%)}
+.hero-content{
+  width:min(100%,1320px); padding:clamp(20px,3vw,42px) 0; margin:0 auto;
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);
+  grid-template-areas:"tag logo" "title logo" "desc logo" "cta logo";
+  align-items:center;justify-items:start;column-gap:clamp(34px,7vw,112px);row-gap:0;text-align:left;pointer-events:auto
+}
+.hero-logo-stage{grid-area:logo;width:min(100%,540px);margin:0;justify-self:end;align-self:center;aspect-ratio:1.22/1;display:grid;place-items:center;position:relative}
+.hero-logo-stage::before{content:"";position:absolute;inset:8%;border-radius:38px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025));box-shadow:0 35px 90px rgba(0,0,0,.35);transform:rotate(3deg)}
+.hero-logo-stage::after{content:"";position:absolute;inset:17% 12%;border-radius:30px;background:radial-gradient(ellipse,rgba(232,25,44,.24),transparent 68%);filter:blur(26px);z-index:0}
+.hero-logo-stage .logo-smoke-wrap{width:100%;height:100%;top:50%;z-index:1}
+.hero-logo-card{width:76%;aspect-ratio:1.75/1;height:auto;padding:clamp(22px,4vw,48px);border-radius:clamp(22px,3vw,34px);box-shadow:0 28px 70px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.65);animation:logoIn .85s cubic-bezier(.22,1,.36,1) both;}
+.hero-logo-card img{width:100%;height:100%;object-fit:contain}
+.hero-tagline-wrap{grid-area:tag;justify-content:flex-start;margin:0 0 22px;animation:fu .6s .1s ease both}
+.hero-tagline{font-size:.72rem;letter-spacing:.12em;padding:9px 15px;background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.14)}
+#edit-hero{grid-area:title;width:100%;max-width:680px}
+.hero-title{font-size:clamp(3rem,5.6vw,5.8rem);line-height:.99;letter-spacing:-.065em;margin:0 0 20px;max-width:720px}
+.hero-title br{display:block}
+.hero-desc{font-size:clamp(1rem,1.3vw,1.18rem);line-height:1.75;color:rgba(255,255,255,.66);max-width:570px;margin:0 0 30px}
+.hero-cta{grid-area:cta;justify-content:flex-start;gap:12px;margin:0}
+.hero-btn{height:52px;padding:0 24px;border-radius:13px;font-size:.9rem}
+.hero-btn.pri{box-shadow:0 10px 28px rgba(232,25,44,.28)}
+.hero-btn.sec{background:rgba(255,255,255,.055)}
+.hero-wave{position:absolute;bottom:0;left:0;width:100%;height:42px;z-index:4}
+@media(min-width:1500px){.about-hero{min-height: min(820px,calc(100svh - 68px))}.hero-content{max-width:1400px}.hero-logo-stage{width:570px}}
+@media(max-width:900px){
+ .about-hero{min-height:0;padding:54px 28px 68px}
+ .hero-content{width:min(100%,760px);grid-template-columns:minmax(0,1fr) minmax(220px,.72fr);column-gap:24px}
+ .hero-logo-stage{width:100%;max-width:340px}
+ .hero-logo-card{width:80%;padding:20px;border-radius:22px}
+ .hero-title{font-size:clamp(2.55rem,6.5vw,4.2rem)}
+ .hero-desc{font-size:.96rem}
+}
+@media(max-width:640px){
+ .about-hero{padding:34px 20px 54px;min-height:0}
+ .hero-content{width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 0 20px;gap:0}
+ .hero-logo-stage{order:0;width:min(76%,300px);max-width:300px;aspect-ratio:1.5/1;margin:0 auto 24px}
+ .hero-logo-stage::before{inset:7%;border-radius:25px}
+ .hero-logo-card{width:78%;padding:18px;border-radius:20px}
+ .hero-tagline-wrap{order:1;justify-content:center;margin:0 0 15px}
+ #edit-hero{order:2;max-width:100%}
+ .hero-title{font-size:clamp(2.25rem,9.4vw,3.35rem);line-height:1.02;letter-spacing:-.055em;margin:0 auto 14px}
+ .hero-title br{display:none}
+ .hero-desc{font-size:.92rem;line-height:1.65;max-width:390px;margin:0 auto 22px}
+ .hero-cta{order:3;width:100%;justify-content:center;gap:9px}
+ .hero-btn{height:48px;padding:0 18px;font-size:.84rem;border-radius:12px}
+ .hero-wave{height:30px}
+ .hero-glow{top:2%;left:50%;width:340px;height:340px;transform:translateX(-50%)}
+}
+@media(max-width:380px){
+ .about-hero{padding:26px 15px 48px}
+ .hero-logo-stage{width:min(82%,270px);margin-bottom:19px}
+ .hero-title{font-size:2.12rem}
+ .hero-desc{font-size:.86rem}
+ .hero-cta{flex-direction:column;align-items:stretch;max-width:290px;margin-inline:auto}
+ .hero-btn{width:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.hero-logo-card{animation:none}}
+
 </style>
 <style id="ssl-badge-css">
 /* Badge SSL — pastille minimaliste, adaptative, suit le thème clair/sombre */
