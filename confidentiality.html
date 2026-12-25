@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="light">
 <head><script>if(/\.html$/.test(location.pathname)){history.replaceState(null,'',location.pathname.replace(/index\.html$/,'').replace(/\.html$/,'')+location.search+location.hash)}</script>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
 <title>Politique de confidentialité — WYK HT</title>
 <meta property="og:image:alt" content="WYK | Votre confidentialité.">
 <meta name="twitter:description" content="Découvrez comment WYK collecte, protège et utilise vos données personnelles lors de vos achats.">
@@ -227,7 +227,23 @@ header{position:sticky;top:0;z-index:90;background:var(--glass);backdrop-filter:
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WYKHT"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>window.__wykBIP=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__wykBIP=e})</script><script src="/pwa-config.js" defer></script><script src="/pwa.js" defer></script>
-</head>
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="color-scheme" content="light dark">
+<style id="wyk-legal-responsive-v2">
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+img,svg,video,iframe{max-width:100%}
+@media(min-width:900px){
+ main,.legal,.policy,.content,.page-content,.terms,.privacy,.container,.wrap,.shell{
+  width:min(1120px,calc(100% - 80px))!important;max-width:1120px!important;margin-left:auto!important;margin-right:auto!important
+ }
+}
+@media(min-width:1400px){
+ main,.legal,.policy,.content,.page-content,.terms,.privacy,.container,.wrap,.shell{
+  width:min(1200px,calc(100% - 120px))!important;max-width:1200px!important
+ }
+}
+@media(max-width:700px){main,.legal,.policy,.content,.page-content,.terms,.privacy,.container,.wrap,.shell{max-width:100%;min-width:0}}
+</style>
+<style id="wyk-legal-layout-v3">@media(min-width:900px){.p-wrap,.p-container,.p-content,.p-article,.terms-wrap,.terms-content,.policy-wrap,.policy-content{width:min(1120px,calc(100% - 80px))!important;max-width:1120px!important;margin-left:auto!important;margin-right:auto!important}}@media(max-width:700px){.p-wrap,.p-container,.p-content,.p-article,.terms-wrap,.terms-content,.policy-wrap,.policy-content{width:100%!important;max-width:100%!important;padding-left:clamp(14px,4vw,22px)!important;padding-right:clamp(14px,4vw,22px)!important}}</style></head>
 <body class="no-js">
 <!--PGSK--><style>#pgsk{position:fixed;inset:0;z-index:2147483000;background:#f4f3ef;transition:opacity .5s ease,visibility .5s;overflow:hidden}#pgsk.dk{background:#0d0d0c}#pgsk.off{opacity:0;visibility:hidden;pointer-events:none}
 #pgsk .pk-b{position:relative;overflow:hidden;display:block;border-radius:14px;background:rgba(120,120,120,.14)}#pgsk .pk-b:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:pkshim 1.5s infinite}#pgsk.dk .pk-b:after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent)}@keyframes pkshim{to{transform:translateX(100%)}}
@@ -265,7 +281,7 @@ header{position:sticky;top:0;z-index:90;background:var(--glass);backdrop-filter:
     <span class="p-readtime"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 3"/></svg><span id="readTime">2 min de lecture</span></span>
   </div>
 
-  <p class="p-intro">Chez <strong>WYK</strong> (Carrefour, Haïti), nous accordons une grande importance à la protection de vos données personnelles. Cette page explique quelles informations nous collectons, pourquoi, avec qui elles sont partagées, combien de temps nous les gardons, et quels sont vos droits.</p>
+  <p class="p-intro">Chez <strong>WYK</strong> (Haïti), nous accordons une grande importance à la protection de vos données personnelles. Cette page explique quelles informations nous collectons, pourquoi, avec qui elles sont partagées, combien de temps nous les gardons, et quels sont vos droits.</p>
 
   <!-- TABLE DES MATIÈRES -->
   <div class="toc-wrap" id="tocWrap">
@@ -286,7 +302,7 @@ header{position:sticky;top:0;z-index:90;background:var(--glass);backdrop-filter:
     <h2><span class="p-sec-num">1</span>Qui est responsable de vos données</h2>
     <div class="p-org">
       <div class="p-org-row"><span class="p-org-lbl">Nom commercial</span><span class="p-org-val">WYK</span></div>
-      <div class="p-org-row"><span class="p-org-lbl">Localisation</span><span class="p-org-val">Carrefour, Haïti</span></div>
+      <div class="p-org-row"><span class="p-org-lbl">Localisation</span><span class="p-org-val">Haïti</span></div>
       <div class="p-org-row"><span class="p-org-lbl">Contact</span><span class="p-org-val">+509 40 30 09 66 (WhatsApp) · <a href="mailto:contact@wykht.com">contact@wykht.com</a></span></div>
       <div class="p-org-row"><span class="p-org-lbl">Rôle</span><span class="p-org-val">Responsable du traitement</span></div>
     </div>
