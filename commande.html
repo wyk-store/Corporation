@@ -341,7 +341,7 @@ html,body{overflow-x:clip;width:100%}
         <div id="b-liv">
           <div class="fg"><label>Zone de livraison <span class="req">*</span></label><div class="zones" id="zones"><div class="skel" style="height:56px"></div></div></div>
           <div class="fg"><label>Adresse (quartier, rue, numéro) <span class="req">*</span></label>
-            <div class="inp"><svg class="i"><use href="#i-pin"/></svg><input id="addr" placeholder="Ex : Carrefour, rue Chavannes #12" autocomplete="street-address"></div></div>
+            <div class="inp"><svg class="i"><use href="#i-pin"/></svg><input id="addr" placeholder="Ex : quartier, rue, numéro de maison" autocomplete="street-address"></div></div>
           <div class="fg"><label>Point de repère <em>très utile pour le livreur</em></label>
             <div class="inp"><svg class="i"><use href="#i-target"/></svg><input id="landmark" placeholder="Ex : près de l'église, en face de la pharmacie, portail bleu"></div></div>
           <div class="fg geo">
@@ -404,8 +404,8 @@ html,body{overflow-x:clip;width:100%}
         <div class="sl"><span id="sl-d">Livraison</span><b id="fee">—</b></div>
         <div class="sl tot"><span>Total à payer</span><b id="total">0 HTG</b></div>
         <button class="btn" id="go" style="margin-top:16px"><svg class="i" id="go-i"><use href="#i-wa"/></svg><span id="go-t">Commander sur WhatsApp</span></button>
-        <button class="btn wa" id="go-wa" style="display:none"><svg class="i"><use href="#i-wa"/></svg>Plutôt sur WhatsApp</button>
-        <button class="btn ghost" id="go-site" style="display:none"><svg class="i"><use href="#i-shield"/></svg><span>Envoyer mon panier sur le site</span></button>
+        <button class="btn wa" id="go-wa" hidden style="display:none!important"><svg class="i"><use href="#i-wa"/></svg>Plutôt sur WhatsApp</button>
+        <button class="btn ghost" id="go-site" hidden style="display:none!important"><svg class="i"><use href="#i-shield"/></svg><span>Envoyer mon panier sur le site</span></button>
         <div class="trust">
           <div><svg class="i"><use href="#i-shield"/></svg>Paiement vérifié manuellement par notre équipe</div>
           <div><svg class="i"><use href="#i-truck"/></svg>Suivi de livraison dans votre compte</div>
@@ -542,7 +542,7 @@ function renderSummary(){
   var gw=pm&&gwUse();var txt=!pm?'Commander sur WhatsApp':login?(gw?'Se connecter pour payer':'Se connecter pour envoyer la preuve'):gw?'Payer avec '+PM[S.method].n:'Envoyer ma commande et ma preuve';
   $('go-t').textContent=txt;$('m-go-t').textContent=login?'Se connecter':gw?'Payer':pm?'Envoyer':'Commander';
   $('go-i').firstElementChild.setAttribute('href',pm&&!login?'#i-shield':login?'#i-lock':'#i-wa');
-  $('go-wa').style.display=pm?'':'none';$('go-site').style.display=(S.user&&!pm)?'':'none';
+  $('go-wa').style.display='none';$('go-site').style.display='none';
   $('s3').className='st'+(S.method?' ok':'');
   var okD=deliveryOk(true);$('s2').className='st'+(okD?' ok':' on');if(!okD&&!S.method)$('s3').className='st';
   var disabled=!A.length;$('go').disabled=disabled;$('m-go').disabled=disabled;
