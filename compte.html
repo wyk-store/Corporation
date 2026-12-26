@@ -3306,3 +3306,126 @@ body{margin:0!important;padding-left:0;padding-right:0}
 
 </body>
   </html>
+
+<style id="wyk-desktop-polish-v2">
+/* WYK — finition desktop premium, fluide et adaptative */
+@media (min-width:861px){
+  :root{--desk-line:color-mix(in srgb,var(--bdr) 78%,transparent)}
+  html{scroll-padding-top:34px}
+  body:has(#viewDashboard.active){
+    background:
+      radial-gradient(900px 520px at 8% 0%,rgba(232,25,44,.055),transparent 62%),
+      radial-gradient(760px 520px at 100% 18%,rgba(120,90,90,.045),transparent 65%),
+      var(--bg)!important;
+  }
+  #viewDashboard.active{
+    width:min(1540px,100%)!important;max-width:1540px!important;
+    grid-template-columns:minmax(258px,300px) minmax(0,1fr)!important;
+    gap:clamp(26px,3vw,48px)!important;
+    padding:clamp(30px,3vw,48px) clamp(28px,4vw,64px) 84px!important;
+    align-items:start!important;
+  }
+  #viewDashboard .acc-side{position:sticky!important;top:26px!important;display:block!important;min-width:0}
+  #viewDashboard .acc-main{display:grid!important;grid-template-columns:minmax(0,1fr);gap:22px;min-width:0;width:100%}
+  #viewDashboard .acc-main>*{min-width:0}
+
+  /* Profil latéral */
+  #viewDashboard .acc-side .pf{
+    margin:0 0 18px!important;border-radius:26px!important;overflow:hidden;
+    background:var(--surface)!important;border:1px solid var(--desk-line)!important;
+    box-shadow:0 18px 48px rgba(20,15,15,.075),0 2px 8px rgba(20,15,15,.035)!important;
+  }
+  #viewDashboard .acc-side .pf:before{display:block!important;height:112px!important;background:linear-gradient(125deg,rgba(232,25,44,.16),rgba(232,25,44,.025) 75%)!important}
+  #viewDashboard .acc-side .pf-top{flex-direction:row!important;text-align:left!important;align-items:center!important;gap:15px!important;padding:26px 22px 18px!important}
+  #viewDashboard .acc-side .pf .profile-info{align-items:flex-start!important;min-width:0;flex:1}
+  #viewDashboard .acc-side .pf .profile-avatar{width:64px!important;height:64px!important;flex:none;border:3px solid var(--surface)!important;box-shadow:0 0 0 1px rgba(232,25,44,.2),0 10px 24px rgba(232,25,44,.18)!important}
+  #viewDashboard .acc-side .pf .profile-name{justify-content:flex-start!important;max-width:100%;font-size:1.05rem!important;line-height:1.2;overflow-wrap:anywhere}
+  #viewDashboard .acc-side .pf .profile-email-sm{font-size:.74rem!important;max-width:100%;overflow-wrap:anywhere}
+  #viewDashboard .acc-side .pf .pf-chips{gap:6px!important}
+  #viewDashboard .acc-side .pf .edit-profile-btn{width:36px!important;height:36px!important;align-self:flex-start!important;background:var(--s2)!important;border-color:var(--desk-line)!important}
+  #viewDashboard .acc-side .pf-stats{margin:0 16px!important;border:1px solid var(--desk-line)!important;border-radius:17px!important;overflow:hidden}
+  #viewDashboard .acc-side .pf-stats button{padding:13px 5px 12px!important}
+  #viewDashboard .acc-side .pf-stats b{font-size:1.12rem!important}
+  #viewDashboard .acc-side .pf-stats span{font-size:.65rem!important}
+  #viewDashboard .acc-side .pf-since{margin-top:14px;padding:12px 16px 16px!important;text-align:center!important;font-size:.68rem!important}
+
+  /* Navigation latérale */
+  #viewDashboard .acc-side .atabs{
+    display:flex!important;flex-direction:column!important;gap:5px!important;
+    padding:10px!important;border-radius:23px!important;
+    background:var(--surface)!important;border:1px solid var(--desk-line)!important;
+    box-shadow:0 12px 34px rgba(20,15,15,.045)!important;
+  }
+  #viewDashboard .acc-side .atabs button{
+    min-height:48px!important;padding:0 15px!important;border:1px solid transparent!important;
+    border-radius:14px!important;display:flex!important;align-items:center!important;gap:12px!important;
+    font-size:.88rem!important;font-weight:650!important;color:var(--t2)!important;
+    transition:background .2s,border-color .2s,color .2s,transform .2s!important;
+  }
+  #viewDashboard .acc-side .atabs button:hover{background:var(--s2)!important;transform:translateX(2px)}
+  #viewDashboard .acc-side .atabs button[aria-selected=true]{
+    color:var(--red)!important;background:linear-gradient(105deg,rgba(232,25,44,.11),rgba(232,25,44,.045))!important;
+    border-color:rgba(232,25,44,.13)!important;box-shadow:inset 3px 0 0 var(--red)!important;
+  }
+  #viewDashboard .acc-side .atabs button em{margin-left:auto!important}
+
+  /* Bandeau admin + raccourcis */
+  #viewDashboard .acc-main .admin-banner{margin:0!important;border-radius:20px!important;padding:17px 19px!important;min-height:76px}
+  #viewDashboard .acc-main .tiles{padding:0!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}
+  #viewDashboard .acc-main .tile{
+    min-width:0;min-height:116px;padding:17px 8px 14px!important;gap:10px!important;
+    border-radius:20px!important;background:var(--surface)!important;
+    border:1px solid var(--desk-line)!important;box-shadow:0 5px 18px rgba(20,15,15,.035)!important;
+    font-size:.76rem!important;white-space:nowrap;
+  }
+  #viewDashboard .acc-main .tile:hover{transform:translateY(-4px)!important;box-shadow:0 14px 28px rgba(20,15,15,.085)!important;border-color:rgba(232,25,44,.18)!important}
+  #viewDashboard .acc-main .tile i{width:43px!important;height:43px!important;border-radius:15px!important}
+  #viewDashboard .acc-main .tile i svg{width:21px!important;height:21px!important}
+
+  /* Contenu : respiration, hiérarchie et cartes */
+  #viewDashboard .acc-main .sec-lbl{padding:8px 2px 12px!important;margin:0!important;font-size:.78rem!important;letter-spacing:.075em!important;color:var(--t3)!important}
+  #viewDashboard .acc-main .pv{padding:0!important;gap:14px!important}
+  #viewDashboard .acc-main .pv-box,
+  #viewDashboard .acc-main .fold,
+  #viewDashboard .acc-main .sup-how,
+  #viewDashboard .acc-main .chat,
+  #viewDashboard .acc-main .faq,
+  #viewDashboard .acc-main .menu-list,
+  #viewDashboard .acc-main .ph-banner{
+    border-radius:20px!important;border:1px solid var(--desk-line)!important;
+    box-shadow:0 6px 22px rgba(20,15,15,.035)!important;
+  }
+  #viewDashboard .acc-main .ord-list{gap:14px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #viewDashboard .acc-main .mini-list{gap:12px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #viewDashboard .acc-main #ordersSection,
+  #viewDashboard .acc-main #favSection,
+  #viewDashboard .acc-main #cartSection,
+  #viewDashboard .acc-main #addrSection,
+  #viewDashboard .acc-main #supportSection,
+  #viewDashboard .acc-main #settingsSection{scroll-margin-top:28px;min-width:0}
+  #viewDashboard .acc-main .logout-area{padding-left:0!important;padding-right:0!important}
+  #viewDashboard .acc-main .account-foot{text-align:left!important;padding:18px 2px 0!important;border-top:1px solid var(--desk-line);margin-top:8px}
+}
+
+/* Grands écrans : largeur de lecture confortable, sans étirer les cartes */
+@media(min-width:1440px){
+ #viewDashboard.active{grid-template-columns:310px minmax(0,1fr)!important;gap:48px!important;padding-inline:clamp(56px,5vw,84px)!important}
+ #viewDashboard .acc-main .tiles{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #viewDashboard .acc-main .ord-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important}
+}
+/* Laptop compact : on protège la largeur utile du contenu */
+@media(min-width:861px) and (max-width:1120px){
+ #viewDashboard.active{grid-template-columns:232px minmax(0,1fr)!important;gap:20px!important;padding:24px 20px 64px!important}
+ #viewDashboard .acc-main .tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #viewDashboard .acc-main .tile{min-height:98px!important}
+ #viewDashboard .acc-main .ord-list,#viewDashboard .acc-main .mini-list{grid-template-columns:minmax(0,1fr)!important}
+}
+/* Écrans tactiles et tablettes : navigation horizontale conservée */
+@media(min-width:640px) and (max-width:860px){
+ #viewDashboard.active{width:min(820px,100%)!important;padding:22px clamp(18px,3vw,30px) 64px!important}
+ #viewDashboard .acc-main .tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #viewDashboard .acc-main .ord-list,#viewDashboard .acc-main .mini-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(hover:none){#viewDashboard .acc-main .tile:hover,#viewDashboard .acc-side .atabs button:hover{transform:none!important}}
+@media(prefers-reduced-motion:reduce){#viewDashboard *{scroll-behavior:auto!important}}
+</style>
