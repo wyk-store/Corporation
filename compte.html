@@ -3224,5 +3224,85 @@ addEventListener('touchend',rel);addEventListener('touchcancel',rel)})();
 @keyframes wlspin{to{transform:rotate(360deg)}}
 @media(min-width:900px){.wl-pro .wl-ring{width:128px;height:128px}.wl-pro .wl-logo{top:44px;height:40px}}
 </style>
+
+<style id="wyk-responsive-final">
+/* WYK ACCOUNT — responsive desktop/tablet refinement */
+html,body{width:100%;max-width:none!important;min-width:320px}
+body{margin:0!important;padding-left:0;padding-right:0}
+#viewAuth,#viewDashboard{width:100%;min-width:0}
+#viewAuth{margin-inline:auto}
+#viewDashboard{min-width:0}
+#viewDashboard .acc-side,#viewDashboard .acc-main{min-width:0}
+#viewDashboard .acc-main>*{min-width:0;max-width:100%}
+#viewDashboard .pf,#viewDashboard .admin-banner{max-width:100%}
+#viewDashboard .atabs{max-width:100%}
+#viewDashboard .ord-list,#viewDashboard .mini-list,#viewDashboard .pv{min-width:0}
+
+/* Auth: large centered split layout instead of a narrow mobile canvas */
+@media(min-width:861px){
+ body:has(#viewAuth.active){max-width:none!important;width:100%!important;padding-bottom:36px}
+ #viewAuth .au-wrap{width:100%;max-width:1440px;min-height:calc(100svh - 72px);margin:0 auto;padding:clamp(34px,5vw,76px) clamp(28px,6vw,96px);justify-content:center}
+ #viewAuth .au{width:min(1120px,100%);height:min(720px,calc(100svh - 130px));min-height:590px;border-radius:34px;display:block}
+ #viewAuth .au-f{padding:clamp(30px,4vw,58px);overflow-y:auto}
+ #viewAuth .au-in-box{max-width:390px}
+ #viewAuth .au-show,#viewAuth .au-sw{max-width:none}
+ #viewAuth .au-pt h3{font-size:clamp(30px,3vw,42px)}
+ #viewAuth .au-pan-in{max-width:440px}
+}
+@media(min-width:1200px){
+ #viewAuth .au{width:min(1160px,100%);height:700px}
+ #viewAuth .au-f{padding-inline:64px}
+}
+
+/* Dashboard desktop: genuine full-width workspace */
+@media(min-width:861px){
+ body:has(#viewDashboard.active){max-width:none!important;width:100%!important;padding-bottom:40px}
+ #viewDashboard.active{width:min(1480px,100%);max-width:1480px!important;margin:0 auto!important;padding:30px clamp(24px,3.2vw,54px) 72px!important;grid-template-columns:minmax(250px,310px) minmax(0,1fr)!important;gap:clamp(22px,2.6vw,38px)!important;align-items:start}
+ #viewDashboard .acc-side{position:sticky;top:24px;min-width:0}
+ #viewDashboard .acc-main{min-width:0;width:100%;display:block!important}
+ #viewDashboard .acc-side .pf{margin:0 0 18px!important;width:100%}
+ #viewDashboard .acc-side .atabs{width:100%;max-width:none!important;margin:0!important;position:static!important;display:flex;flex-direction:column;align-items:stretch;gap:5px!important;padding:9px!important;overflow:visible;border-radius:22px}
+ #viewDashboard .acc-side .atabs button{width:100%;min-height:48px;height:auto;justify-content:flex-start;text-align:left;padding:11px 15px!important;border-radius:14px!important;white-space:normal;font-size:.9rem!important}
+ #viewDashboard .acc-main .sec-lbl{font-size:clamp(19px,1.7vw,23px)!important}
+ #viewDashboard .acc-main .pv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0 0 20px}
+ #viewDashboard .acc-main .ord-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+ #viewDashboard .acc-main .mini-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ #viewDashboard .acc-main .fold,#viewDashboard .acc-main .menu-list,#viewDashboard .acc-main .ph-banner,#viewDashboard .acc-main .ap-hero{width:100%;max-width:none;margin-left:0;margin-right:0}
+ #viewDashboard .acc-main .logout-area{max-width:360px}
+ #viewDashboard .acc-main .account-foot{text-align:left}
+}
+@media(min-width:1300px){
+ #viewDashboard.active{grid-template-columns:320px minmax(0,1fr)!important;gap:42px!important}
+ #viewDashboard .acc-main .ord-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:861px) and (max-width:1080px){
+ #viewDashboard.active{grid-template-columns:250px minmax(0,1fr)!important;padding-inline:22px!important;gap:22px!important}
+ #viewDashboard .acc-main .ord-list,#viewDashboard .acc-main .mini-list{grid-template-columns:1fr}
+}
+
+/* Tablet: centered, fluid, never squeezed into a phone-width layout */
+@media(min-width:640px) and (max-width:860px){
+ body:has(#viewDashboard.active),body:has(#viewAuth.active){width:100%!important;max-width:none!important}
+ #viewDashboard.active{width:min(760px,100%);margin:0 auto!important;padding:22px clamp(18px,4vw,30px) 64px!important}
+ #viewDashboard .acc-side,#viewDashboard .acc-main{display:block;min-width:0}
+ #viewDashboard .acc-side .pf{margin:0 0 14px}
+ #viewDashboard .acc-side .atabs{display:flex;flex-direction:row;max-width:100%;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+ #viewDashboard .acc-side .atabs::-webkit-scrollbar{display:none}
+ #viewDashboard .acc-main .ord-list,#viewDashboard .acc-main .mini-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #viewAuth .au-wrap{padding:22px 18px;min-height:calc(100svh - 80px)}
+ #viewAuth .au{width:min(680px,100%)}
+}
+
+/* Small screens retain the compact mobile experience */
+@media(max-width:639px){
+ body{width:100%;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ #viewDashboard.active{width:100%;padding-bottom:24px!important}
+ #viewDashboard .acc-side,#viewDashboard .acc-main{min-width:0}
+ #viewDashboard .acc-main .ord-list,#viewDashboard .acc-main .mini-list{grid-template-columns:minmax(0,1fr)}
+ #viewAuth .au-wrap{width:100%;padding-left:12px;padding-right:12px}
+}
+@media(prefers-reduced-motion:reduce){#viewAuth .au-f{transition:none!important}}
+</style>
+
 </body>
   </html>
