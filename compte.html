@@ -1061,6 +1061,26 @@ html{width:100%;overflow-x:clip}body{width:100%;max-width:none!important;min-wid
 @media(max-width:640px){#viewAuth{padding:16px 12px 28px!important;min-height:calc(100vh - 58px)}#viewAuth .au{min-height:0;border-radius:22px}#viewAuth .au-f{padding:24px 18px}#viewDashboard{width:100%;display:flex;flex-direction:column;gap:12px;padding:12px 12px 76px!important}#viewDashboard>*{width:100%!important;max-width:none!important;margin:0!important}#viewDashboard>.pf{border-radius:24px}#viewDashboard>.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#viewDashboard .atabs{margin-top:10px}#viewDashboard .account-foot{padding-bottom:10px}}
 @media(max-width:380px){#viewAuth .au-f{padding:20px 14px}#viewDashboard{padding-inline:9px!important}}
 </style>
+
+<style id="wyk-desktop-skeleton-fix">
+/* Skeleton Mon compte : le chargement doit reprendre la vraie largeur desktop */
+.loading-screen{overflow:auto!important;align-items:stretch!important}
+.loading-screen .skl-header{padding-inline:max(24px,calc((100vw - 1240px)/2))!important}
+.loading-screen .skl-body{width:min(100% - 48px,1180px)!important;max-width:1180px!important;margin:0 auto!important;padding:26px 0 42px!important;overflow:visible!important}
+.loading-screen .skl-hero-card{max-width:none!important;margin-bottom:22px!important;border-radius:24px!important}
+.loading-screen .skl-hero-top{min-height:132px!important;padding:22px 28px!important}
+.loading-screen .skl-hero-stats{padding:20px 28px!important}
+.loading-screen .skl-row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;margin:0 0 24px!important}
+.loading-screen .skl-card{height:126px!important;margin:0!important}
+.loading-screen .skl-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+.loading-screen .skl-list-item{min-width:0}
+.loading-screen .skl-sec-lbl{max-width:240px}
+.loading-screen .skl-dots{flex-shrink:0}
+@media(max-width:900px){.loading-screen .skl-body{width:min(100% - 36px,760px)!important;padding:18px 0 30px!important}.loading-screen .skl-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.loading-screen .skl-card{height:104px!important}.loading-screen .skl-list{grid-template-columns:1fr!important}}
+@media(max-width:600px){.loading-screen .skl-body{width:100%!important;padding:14px!important}.loading-screen .skl-hero-top{min-height:104px!important;padding:0 16px!important}.loading-screen .skl-hero-stats{padding:14px!important}.loading-screen .skl-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:18px!important}.loading-screen .skl-card{height:96px!important}.loading-screen .skl-list{grid-template-columns:1fr!important}}
+button[onclick*="loginGoogle"]:disabled{cursor:wait}
+</style>
+
 </head>
 <body>
 
@@ -2395,7 +2415,22 @@ document.getElementById('recoveryModal').addEventListener('click',function(e){if
 /* ══════════════════════════════════
    AUTH
 ══════════════════════════════════ */
-async function loginGoogle(){var {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SITE_URL+'/compte.html'}});if(error)showToast('Erreur Google : '+error.message)}
+async function loginGoogle(){
+  var buttons=Array.from(document.querySelectorAll('button[onclick*="loginGoogle"]'));
+  buttons.forEach(function(b){b.disabled=true;b.dataset.oldText=b.textContent.trim();b.style.opacity='.7';});
+  try{
+    if(typeof sb==='undefined'||!sb.auth)throw new Error('Le service de connexion n’est pas encore disponible. Actualisez la page.');
+    var redirectTo=window.location.origin+window.location.pathname;
+    var result=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirectTo,queryParams:{prompt:'select_account'}}});
+    if(result&&result.error)throw result.error;
+    if(result&&result.data&&result.data.url){window.location.assign(result.data.url);return;}
+  }catch(error){
+    console.error('WYK Google OAuth:',error);
+    showToast('Connexion Google : '+(error&&error.message?error.message:'impossible de démarrer. Réessayez.'));
+  }finally{
+    buttons.forEach(function(b){b.disabled=false;b.style.opacity='';});
+  }
+}
 
 async function doLogin(){
   var email=document.getElementById('loginEmail').value.trim(),pw=document.getElementById('loginPw').value;
