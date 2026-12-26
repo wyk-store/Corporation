@@ -2379,18 +2379,18 @@ async function doLogin(){
   document.getElementById('btnLogin').classList.remove('loading');
   if(error){window._wykWelcoming=false;document.getElementById('loginErr').classList.add('show');return}
   _currentUser=data.user;
-  wykWelcome(wykFirstName(data.user),function(){showDashboard(data.user)},{label:'Bon retour',sub:'Content de vous revoir',ms:2300});
+  wykWelcome(wykFirstName(data.user),function(){showDashboard(data.user)},{label:'Bon retour',sub:'Content de vous revoir sur WYK',ms:3200,pro:true});
 }
 
 window._wykWelcoming=false;
 function wykFirstName(u){var n='';try{n=(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||(JSON.parse(localStorage.getItem('wyk-profile')||'{}').name)||''}catch(e){}n=String(n||(u.email||'').split('@')[0]).trim();return n.split(/\s+/)[0]||'vous'}
 function wykWelcome(name,done,opt){opt=opt||{};
-  var d=document.createElement('div');d.className='wl';d.setAttribute('role','status');
+  var d=document.createElement('div');d.className='wl'+(opt.pro?' wl-pro':'');d.setAttribute('role','status');
   var t=document.createElement('h2');t.textContent=name;
-  d.innerHTML='<svg class="wl-ring" viewBox="0 0 104 104"><circle cx="52" cy="52" r="46"/><path d="M33 54l13 13 25-28"/></svg><small>'+(opt.label||'Bienvenue')+'</small><p>'+(opt.sub||'Votre compte WYKHT est prêt')+'</p><div class="wl-bar"><i style="animation-duration:'+((opt.ms||3000)-200)+'ms"></i></div>';
+  d.innerHTML='<svg class="wl-ring" viewBox="0 0 104 104"><circle cx="52" cy="52" r="46"/><path d="M33 54l13 13 25-28"/></svg>'+(opt.pro?'<img class="wl-logo" src="/assets/brand/wyk-logo-secondaire-dark-transparent.png" alt="WYK" onerror="this.style.display=\'none\'">':'')+'<small>'+(opt.label||'Bienvenue')+'</small><p>'+(opt.sub||'Votre compte WYKHT est prêt')+'</p><div class="wl-bar"><i style="animation-duration:'+((opt.ms||3000)-200)+'ms"></i></div>';
   d.insertBefore(t,d.querySelector('p'));
   document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('on')});
-  setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove();window._wykWelcoming=false;done()},350)},opt.ms||3000)}
+  setTimeout(function(){d.classList.add('out');d.classList.remove('on');setTimeout(function(){d.remove();window._wykWelcoming=false;done()},350)},opt.ms||3000)}
 async function doRegister(){
   var email=document.getElementById('regEmail').value.trim(),pw=document.getElementById('regPw').value,name=document.getElementById('regName').value.trim();
   var phone=(document.getElementById('regPhone').value||'').replace(/\D/g,''),cc=(document.getElementById('regCc').value||'+509').replace(/[^\d+]/g,'');if(cc.charAt(0)!=='+')cc='+'+cc.replace(/\+/g,'');if(cc.length<2)cc='+509';
@@ -2478,7 +2478,7 @@ async function showDashboard(user){
   var fx=false;try{fx=sessionStorage.getItem('wyk_login_fx')==='1';if(fx){sessionStorage.removeItem('wyk_login_fx');window._wykWelcoming=true}}catch(e){}
   try{
     var {data:{session}}=await sb.auth.getSession();
-    if(fx){if(session&&session.user){_currentUser=session.user;hideLoader();wykWelcome(wykFirstName(session.user),function(){showDashboard(session.user)},{label:'Bon retour',sub:'Content de vous revoir',ms:2300})}else{window._wykWelcoming=false}}
+    if(fx){if(session&&session.user){_currentUser=session.user;hideLoader();wykWelcome(wykFirstName(session.user),function(){showDashboard(session.user)},{label:'Bon retour',sub:'Content de vous revoir sur WYK',ms:3200,pro:true})}else{window._wykWelcoming=false}}
     else if(session&&session.user)await showDashboard(session.user);
   }catch(e){
     console.error('Init WYK compte :',e);
@@ -3129,7 +3129,7 @@ addEventListener('touchend',rel);addEventListener('touchcancel',rel)})();
 /* ===== Mon compte : mise en page PC / tablette (v15) ===== */
 .acc-side,.acc-main{display:contents}
 @media(min-width:640px){body:has(#viewDashboard.active){max-width:none!important}}
-@media(min-width:1000px){
+@media(min-width:820px){
   #viewDashboard.active{display:grid!important;grid-template-columns:320px minmax(0,1fr);column-gap:30px;align-items:start;max-width:1240px!important;margin:0 auto!important;padding:22px 32px 56px!important}
   #viewDashboard .acc-side{display:block;position:sticky;top:112px;align-self:start}
   #viewDashboard .acc-main{display:block;min-width:0}
@@ -3147,15 +3147,15 @@ addEventListener('touchend',rel);addEventListener('touchcancel',rel)})();
   #viewDashboard .acc-main .logout-area{padding-left:0;padding-right:0}
   #viewDashboard .acc-main>.account-foot{text-align:left;padding-left:0}
 }
-@media(min-width:1000px) and (max-width:1180px){#viewDashboard.active{grid-template-columns:280px minmax(0,1fr);column-gap:22px;padding:20px 22px 48px!important}#viewDashboard .acc-main .ord-list{grid-template-columns:1fr}}
-@media(min-width:700px) and (max-width:999px){#viewDashboard.active{max-width:760px!important}}
+@media(min-width:820px) and (max-width:1180px){#viewDashboard.active{grid-template-columns:280px minmax(0,1fr);column-gap:22px;padding:20px 22px 48px!important}#viewDashboard .acc-main .ord-list{grid-template-columns:1fr}}
+@media(min-width:640px) and (max-width:819px){#viewDashboard.active{max-width:760px!important}}
 </style>
 <style id="acc-v15">
 /* ── Mon compte v15 : chargement, connexion, tablettes ── */
 .sk-ord{height:92px;border-radius:20px;margin-bottom:12px}
 .wl{z-index:2000}
 @media(min-width:900px){.loading-screen{top:104px}.skl-header{display:none}.loading-screen::before{top:-40px}}
-@media(min-width:1000px){
+@media(min-width:820px){
 .skl-body{max-width:1240px;width:100%;padding:18px 24px 24px;display:grid;grid-template-columns:320px minmax(0,1fr);grid-auto-rows:min-content;gap:18px 28px;align-content:start}
 .skl-hero-card{grid-column:1;grid-row:1/span 6;align-self:start}
 .skl-body>.skl-sec-lbl,.skl-body>.skl-row,.skl-body>.skl-list{grid-column:2}
@@ -3164,15 +3164,15 @@ addEventListener('touchend',rel);addEventListener('touchcancel',rel)})();
 .skl-list{display:grid!important;grid-template-columns:1fr 1fr;gap:14px}
 .skl-dots{display:none}
 }
-@media(min-width:640px) and (max-width:999px){
+@media(min-width:640px) and (max-width:860px){
 .au-sw{display:none!important}
 .au-wrap{max-width:660px;margin:0 auto}
 }
-@media(min-width:640px) and (max-width:999px){.skl-body{max-width:640px}}
+@media(min-width:640px) and (max-width:860px){.skl-body{max-width:640px}}
 </style>
 <style id="acc-v16">
 /* ── Mon compte v16 : finitions ordinateur (≥1000px) ── */
-@media(min-width:1000px){
+@media(min-width:820px){
 #viewDashboard.active{max-width:1280px!important;grid-template-columns:304px minmax(0,1fr)!important;gap:30px!important;padding:22px 32px 70px!important;align-items:start}
 .acc-main{min-width:0;display:block!important}
 .acc-main>[data-tab],.acc-main>section,.acc-main>.sec-lbl{margin:0 0 28px!important}
@@ -3202,8 +3202,27 @@ addEventListener('touchend',rel);addEventListener('touchcancel',rel)})();
 #acTabs button:nth-child(7){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2' width='10' height='20' rx='2.5'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E")}
 #acTabs button em{margin-left:auto}
 }
-@media(min-width:1000px) and (max-width:1180px){#viewDashboard.active{grid-template-columns:270px minmax(0,1fr)!important;gap:22px!important;padding-left:20px!important;padding-right:20px!important}}
+@media(min-width:820px) and (max-width:1180px){#viewDashboard.active{grid-template-columns:270px minmax(0,1fr)!important;gap:22px!important;padding-left:20px!important;padding-right:20px!important}}
 @media(min-width:1500px){#viewDashboard.active{max-width:1360px!important}}
+@media(min-width:820px) and (max-width:999px){#viewDashboard.active{grid-template-columns:240px minmax(0,1fr)!important;gap:18px!important;padding-left:16px!important;padding-right:16px!important}#acTabs button{padding-left:12px!important;font-size:13.5px}.pf .pf-name,.pf h2{font-size:1.05rem}}
+</style>
+<style id="wl-v2">
+.wl.wl-pro{background:radial-gradient(900px 600px at 20% 10%,rgba(232,25,44,.55),transparent 60%),radial-gradient(800px 600px at 90% 100%,rgba(232,25,44,.35),transparent 55%),#0b0708;color:#fff;overflow:hidden;transition:opacity .5s ease,transform .6s cubic-bezier(.7,0,.2,1);transform:scale(1.04)}
+.wl.wl-pro.on{transform:none}
+.wl.wl-pro.out{opacity:0;transform:scale(1.06)}
+.wl-pro::before{content:'';position:absolute;inset:-20%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.04),transparent 22%);animation:wlspin 9s linear infinite}
+.wl-pro::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;-webkit-mask:radial-gradient(circle at 50% 50%,#000,transparent 70%);mask:radial-gradient(circle at 50% 50%,#000,transparent 70%)}
+.wl-pro>*:not(.wl-bar):not(.wl-logo){position:relative;z-index:1}.wl-pro .wl-bar{z-index:2}
+.wl-pro .wl-logo{position:absolute;top:34px;left:50%;transform:translateX(-50%);height:34px;opacity:0;animation:wlu .7s .2s ease forwards;z-index:2}
+.wl-pro .wl-ring{width:112px;height:112px;margin-bottom:30px;filter:drop-shadow(0 0 28px rgba(232,25,44,.65))}
+.wl-pro .wl-ring circle,.wl-pro .wl-ring path{stroke:#fff}
+.wl-pro small{color:rgba(255,255,255,.7);font-size:14px;letter-spacing:.34em}
+.wl-pro h2{font-size:clamp(46px,8vw,104px);background:linear-gradient(180deg,#fff,#ffd3d8);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.04em}
+.wl-pro p{color:rgba(255,255,255,.65);font-size:clamp(15px,1.6vw,19px)}
+.wl-pro .wl-bar{background:rgba(255,255,255,.16);width:180px}
+.wl-pro .wl-bar i{background:#fff}
+@keyframes wlspin{to{transform:rotate(360deg)}}
+@media(min-width:900px){.wl-pro .wl-ring{width:128px;height:128px}.wl-pro .wl-logo{top:44px;height:40px}}
 </style>
 </body>
   </html>
