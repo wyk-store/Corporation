@@ -782,6 +782,7 @@ async function saveShare(share,ref,channel){
 function withTimeout(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
 
 async function finish(opts){
+  try{wykMorph.reset()}catch(e){}
   var snap=cardData(opts);
   S.done=true;wr('wyk_cart',[]);try{localStorage.removeItem(FORM_KEY)}catch(e){}
   $('main').style.display='none';$('mbar').style.display='none';$('done').classList.add('on');
@@ -805,7 +806,10 @@ async function sendWhatsApp(){
   var ref=newRef(),share=newShare(),acct=!!S.user;
   var pnote='Paiement fait à l\'extérieur — preuve : '+(pf.t?'ID '+pf.t:'ID non fourni')+(pf.n?' · payeur '+pf.n:'')+(pf.p?' · contact '+pf.p:'')+(S.user&&pf.f?' · capture envoyée sur le site':'');
   var url=waLink(waMessage(ref,pf.any?pnote:null,share));
+  wykMorph.start('Préparation de ta commande…',true);
   var w=null;try{w=window.open(url,'_blank')}catch(e){}
+  wykMorph.done('Ouverture de WhatsApp…',url);
+  if(w)await new Promise(function(r){setTimeout(r,1100)});
   /* enregistrements en arrière-plan (la page reste ouverte derrière WhatsApp) */
   var pCart=saveShare(share,ref,'whatsapp'),pOrder=S.user?makeOrder('whatsapp','whatsapp',ref,share.code).then(async function(o){
     if(o&&pf.any){var path=null;
@@ -843,7 +847,7 @@ async function sendProof(){
   if(pc.shot&&!f)return bad('Joignez la capture d\'écran du paiement.');
   S.busy=true;$('go').disabled=true;$('m-go').disabled=true;$('go-t').textContent='Envoi en cours…';
   var ref=newRef();
-  var share=newShare();await withTimeout(saveShare(share,ref,'site'),6000);
+  var share=newShare();S.busy=true;$('go').disabled=true;$('m-go').disabled=true;wykMorph.start('Envoi de ta preuve…');await withTimeout(saveShare(share,ref,'site'),6000);
   try{
     var o=await makeOrder(S.method,'site',ref,share.code);
     var path=null;
@@ -854,7 +858,7 @@ async function sendProof(){
     finish({title:'Commande et preuve envoyées',text:'Nous vérifions votre paiement. Vous serez informé dans votre compte.',ref:ref,account:true,wa:A,
       steps:[['Commande reçue','Votre commande est enregistrée'],['Vérification du paiement','Notre équipe contrôle votre preuve'],['Préparation','Votre commande est préparée'],['Livraison','Suivi en direct dans Mon compte']]});
   }catch(e){
-    console.error(e);var m=(e&&e.message)||String(e);
+    console.error(e);wykMorph.reset();var m=(e&&e.message)||String(e);
     bad(/column|relation|does not exist|schema/i.test(m)?'La boutique n\'est pas encore prête pour les commandes en ligne (configuration en cours). Utilisez WhatsApp en attendant.':'Échec de l\'envoi : '+m);
     S.busy=false;$('go').disabled=false;$('m-go').disabled=false;renderSummary();return}
   S.busy=false}
@@ -863,16 +867,17 @@ async function gwError(r){var m='';try{if(r.error&&r.error.context&&r.error.cont
 async function payGateway(){
   if(!S.user){location.href='/compte?next=commande#inscription';return}
   if(!check())return;if(S.busy)return;
-  S.busy=true;$('go').disabled=true;$('m-go').disabled=true;$('go-t').textContent='Redirection…';
+  S.busy=true;$('go').disabled=true;$('m-go').disabled=true;$('go-t').textContent='Redirection…';wykMorph.start('Préparation de ton paiement '+(PM[S.method]?PM[S.method].n:'')+'…');
   var ref=newRef(),share=newShare();await withTimeout(saveShare(share,ref,'site'),6000);
   try{
     var o=await makeOrder(S.method,'site',ref,share&&share.code);
     var r=await db.functions.invoke(TZ_FN,{body:{action:'create',order_id:o.id,method:S.method}});
     if(r.error||!r.data||!r.data.payment_url)throw new Error(await gwError(r));
     try{localStorage.setItem(TZ_PENDING,JSON.stringify({order_id:o.id,method:S.method,ref:ref,ts:Date.now()}))}catch(e){}
-    location.href=r.data.payment_url;
+    wykMorph.done('Ouverture de '+(PM[S.method]?PM[S.method].n:'MonCash')+'…',r.data.payment_url);
+    setTimeout(function(){location.href=r.data.payment_url},650);
   }catch(e){
-    console.error(e);bad('Paiement impossible : '+((e&&e.message)||String(e)));
+    console.error(e);wykMorph.reset();bad('Paiement impossible : '+((e&&e.message)||String(e)));
     S.busy=false;$('go').disabled=false;$('m-go').disabled=false;renderSummary();return}
 }
 
@@ -950,6 +955,147 @@ function themeIcon(){var d=document.documentElement.getAttribute('data-theme')==
   var cur=['moncash','natcash','whatsapp'];if(S.method&&cur.indexOf(S.method)<0)S.method='';
   renderItems();renderZones();renderMethods();renderHow();renderSummary();
 })();
+})();
+</script>
+<style id="wyk-pill-css">
+.wpill{position:absolute;left:0;top:0;pointer-events:none;z-index:0;will-change:transform,width,height;transform-origin:0 0;box-sizing:border-box}
+.wp-host{position:relative}
+.wp-host>.wp-it{position:relative;z-index:1}
+.wp-host.wp-ready>.wp-it.on,.wp-host.wp-ready>.wp-it.active,.wp-host.wp-ready>.wp-it[aria-selected=true]{background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
+
+</style>
+<script id="wyk-pill-js">
+(function(){
+if(window.wykPill)return;
+var EASE='cubic-bezier(.65,0,.35,1)',DUR=520,RM=matchMedia('(prefers-reduced-motion:reduce)').matches,LAST={};
+var ACT='.on,.active,[aria-selected="true"]';
+function items(h){return Array.prototype.filter.call(h.children,function(c){return c.nodeType===1&&!c.classList.contains('wpill')&&c.tagName!=='I'&&c.tagName!=='SCRIPT'})}
+function key(h){return h.id||(h.className||'').toString().replace(/\bwp-\S+/g,'').trim()+':'+(h.parentNode&&h.parentNode.id||'')}
+function rect(el,h){return{x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight}}
+function style(p,a){
+  p.style.cssText='';var cs=getComputedStyle(a);
+  /* mesure le style actif avant que l'item devienne transparent */
+  p.style.background=cs.backgroundColor;if(cs.backgroundImage&&cs.backgroundImage!=='none')p.style.backgroundImage=cs.backgroundImage;
+  p.style.borderRadius=cs.borderRadius;p.style.boxShadow=cs.boxShadow;
+  if(parseFloat(cs.borderTopWidth)>0){p.style.border=cs.borderTopWidth+' '+cs.borderTopStyle+' '+cs.borderTopColor}
+}
+function put(p,r){p.style.width=r.w+'px';p.style.height=r.h+'px';p.style.transform='translate('+r.x+'px,'+r.y+'px)'}
+function frame(r){return{width:r.w+'px',height:r.h+'px',transform:'translate('+r.x+'px,'+r.y+'px)'}}
+function init(h){
+  if(h._wp||RM)return;h._wp=1;
+  var p=document.createElement('span');p.className='wpill';p.setAttribute('aria-hidden','true');h.appendChild(p);
+  h.classList.add('wp-host');
+  if(getComputedStyle(h).position==='static')h.style.setProperty('position','relative','important');
+  var st={p:p,idx:-1,anim:null,ready:false};h._wps=st;
+  function refresh(anim){
+    var its=items(h);its.forEach(function(i){i.classList.add('wp-it')});
+    var a=null,ai=-1;its.forEach(function(i,n){if(!a&&i.matches(ACT)){a=i;ai=n}});
+    if(!a){p.style.opacity='0';h.classList.remove('wp-ready');return}
+    var k=key(h);
+    if(!st.ready){
+      h.classList.remove('wp-ready');style(p,a);st.ready=true;
+    }
+    var r=rect(a,h),prev=LAST[k];
+    p.style.opacity='1';
+    var fromEl=(st.idx>-1&&st.idx!==ai&&its[st.idx])?its[st.idx]:null;
+    var from=null;
+    if(anim&&!RM){
+      if(fromEl)from=rect(fromEl,h);else if(prev&&prev.i!==ai&&prev.fresh)from=prev.r;
+    }
+    if(st.anim){try{st.anim.cancel()}catch(e){}st.anim=null}
+    if(from&&(from.x!==r.x||from.y!==r.y||from.w!==r.w)){
+      var u={x:Math.min(from.x,r.x),y:Math.min(from.y,r.y)};
+      u.w=Math.max(from.x+from.w,r.x+r.w)-u.x;u.h=Math.max(from.y+from.h,r.y+r.h)-u.y;
+      put(p,r);
+      st.anim=p.animate([Object.assign(frame(from)),Object.assign(frame(u),{offset:.45}),frame(r)],{duration:DUR,easing:EASE});
+      st.anim.onfinish=function(){st.anim=null};
+    }else put(p,r);
+    h.classList.add('wp-ready');
+    st.idx=ai;LAST[k]={i:ai,r:r,fresh:true};
+  }
+  st.refresh=refresh;
+  var raf=0;
+  function sched(anim){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){
+    /* style pris sur l'item actif avant masquage : on le relit s'il vient de changer de thème */
+    refresh(anim)})}
+  var mo=new MutationObserver(function(ms){
+    var ch=ms.some(function(m){return m.type==='childList'&&Array.prototype.some.call(m.addedNodes,function(n){return n!==p})});
+    if(ch){st.idx=-1}
+    sched(true)});
+  mo.observe(h,{attributes:true,subtree:true,attributeFilter:['class','aria-selected'],childList:true});
+  if(window.ResizeObserver){var ro=new ResizeObserver(function(){if(!st.anim)sched(false)});ro.observe(h)}
+  window.addEventListener('resize',function(){sched(false)});
+  new MutationObserver(function(){st.ready=false;h.classList.remove('wp-ready');sched(false)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){sched(false)});
+  refresh(false);
+}
+var SEL=['#acTabs','.seg','.tabs','#ncTabs','.rl-tabs','#tabs','#sptabs'];
+function scan(){SEL.forEach(function(s){Array.prototype.forEach.call(document.querySelectorAll(s),function(h){if(h.children.length>1)init(h)})})}
+window.wykPill=function(h){init(h)};
+function boot(){scan();new MutationObserver(function(){scan()}).observe(document.body,{childList:true,subtree:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+
+<style id="wyk-morph-css">
+/* bouton qui devient barre */
+.btn.mph{position:relative;overflow:hidden;opacity:1!important;pointer-events:none;color:transparent!important;padding-top:0!important;padding-bottom:0!important;background:var(--line,#ddd)!important;box-shadow:none!important;transform:none!important;
+ transition:height .45s cubic-bezier(.65,0,.35,1),margin .45s cubic-bezier(.65,0,.35,1),border-radius .45s cubic-bezier(.65,0,.35,1),background .3s,box-shadow .3s}
+.btn.mph>*{opacity:0;transition:opacity .15s}
+.btn.mph.on{height:12px!important;border-radius:999px}
+.btn.mph.wa{background:var(--line,#ddd)!important}
+.btn.mph .mph-f{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:var(--red,#e8192c);opacity:1;transition:width .35s cubic-bezier(.65,0,.35,1)}
+.btn.mph.wa .mph-f{background:#25d366}
+.btn.mph.fin .mph-f{transition:width .5s cubic-bezier(.65,0,.35,1)}
+.mph-cap{position:absolute;left:0;right:0;text-align:center;font:600 12.5px var(--fb,inherit);color:var(--mut,#777);opacity:0;transform:translateY(-4px);transition:opacity .3s .25s,transform .3s .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.mph-cap.on{opacity:1;transform:none}
+.mph-cap a{color:var(--red,#e8192c);font-weight:700;text-decoration:underline;margin-left:4px}
+.mbar .mph-cap{font-size:11.5px}
+@media (prefers-reduced-motion:reduce){.btn.mph,.btn.mph .mph-f,.mph-cap{transition:none!important}}
+</style>
+<script id="wyk-morph-js">
+(function(){
+var M={t:0,p:0,btns:[],caps:[],tm:0};
+function ids(){return ['go','m-go'].map(function(i){return document.getElementById(i)}).filter(function(b){return b&&b.offsetHeight>0})}
+function setP(v){M.p=v;M.btns.forEach(function(b){var f=b.querySelector('.mph-f');if(f)f.style.width=v+'%'})}
+function cap(txt,url){M.caps.forEach(function(c){c.innerHTML='';c.appendChild(document.createTextNode(txt));
+  if(url){var a=document.createElement('a');a.href=url;a.textContent='Toucher ici';a.rel='noopener';c.appendChild(a)}
+  c.classList.add('on')})}
+window.wykMorph={
+ start:function(txt,wa){
+  this.reset(true);
+  M.btns=ids();
+  M.btns.forEach(function(b){
+    var h=b.offsetHeight,host=b.parentNode,m=Math.round((h-12)/2);
+    b._h=h;b._style=b.getAttribute('style');
+    b.style.height=h+'px';b.classList.add('mph');if(wa)b.classList.add('wa');
+    var f=document.createElement('i');f.className='mph-f';b.appendChild(f);
+    var c=document.createElement('div');c.className='mph-cap';c.setAttribute('role','status');c.setAttribute('aria-live','polite');
+    if(getComputedStyle(host).position==='static'){host.style.position='relative';host._mp=1}host.appendChild(c);M.caps.push(c);
+    b.style.marginTop=(parseFloat(getComputedStyle(b).marginTop)||0)+'px';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      b.classList.add('on');b.style.height='12px';
+      /* garde la même hauteur de bloc */
+      b.style.marginTop='';b.style.marginBottom=m+'px';
+      var top=b.offsetTop+12+6;c.style.top=top+'px'})});
+  });
+  cap(txt);setP(6);
+  clearInterval(M.tm);M.tm=setInterval(function(){setP(M.p+(90-M.p)*.07)},140);
+ },
+ text:function(t){cap(t)},
+ done:function(txt,url){
+  clearInterval(M.tm);M.btns.forEach(function(b){b.classList.add('fin')});setP(100);cap(txt);
+  if(url){clearTimeout(M.t);M.t=setTimeout(function(){cap('Rien ne s’ouvre ?',url)},6000)}
+ },
+ reset:function(quiet){
+  clearInterval(M.tm);clearTimeout(M.t);
+  M.btns.forEach(function(b){b.classList.remove('mph','on','wa','fin');var f=b.querySelector('.mph-f');if(f)f.remove();
+    if(b._style==null)b.removeAttribute('style');else b.setAttribute('style',b._style)});
+  M.caps.forEach(function(c){var h=c.parentNode;if(h&&h._mp){h.style.position='';h._mp=0}c.remove()});M.btns=[];M.caps=[];M.p=0;
+ }
+};
+/* retour arrière (bfcache) : on remet le bouton normal */
+window.addEventListener('pageshow',function(e){if(e.persisted){window.wykMorph.reset();try{S.busy=false}catch(x){}var g=document.getElementById('go'),m=document.getElementById('m-go');if(g)g.disabled=false;if(m)m.disabled=false}});
 })();
 </script>
 </body>
