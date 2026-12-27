@@ -403,7 +403,7 @@ html,body{overflow-x:clip;width:100%}
         <div class="sl"><span id="sl-n">Sous-total</span><b id="sub">—</b></div>
         <div class="sl"><span id="sl-d">Livraison</span><b id="fee">—</b></div>
         <div class="sl tot"><span>Total à payer</span><b id="total">0 HTG</b></div>
-        <button class="btn" id="go" style="margin-top:16px"><svg class="i" id="go-i"><use href="#i-wa"/></svg><span id="go-t">Commander sur WhatsApp</span></button>
+        <button class="btn" id="go" style="margin-top:16px"><span id="go-t">Commander sur WhatsApp</span></button>
         <button class="btn wa" id="go-wa" hidden style="display:none!important"><svg class="i"><use href="#i-wa"/></svg>Plutôt sur WhatsApp</button>
         <button class="btn ghost" id="go-site" hidden style="display:none!important"><svg class="i"><use href="#i-shield"/></svg><span>Envoyer mon panier sur le site</span></button>
         <div class="trust">
@@ -418,7 +418,7 @@ html,body{overflow-x:clip;width:100%}
 
 <div class="mbar" id="mbar">
   <div class="t"><small>Total</small><b id="m-total">0 HTG</b></div>
-  <button class="btn" id="m-go"><svg class="i"><use href="#i-wa"/></svg><span id="m-go-t">Commander</span></button>
+  <button class="btn" id="m-go"><span id="m-go-t">Commander</span></button>
 </div>
 
 <section class="done" id="done">
@@ -541,7 +541,7 @@ function renderSummary(){
   var login=pm&&!S.user;
   var gw=pm&&gwUse();var txt=!pm?'Commander sur WhatsApp':login?(gw?'Se connecter pour payer':'Se connecter pour envoyer la preuve'):gw?'Payer avec '+PM[S.method].n:'Envoyer ma commande et ma preuve';
   $('go-t').textContent=txt;$('m-go-t').textContent=login?'Se connecter':gw?'Payer':pm?'Envoyer':'Commander';
-  $('go-i').firstElementChild.setAttribute('href',pm&&!login?'#i-shield':login?'#i-lock':'#i-wa');
+  
   $('go-wa').style.display='none';$('go-site').style.display='none';
   $('s3').className='st'+(S.method?' ok':'');
   var okD=deliveryOk(true);$('s2').className='st'+(okD?' ok':' on');if(!okD&&!S.method)$('s3').className='st';
@@ -1037,7 +1037,7 @@ window.addEventListener('popstate',function(){restore()});
 if(window.wykPill)return;
 var EASE='cubic-bezier(.65,0,.35,1)',DUR=520,RM=matchMedia('(prefers-reduced-motion:reduce)').matches,LAST={};
 var ACT='.on,.active,[aria-selected="true"]';
-var CSS='.wpill{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;will-change:transform,width,height;transform-origin:0 0;box-sizing:border-box}.wp-host{isolation:isolate}.wpill.soft{background:rgba(232,25,44,.13);border-radius:14px}.nav>a.on,.nav>details.on>summary{color:var(--red,#e8192c)!important}.bnav{isolation:isolate}';
+var CSS='.wpill{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;will-change:transform,width,height;transform-origin:0 0;box-sizing:border-box}.wp-host{isolation:isolate}.wpill.soft{background:rgba(232,25,44,.13);border-radius:14px}.nav>a.on,.nav>details.on>summary{color:var(--red,#e8192c)!important}.bnav{isolation:isolate}.fab.up{background:linear-gradient(135deg,#e8192c,#ff4b5c)!important;color:#fff!important;border:0!important;box-shadow:0 12px 26px -10px rgba(232,25,44,.7)!important}';
 var DOC=[['#acTabs'],['.seg'],['.tabs'],['#ncTabs'],['.rl-tabs'],['#tabs'],['#sptabs']];
 var SHA=[['.bnav',1,'bnav'],['.nav',1,'nav'],['.ftabs'],['.seg']];
 function items(h,soft){return Array.prototype.filter.call(h.children,function(c){
