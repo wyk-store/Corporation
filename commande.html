@@ -568,7 +568,7 @@ function proofCfg(){var p=(S.cfg.payment||{}).proof||{};return{name:p.require_na
 function digits(s){return String(s||'').replace(/\D/g,'')}
 function renderMethods(){
   var h='';
-  ['moncash','natcash'].forEach(function(k){var c=payCfg(k);if(c.enabled===false)return;var ok=!!digits(c.number);
+  ['moncash','natcash'].forEach(function(k){var c=payCfg(k);if(c.enabled===false)return;var ok=!TZ_ADMIN_ONLY||!!digits(c.number);
     h+='<button type="button" class="pmb'+(S.method===k?' on':'')+'" data-p="'+k+'"'+(ok?'':' disabled')+' style="--ac:'+PM[k].c+'"><span class="tick">'+ic('check')+'</span><span class="lg">'+PM[k].l+pmImg(k)+'</span><span><b>'+PM[k].n+'</b><small>'+(ok?PM[k].op+(TZ_ADMIN_ONLY||!(k==='moncash'||k==='natcash')?' · avec preuve':' · paiement en ligne'):'Bientôt disponible')+'</small></span></button>'});
   if((S.cfg.payment||{}).whatsapp_enabled!==false)h+='<button type="button" class="pmb'+(S.method==='whatsapp'?' on':'')+'" data-p="whatsapp" style="--ac:#25d366"><span class="tick">'+ic('check')+'</span><span class="lg">'+ic('wa')+'</span><span><b>WhatsApp</b><small>Paiement hors site · preuve + contact</small></span></button>';
   $('pm').innerHTML=h||'<div class="hint">'+ic('info')+'Aucun mode de paiement disponible pour le moment.</div>';
@@ -927,7 +927,7 @@ function themeIcon(){var d=document.documentElement.getAttribute('data-theme')==
   S.lines=S.cart.map(function(c){return{key:c.key,id:c.id,name:clean(c.name),price:Number(c.price)||0,qty:Math.max(1,c.qty|0),img:c.img||null,size:c.size||null,color:c.color||null,pk:c.pk||null,cat:'',gone:false,sku:c.sku||null}});
   renderItems();renderSummary();
   if(S.geo){$('geo-ok').classList.add('on')}
-  if(!db){renderZones();renderMethods();return}
+  if(!db){if(!S.method||S.method==='whatsapp')S.method='moncash';renderZones();renderMethods();renderHow();renderSummary();return}
   var T=function(p){return Promise.race([p,new Promise(function(r){setTimeout(function(){r({data:null})},8000)})]).catch(function(){return{data:null}})};
   var ids=S.cart.map(function(c){return c.id});
   var rs=await Promise.all([
@@ -952,7 +952,8 @@ function themeIcon(){var d=document.documentElement.getAttribute('data-theme')==
     try{var pr=await db.from('profiles').select('name,phone,zone').eq('id',S.user.id).maybeSingle();var d=pr&&pr.data;
       if(d){if(!$('name').value&&d.name)$('name').value=d.name;if(!$('phone').value&&d.phone)setPhone(d.phone);if(!$('addr').value&&d.zone&&S.mode==='livraison')$('addr').value=d.zone}}catch(e){}
   }
-  var cur=['moncash','natcash','whatsapp'];if(S.method&&cur.indexOf(S.method)<0)S.method='';
+  var cur=['moncash','natcash','whatsapp'];if(S.method&&cur.indexOf(S.method)<0)S.method='';try{if(!localStorage.getItem('wyk_pm_v2')){localStorage.setItem('wyk_pm_v2','1');if(S.method==='whatsapp')S.method=''}}catch(e){}
+  if(!S.method&&(S.cfg.payment||{}).moncash&&(S.cfg.payment.moncash||{}).enabled===false){S.method=((S.cfg.payment||{}).natcash||{}).enabled===false?'whatsapp':'natcash'}else if(!S.method){S.method='moncash'}
   renderItems();renderZones();renderMethods();renderHow();renderSummary();
 })();
 })();
