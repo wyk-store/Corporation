@@ -173,7 +173,7 @@ W.cartLine=function(id,size,color,pack){var k=ckey(id,size,color,pack);return W.
 W.cartQty=function(id){return W.getCart().reduce(function(s,i){return s+(i.id===id?i.qty:0)},0)};
 /* fixe EXACTEMENT la quantité d'une ligne (0 = retirer) */
 W.setCart=function(p,qty,size,color,pack){pack=!!(pack&&p._pk);var c=W.getCart(),k=ckey(p.id,size,color,pack),it=c.find(function(x){return x.key===k}),was=!!it;qty=Math.max(0,qty|0);
- if(!qty)c=c.filter(function(x){return x.key!==k});else if(it)it.qty=qty;else c.push({key:k,id:p.id,name:p.name,price:pack?p._pk.price:p.price,img:p._imgs&&p._imgs[0]||null,size:size||null,color:color||null,sku:p.sku||null,cid:p.cat&&p.cat.id||null,cat:p.cat&&p.cat.name||null,qty:qty,pk:pack?{n:p._pk.n,label:p._pk.label}:null});
+ if(!qty)c=c.filter(function(x){return x.key!==k});else if(it)it.qty=qty;else c.push({key:k,id:p.id,name:p.name,price:pack?p._pk.price:p.price,img:p._imgs&&p._imgs[0]||null,size:size||null,color:color||null,sku:p.sku||null,cid:p.cat&&p.cat.id||null,cat:p.cat&&p.cat.name||null,rs:p._resto?1:0,qty:qty,pk:pack?{n:p._pk.n,label:p._pk.label}:null});
  wr('wyk_cart',c);badges();W.toast(!qty?'Retiré du panier':was?'Panier mis à jour':'Ajouté au panier');W.cartFx(qty>0&&!was)};
 W.addToCart=function(p,qty,size,color,pack){pack=!!(pack&&p._pk);var c=W.getCart(),key=ckey(p.id,size,color,pack),it=c.find(function(x){return x.key===key});qty=qty||1;
  if(it)it.qty+=qty;else c.push({key:key,id:p.id,name:p.name,price:pack?p._pk.price:p.price,img:p._imgs&&p._imgs[0]||null,size:size||null,color:color||null,sku:p.sku||null,cid:p.cat&&p.cat.id||null,cat:p.cat&&p.cat.name||null,qty:qty,pk:pack?{n:p._pk.n,label:p._pk.label}:null});
@@ -444,7 +444,7 @@ function openD(k){closeDOM();try{var _o=$('#ov');if(_o)_o.setAttribute('data-k',
 W.closeAll=closeAll;
 function plural(n,w){return n+' '+w+(n>1?'s':'')}
 function cartGroup(i){var p=W.byId(i.id),cid=(p&&p.cat&&p.cat.id)||i.cid,cc=cid!=null?(W.cats||[]).find(function(c){return String(c.id)===String(cid)}):null,nm=(cc&&cc.name)||(p&&p.cat&&p.cat.name)||i.cat||'';
- var k=((cc&&cc._resto)||/resto\s*lakay|restolakay/i.test(nm))?'resto':((cc&&cc._ebook)||/^\s*(e-?books?|livres?\s+num[eé]riques?)\s*$/i.test(nm))?'ebook':'cat';
+ var k=((cc&&cc._resto)||(p&&p._resto)||i.rs||/resto\s*lakay|restolakay/i.test(nm))?'resto':((cc&&cc._ebook)||/^\s*(e-?books?|livres?\s+num[eé]riques?)\s*$/i.test(nm))?'ebook':'cat';
  return k==='cat'?{key:'c:'+(cid!=null?cid:nm||'x'),kind:'cat',name:nm||'Boutique',cc:cc,ord:1}:k==='resto'?{key:'resto',kind:'resto',name:'Resto Lakay',cc:cc,ord:2}:{key:'ebook',kind:'ebook',name:'Ebooks & livres',cc:cc,ord:3}}
 W._cgo=W._cgo||{};W.cgBind=function(r){if(!r)return;[].forEach.call(r.querySelectorAll('.cg-h'),function(h){h.onclick=function(){var x=h.parentNode,o=!x.classList.contains('open');x.classList.toggle('open',o);h.setAttribute('aria-expanded',o?'true':'false');W._cgo[x.getAttribute('data-k')]=o}})};
 function groupCart(c,fn){var G={},O=[];c.forEach(function(i){var g=cartGroup(i),x=G[g.key];if(!x){x=G[g.key]=g;g.items=[];O.push(x)}x.items.push(i)});
