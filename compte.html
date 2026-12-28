@@ -3336,7 +3336,7 @@ body{margin:0!important;padding-left:0;padding-right:0}
 if(window.wykPill)return;
 var EASE='cubic-bezier(.65,0,.35,1)',DUR=520,RM=matchMedia('(prefers-reduced-motion:reduce)').matches,LAST={};
 var ACT='.on,.active,[aria-selected="true"]';
-var CSS='.wpill{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;will-change:transform,width,height;transform-origin:0 0;box-sizing:border-box}.wp-host{isolation:isolate}.wpill.soft{background:rgba(232,25,44,.13);border-radius:14px}.nav>a.on,.nav>details.on>summary{color:var(--red,#e8192c)!important}.bnav{isolation:isolate}.fab.up{background:linear-gradient(135deg,#e8192c,#ff4b5c)!important;color:#fff!important;border:0!important;box-shadow:0 12px 26px -10px rgba(232,25,44,.7)!important}';
+var CSS='.wpill{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;will-change:transform,width,height;transform-origin:0 0;box-sizing:border-box}.wp-host{isolation:isolate}.wpill.soft{background:rgba(232,25,44,.13);border-radius:14px}.nav>a.on,.nav>details.on>summary{color:var(--red,#e8192c)!important}.bnav{isolation:isolate}';
 var DOC=[['#acTabs'],['.seg'],['.tabs'],['#ncTabs'],['.rl-tabs'],['#tabs'],['#sptabs']];
 var SHA=[['.bnav',1,'bnav'],['.nav',1,'nav'],['.ftabs'],['.seg']];
 function items(h,soft){return Array.prototype.filter.call(h.children,function(c){
@@ -3441,34 +3441,6 @@ window.wykDeepOrder=function(){
     el.classList.add('open');el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},3400)},420)};
 
 var n=0,iv=setInterval(function(){if(done||++n>30){clearInterval(iv);return}try{window.wykDeepOrder()}catch(e){}},400);
-})();
-</script>
-<style id="wyk-mag-css">
-.mg{transition:transform .5s cubic-bezier(.22,1,.36,1)!important;will-change:transform}
-.mg .mg-in{display:inherit;align-items:inherit;justify-content:inherit;gap:inherit;transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.mg.near,.mg.near .mg-in{transition-duration:.12s!important}
-</style>
-<script id="wyk-mag-js">
-/* Bouton magnétique : le bouton se penche vers la souris, le texte bouge un peu plus que le fond */
-(function(){
-if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-var SEL='.au-btn,.au-ghost',list=[],R=140,raf=0,ev=null;
-function add(b){if(b._mg)return;b._mg=1;var w=document.createElement('span');w.className='mg-in';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.classList.add('mg');list.push(b)}
-function scan(){document.querySelectorAll(SEL).forEach(add)}
-function move(){raf=0;var e=ev;if(!e)return;
-  list=list.filter(function(b){return b.isConnected});
-  list.forEach(function(b){var s=b.firstElementChild,r=b.getBoundingClientRect();
-    if(!r.width){return}
-    /* on enlève l'effet courant pour mesurer le centre réel */
-    var cx=r.left+r.width/2-(b._tx||0),cy=r.top+r.height/2-(b._ty||0),dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy);
-    var k=Math.max(0,1-d/(R+r.width/2));b.classList.toggle('near',k>0);
-    b._tx=dx*.35*k;b._ty=dy*.4*k;
-    b.style.transform=k>0?'translate('+b._tx+'px,'+b._ty+'px)':'';
-    if(s)s.style.transform=k>0?'translate('+dx*.18*k+'px,'+dy*.2*k+'px)':''})}
-addEventListener('pointermove',function(e){if(e.pointerType&&e.pointerType!=='mouse')return;ev=e;if(!raf)raf=requestAnimationFrame(move)},{passive:true});
-document.addEventListener('pointerleave',function(){ev={clientX:-9999,clientY:-9999};move()});
-function boot(){scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
 </body>
