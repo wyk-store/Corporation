@@ -625,6 +625,12 @@ W.count=function(el,to){var n=+to||0,t0=null;function st(t){if(!t0)t0=t;var k=Ma
 <script id="wyk-pill-js">
 (function(){
 if(window.wykPill)return;
+if(/CrOS|[?&]nopill/.test(navigator.userAgent+location.search))return;
+var OFF=false,OBS=[],HITS=0,T0=Date.now();
+function guard(){var n=Date.now();if(n-T0>2000){T0=n;HITS=0}if(++HITS>600){kill();return false}return !OFF}
+function kill(){OFF=true;OBS.forEach(function(o){try{o.disconnect()}catch(e){}});OBS=[];try{document.querySelectorAll('.wp-host').forEach(function(h){h.classList.remove('wp-ready','wp-host')});document.querySelectorAll('.wpill').forEach(function(p){p.remove()});Array.prototype.forEach.call(document.body.children,function(e){if(e.shadowRoot)e.shadowRoot.querySelectorAll('.wp-host,.wpill').forEach(function(n){if(n.classList.contains('wpill'))n.remove();else n.classList.remove('wp-ready','wp-host')})})}catch(e){}}
+function cl(h,c,on){var has=h.classList.contains(c);if(has!==on){if(on)h.classList.add(c);else h.classList.remove(c)}}
+function obs(cb){var o=new MutationObserver(function(m){if(OFF)return;try{cb(m)}catch(e){}});OBS.push(o);return o}
 var EASE='cubic-bezier(.65,0,.35,1)',DUR=520,RM=matchMedia('(prefers-reduced-motion:reduce)').matches,LAST={};
 var ACT='.on,.active,[aria-selected="true"]';
 var CSS='.wpill{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;will-change:transform,width,height;transform-origin:0 0;box-sizing:border-box}.wp-host{isolation:isolate}.wpill.soft{background:rgba(232,25,44,.13);border-radius:14px}.nav>a.on,.nav>details.on>summary{color:var(--red,#e8192c)!important}.bnav{isolation:isolate}';
@@ -652,15 +658,18 @@ function init(h,cfg){
   if(h._wp||RM)return;h._wp=1;
   var soft=!!(cfg&&cfg[1]),persist=!!(cfg&&cfg[2]),k=key(h,cfg);
   var p=document.createElement('span');p.className='wpill'+(soft?' soft':'');p.setAttribute('aria-hidden','true');h.appendChild(p);
-  h.classList.add('wp-host');
-  var st={p:p,idx:-1,anim:null,ready:false};
+  cl(h,'wp-host',true);
+  var st={p:p,idx:-1,anim:null,ready:false,t0:Date.now(),n:0,off:false};
   function refresh(anim){
+    if(!guard())return;
+    var nn=Date.now();if(nn-st.t0>1500){st.t0=nn;st.n=0}if(++st.n>40){st.off=true;try{p.remove()}catch(e){}cl(h,'wp-ready',false);cl(h,'wp-host',false);return}
+    if(st.off)return;
     if(!p.isConnected)h.appendChild(p);
     if(persist)markNav(h);
     var its=items(h,soft);
     var a=null,ai=-1;its.forEach(function(i,n){if(!a&&i.matches(ACT)){a=i;ai=n}});
-    if(!a||!a.offsetWidth){p.style.opacity='0';h.classList.remove('wp-ready');st.ready=false;return}
-    if(!soft&&!st.ready){h.classList.remove('wp-ready');style(p,a)}
+    if(!a||!a.offsetWidth){p.style.opacity='0';cl(h,'wp-ready',false);st.ready=false;return}
+    if(!soft&&!st.ready){cl(h,'wp-ready',false);style(p,a)}
     st.ready=true;
     var r=rect(a);p.style.opacity='1';
     var from=null;
@@ -680,18 +689,19 @@ function init(h,cfg){
       st.anim=p.animate([frame(from),Object.assign(frame(u),{offset:.45}),frame(r)],{duration:DUR,easing:EASE});
       st.anim.onfinish=function(){st.anim=null};
     }
-    if(!soft)h.classList.add('wp-ready');
+    if(!soft)cl(h,'wp-ready',true);
     st.idx=ai;LAST[k]={i:ai,r:r,fresh:true};
     if(persist){try{sessionStorage.setItem('wyk-wp-'+k,String(ai))}catch(e){}}
   }
   var raf=0;
   function sched(anim){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){refresh(anim)})}
-  new MutationObserver(function(ms){
+  obs(function(ms){
+    if(ms.every(function(m){return m.target===p||(m.type==='childList'&&Array.prototype.every.call(m.addedNodes.length?m.addedNodes:m.removedNodes,function(n){return n===p}))}))return;
     if(ms.some(function(m){return m.type==='childList'&&Array.prototype.some.call(m.addedNodes,function(n){return n!==p})}))st.idx=-1;
     sched(true)}).observe(h,{attributes:true,subtree:true,attributeFilter:['class','aria-selected'],childList:true});
   if(window.ResizeObserver)new ResizeObserver(function(){if(!st.anim)sched(false)}).observe(h);
   window.addEventListener('resize',function(){sched(false)});
-  if(!soft)new MutationObserver(function(){st.ready=false;h.classList.remove('wp-ready');sched(false)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(!soft)obs(function(){st.ready=false;cl(h,'wp-ready',false);sched(false)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){sched(false)});
   requestAnimationFrame(function(){refresh(false);setTimeout(function(){refresh(false)},250)});
 }
@@ -699,12 +709,12 @@ function scanRoot(root,list){
   list.forEach(function(c){Array.prototype.forEach.call(root.querySelectorAll(c[0]),function(h){if(h.children.length>1)init(h,c)})})}
 var seen=[];
 function roots(){var out=[document];Array.prototype.forEach.call(document.body.children,function(e){if(e.shadowRoot)out.push(e.shadowRoot)});return out}
-function scan(){roots().forEach(function(r){
+function scan(){if(OFF)return;roots().forEach(function(r){
   if(r!==document&&seen.indexOf(r)<0){seen.push(r);var s=document.createElement('style');s.textContent=CSS;r.insertBefore(s,r.firstChild);
-    new MutationObserver(function(){scanRoot(r,SHA)}).observe(r,{childList:true,subtree:true})}
+    obs(function(){scanRoot(r,SHA)}).observe(r,{childList:true,subtree:true})}
   scanRoot(r,r===document?DOC:SHA)})}
 window.wykPill=function(h){init(h)};
-function boot(){scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});setTimeout(scan,600);setTimeout(scan,1800)}
+function boot(){scan();obs(scan).observe(document.body,{childList:true,subtree:true});setTimeout(scan,600);setTimeout(scan,1800)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>

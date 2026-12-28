@@ -1862,8 +1862,15 @@ function rTxt(){var t=cfg.txt||{},d=DEF.txt;Object.keys(d).forEach(function(k){v
 function renderAll(){rStrip();rHero();rMJ();rBas();rTxt();draw()}
 async function cfgLoad(){try{var r=await db.from('page_blocks').select('id,props').eq('page',PAGE).eq('type','config').order('updated_at',{ascending:false}).limit(1);if(r.data&&r.data[0]){cfgId=r.data[0].id;var s=r.data[0].props||{};Object.keys(DEF).forEach(function(k){if(s[k]!==undefined)cfg[k]=(k==='txt')?Object.assign({},DEF.txt,s[k]):s[k]})}}catch(e){}}
 /* ── cart : habillage « ticket de restaurant » ── */
-var CART_CSS='#d-cart{background:var(--paper2,#fbf6ea)!important;font-family:Georgia,serif}.wkr[data-theme=dark] #d-cart{--paper2:#221b13}#d-cart .dh{border-bottom:2px dashed rgba(176,138,74,.7)!important;background:transparent!important}#d-cart .dt h3{font:italic 700 24px Georgia,serif!important}#d-cart .db{background:transparent!important}#d-cart .ci2{border:0!important;border-bottom:1px dashed rgba(176,138,74,.6)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:12px 2px!important}#d-cart .ci2 img{border-radius:12px!important}#d-cart .ci2-b b{font:700 15.5px Georgia,serif!important}#d-cart .chp{background:rgba(194,65,12,.1)!important;color:#9a3412!important;border-radius:6px!important;font:600 11px Georgia,serif!important}#d-cart .ci2-t,#d-cart .sum b,#d-cart .tot span{font-family:"Courier New",monospace!important;font-weight:700!important}#d-cart .df{border-top:2px dashed rgba(176,138,74,.7)!important;background:transparent!important}#d-cart .tot{border-top:3px double rgba(176,138,74,.9)!important;padding-top:10px!important;font-size:19px!important}#d-cart .co-btn{background:#c2410c!important;border-radius:14px!important;font-family:Georgia,serif!important;letter-spacing:.02em}.fabs{transition:bottom .35s ease}@media(max-width:620px){:host([data-bar]) .fabs{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}';
-function skin(n){var h=$('#wyk-top'),sr=h&&h.shadowRoot;if(!sr){if(n<40)setTimeout(function(){skin(n+1)},150);return}var s=document.createElement('style');s.textContent=CART_CSS;sr.appendChild(s);var t=sr.querySelector('#d-cart h3');if(t)t.textContent='Ma commande · Resto Lakay'}
+var CART_CSS='#d-cart{--rl-o:#d9480f;--rl-o2:#f76707;--rl-bg:#fbf6ec;--rl-card:#fff;--rl-ln:rgba(120,82,30,.14);--rl-tx:#2b1d10;--rl-mu:#8a7258;--rl-soft:rgba(217,72,15,.09);background:var(--rl-bg)!important}.wkr[data-theme=dark] #d-cart{--rl-bg:#1a1410;--rl-card:#241c15;--rl-ln:rgba(255,220,170,.12);--rl-tx:#f6ecdd;--rl-mu:#b9a58b;--rl-soft:rgba(247,103,7,.16)}#d-cart .dh{background:var(--rl-card)!important;border-bottom:1px solid var(--rl-ln)!important;padding-top:16px!important;padding-bottom:14px!important}#d-cart .dt h3{font:800 21px/1.1 var(--fd,system-ui)!important;letter-spacing:-.02em;color:var(--rl-tx);display:flex;align-items:center;gap:9px;flex-wrap:wrap}#d-cart .dt h3 em{font:700 10.5px/1 var(--fb,system-ui);font-style:normal;letter-spacing:.09em;text-transform:uppercase;padding:6px 10px;border-radius:20px;background:linear-gradient(135deg,var(--rl-o),var(--rl-o2));color:#fff}#d-cart .db{background:transparent!important;padding:14px 14px 8px!important}#d-cart .cg{margin:0 0 14px!important;border-radius:22px!important;background:var(--rl-card)!important;box-shadow:0 0 0 1px var(--rl-ln),0 10px 26px -18px rgba(90,50,10,.4)!important}#d-cart .cg-h{padding:13px 14px!important}#d-cart .cg-i{width:38px!important;height:38px!important;border-radius:12px!important;background:var(--rl-soft)!important;color:var(--rl-o)!important}#d-cart .cg-i svg{width:20px!important;height:20px!important}#d-cart .cg-h b{font-size:15.5px!important;color:var(--rl-tx)}#d-cart .cg-h small{color:var(--rl-mu)!important;font-size:12px!important}#d-cart .cg-s{font-size:14.5px!important;color:var(--rl-tx)}#d-cart .cg-tag{background:var(--rl-soft)!important;color:var(--rl-o)!important}#d-cart .cg-resto{box-shadow:0 0 0 1.5px rgba(217,72,15,.5),0 14px 30px -18px rgba(217,72,15,.55)!important}#d-cart .cg-resto .cg-h{background:linear-gradient(135deg,rgba(217,72,15,.12),rgba(247,103,7,.03))!important}#d-cart .cg-resto .cg-i{background:linear-gradient(135deg,var(--rl-o),var(--rl-o2))!important;color:#fff!important}#d-cart .cg-div{display:flex;align-items:center;gap:10px;margin:22px 4px 12px;font:800 11px/1 var(--fb,system-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--rl-mu)}#d-cart .cg-div:after{content:"";flex:1;height:1px;background:var(--rl-ln)}#d-cart .cg:not(.cg-resto){background:transparent!important;box-shadow:0 0 0 1px var(--rl-ln)!important;margin-bottom:10px!important}#d-cart .cg:not(.cg-resto) .cg-h{padding:10px 12px!important}#d-cart .cg:not(.cg-resto) .cg-i{width:32px!important;height:32px!important}#d-cart .ci2{border:0!important;border-top:1px solid var(--rl-ln)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:14px!important;gap:13px!important}#d-cart .ci2 img,#d-cart .ci2 .ph{width:66px!important;height:66px!important;border-radius:16px!important;object-fit:cover}#d-cart .ci2-b b{font:700 15px/1.3 var(--fb,system-ui)!important;color:var(--rl-tx)}#d-cart .chp{background:var(--rl-soft)!important;color:var(--rl-o)!important;border-radius:8px!important;font:700 11px var(--fb,system-ui)!important}#d-cart .ci2-p{color:var(--rl-mu)!important}#d-cart .ci2-t{font:800 15px var(--fb,system-ui)!important;color:var(--rl-tx)}#d-cart .qty{border-radius:12px!important;background:var(--rl-bg)!important;box-shadow:0 0 0 1px var(--rl-ln)!important}#d-cart .qty button{color:var(--rl-o)!important}#d-cart .ci2-del{color:var(--rl-mu)!important}#d-cart .co-note{background:var(--rl-soft)!important;color:var(--rl-mu)!important;border-radius:16px!important}#d-cart .co-note span:first-child{color:var(--rl-o)!important}#d-cart .df{background:var(--rl-card)!important;border-top:1px solid var(--rl-ln)!important;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))!important;border-radius:24px 24px 0 0;box-shadow:0 -14px 34px -18px rgba(90,50,10,.35)}#d-cart .sum{color:var(--rl-mu)}#d-cart .sum b,#d-cart .tot span{color:var(--rl-tx)!important;font-family:var(--fb,system-ui)!important}#d-cart .tot{border-top:1px dashed var(--rl-ln)!important;padding-top:12px!important;margin-top:8px;font:800 21px var(--fb,system-ui)!important;letter-spacing:-.01em}#d-cart .co-btn{background:linear-gradient(135deg,var(--rl-o),var(--rl-o2))!important;box-shadow:0 14px 28px -12px rgba(217,72,15,.7)!important;border-radius:18px!important;min-height:56px;font:800 16px var(--fb,system-ui)!important;color:#fff!important}#d-cart .df2 .lnk{color:var(--rl-mu)!important}.fabs{transition:bottom .35s ease}@media(max-width:620px){:host([data-bar]) .fabs{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}';
+function skin(n){var h=$('#wyk-top'),sr=h&&h.shadowRoot;if(!sr){if(n<40)setTimeout(function(){skin(n+1)},150);return}var s=document.createElement('style');s.textContent=CART_CSS;sr.appendChild(s);var t=sr.querySelector('#d-cart h3');if(t&&!t.querySelector('em'))t.innerHTML='Ma commande <em>Resto Lakay</em>';try{W._cgo=W._cgo||{};if(W._cgo.resto===undefined)W._cgo.resto=true}catch(e){}
+ var b=sr.querySelector('#cart-b');if(!b)return;
+ function fix(){var r=b.querySelector('.cg-resto'),o=[].filter.call(b.querySelectorAll('.cg'),function(x){return !x.classList.contains('cg-resto')});
+  var d=b.querySelector('.cg-div');
+  if(!r||!o.length){if(d)d.remove();return}
+  if(d&&d.nextElementSibling===o[0])return;if(d)d.remove();
+  var x=document.createElement('div');x.className='cg-div';x.textContent='Autres articles de votre panier';o[0].parentNode.insertBefore(x,o[0])}
+ var busy=false;new MutationObserver(function(){if(busy)return;busy=true;try{fix()}catch(e){}busy=false}).observe(b,{childList:true});fix()}
 /* ── administration (connecté en admin uniquement) ── */
 function toast(m){W.toast(m)}
 async function up(file,folder){if(!file)return null;if(file.size>8*1048576){toast('Image trop lourde (8 Mo max)');return null}var ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=folder+'/'+Date.now()+'.'+ext,r=await db.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type});if(r.error){toast('Envoi impossible : '+r.error.message);return null}return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}
@@ -1933,6 +1940,12 @@ $('#rl-an2').addEventListener('click',function(e){var c=e.target.closest('.rl-ac
 <script id="wyk-pill-js">
 (function(){
 if(window.wykPill)return;
+if(/CrOS|[?&]nopill/.test(navigator.userAgent+location.search))return;
+var OFF=false,OBS=[],HITS=0,T0=Date.now();
+function guard(){var n=Date.now();if(n-T0>2000){T0=n;HITS=0}if(++HITS>600){kill();return false}return !OFF}
+function kill(){OFF=true;OBS.forEach(function(o){try{o.disconnect()}catch(e){}});OBS=[];try{document.querySelectorAll('.wp-host').forEach(function(h){h.classList.remove('wp-ready','wp-host')});document.querySelectorAll('.wpill').forEach(function(p){p.remove()});Array.prototype.forEach.call(document.body.children,function(e){if(e.shadowRoot)e.shadowRoot.querySelectorAll('.wp-host,.wpill').forEach(function(n){if(n.classList.contains('wpill'))n.remove();else n.classList.remove('wp-ready','wp-host')})})}catch(e){}}
+function cl(h,c,on){var has=h.classList.contains(c);if(has!==on){if(on)h.classList.add(c);else h.classList.remove(c)}}
+function obs(cb){var o=new MutationObserver(function(m){if(OFF)return;try{cb(m)}catch(e){}});OBS.push(o);return o}
 var EASE='cubic-bezier(.65,0,.35,1)',DUR=520,RM=matchMedia('(prefers-reduced-motion:reduce)').matches,LAST={};
 var ACT='.on,.active,[aria-selected="true"]';
 var CSS='.wpill{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;will-change:transform,width,height;transform-origin:0 0;box-sizing:border-box}.wp-host{isolation:isolate}.wpill.soft{background:rgba(232,25,44,.13);border-radius:14px}.nav>a.on,.nav>details.on>summary{color:var(--red,#e8192c)!important}.bnav{isolation:isolate}';
@@ -1960,15 +1973,18 @@ function init(h,cfg){
   if(h._wp||RM)return;h._wp=1;
   var soft=!!(cfg&&cfg[1]),persist=!!(cfg&&cfg[2]),k=key(h,cfg);
   var p=document.createElement('span');p.className='wpill'+(soft?' soft':'');p.setAttribute('aria-hidden','true');h.appendChild(p);
-  h.classList.add('wp-host');
-  var st={p:p,idx:-1,anim:null,ready:false};
+  cl(h,'wp-host',true);
+  var st={p:p,idx:-1,anim:null,ready:false,t0:Date.now(),n:0,off:false};
   function refresh(anim){
+    if(!guard())return;
+    var nn=Date.now();if(nn-st.t0>1500){st.t0=nn;st.n=0}if(++st.n>40){st.off=true;try{p.remove()}catch(e){}cl(h,'wp-ready',false);cl(h,'wp-host',false);return}
+    if(st.off)return;
     if(!p.isConnected)h.appendChild(p);
     if(persist)markNav(h);
     var its=items(h,soft);
     var a=null,ai=-1;its.forEach(function(i,n){if(!a&&i.matches(ACT)){a=i;ai=n}});
-    if(!a||!a.offsetWidth){p.style.opacity='0';h.classList.remove('wp-ready');st.ready=false;return}
-    if(!soft&&!st.ready){h.classList.remove('wp-ready');style(p,a)}
+    if(!a||!a.offsetWidth){p.style.opacity='0';cl(h,'wp-ready',false);st.ready=false;return}
+    if(!soft&&!st.ready){cl(h,'wp-ready',false);style(p,a)}
     st.ready=true;
     var r=rect(a);p.style.opacity='1';
     var from=null;
@@ -1988,18 +2004,19 @@ function init(h,cfg){
       st.anim=p.animate([frame(from),Object.assign(frame(u),{offset:.45}),frame(r)],{duration:DUR,easing:EASE});
       st.anim.onfinish=function(){st.anim=null};
     }
-    if(!soft)h.classList.add('wp-ready');
+    if(!soft)cl(h,'wp-ready',true);
     st.idx=ai;LAST[k]={i:ai,r:r,fresh:true};
     if(persist){try{sessionStorage.setItem('wyk-wp-'+k,String(ai))}catch(e){}}
   }
   var raf=0;
   function sched(anim){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){refresh(anim)})}
-  new MutationObserver(function(ms){
+  obs(function(ms){
+    if(ms.every(function(m){return m.target===p||(m.type==='childList'&&Array.prototype.every.call(m.addedNodes.length?m.addedNodes:m.removedNodes,function(n){return n===p}))}))return;
     if(ms.some(function(m){return m.type==='childList'&&Array.prototype.some.call(m.addedNodes,function(n){return n!==p})}))st.idx=-1;
     sched(true)}).observe(h,{attributes:true,subtree:true,attributeFilter:['class','aria-selected'],childList:true});
   if(window.ResizeObserver)new ResizeObserver(function(){if(!st.anim)sched(false)}).observe(h);
   window.addEventListener('resize',function(){sched(false)});
-  if(!soft)new MutationObserver(function(){st.ready=false;h.classList.remove('wp-ready');sched(false)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(!soft)obs(function(){st.ready=false;cl(h,'wp-ready',false);sched(false)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){sched(false)});
   requestAnimationFrame(function(){refresh(false);setTimeout(function(){refresh(false)},250)});
 }
@@ -2007,12 +2024,12 @@ function scanRoot(root,list){
   list.forEach(function(c){Array.prototype.forEach.call(root.querySelectorAll(c[0]),function(h){if(h.children.length>1)init(h,c)})})}
 var seen=[];
 function roots(){var out=[document];Array.prototype.forEach.call(document.body.children,function(e){if(e.shadowRoot)out.push(e.shadowRoot)});return out}
-function scan(){roots().forEach(function(r){
+function scan(){if(OFF)return;roots().forEach(function(r){
   if(r!==document&&seen.indexOf(r)<0){seen.push(r);var s=document.createElement('style');s.textContent=CSS;r.insertBefore(s,r.firstChild);
-    new MutationObserver(function(){scanRoot(r,SHA)}).observe(r,{childList:true,subtree:true})}
+    obs(function(){scanRoot(r,SHA)}).observe(r,{childList:true,subtree:true})}
   scanRoot(r,r===document?DOC:SHA)})}
 window.wykPill=function(h){init(h)};
-function boot(){scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});setTimeout(scan,600);setTimeout(scan,1800)}
+function boot(){scan();obs(scan).observe(document.body,{childList:true,subtree:true});setTimeout(scan,600);setTimeout(scan,1800)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>

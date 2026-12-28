@@ -403,7 +403,7 @@ html,body{overflow-x:clip;width:100%}
         <div class="sl"><span id="sl-n">Sous-total</span><b id="sub">—</b></div>
         <div class="sl"><span id="sl-d">Livraison</span><b id="fee">—</b></div>
         <div class="sl tot"><span>Total à payer</span><b id="total">0 HTG</b></div>
-        <button class="btn" id="go" style="margin-top:16px"><svg class="i" id="go-i"><use href="#i-wa"/></svg><span id="go-t">Commander sur WhatsApp</span></button>
+        <button class="btn" id="go" style="margin-top:16px"><span id="go-t">Commander sur WhatsApp</span></button>
         <button class="btn wa" id="go-wa" hidden style="display:none!important"><svg class="i"><use href="#i-wa"/></svg>Plutôt sur WhatsApp</button>
         <button class="btn ghost" id="go-site" hidden style="display:none!important"><svg class="i"><use href="#i-shield"/></svg><span>Envoyer mon panier sur le site</span></button>
         <div class="trust">
@@ -418,7 +418,7 @@ html,body{overflow-x:clip;width:100%}
 
 <div class="mbar" id="mbar">
   <div class="t"><small>Total</small><b id="m-total">0 HTG</b></div>
-  <button class="btn" id="m-go"><svg class="i"><use href="#i-wa"/></svg><span id="m-go-t">Commander</span></button>
+  <button class="btn" id="m-go"><span id="m-go-t">Commander</span></button>
 </div>
 
 <section class="done" id="done">
@@ -541,7 +541,7 @@ function renderSummary(){
   var login=pm&&!S.user;
   var gw=pm&&gwUse();var txt=!pm?'Commander sur WhatsApp':login?(gw?'Se connecter pour payer':'Se connecter pour envoyer la preuve'):gw?'Payer avec '+PM[S.method].n:'Envoyer ma commande et ma preuve';
   $('go-t').textContent=txt;$('m-go-t').textContent=login?'Se connecter':gw?'Payer':pm?'Envoyer':'Commander';
-  $('go-i').firstElementChild.setAttribute('href',pm&&!login?'#i-shield':login?'#i-lock':'#i-wa');
+  
   $('go-wa').style.display='none';$('go-site').style.display='none';
   $('s3').className='st'+(S.method?' ok':'');
   var okD=deliveryOk(true);$('s2').className='st'+(okD?' ok':' on');if(!okD&&!S.method)$('s3').className='st';
@@ -568,7 +568,7 @@ function proofCfg(){var p=(S.cfg.payment||{}).proof||{};return{name:p.require_na
 function digits(s){return String(s||'').replace(/\D/g,'')}
 function renderMethods(){
   var h='';
-  ['moncash','natcash'].forEach(function(k){var c=payCfg(k);if(c.enabled===false)return;var ok=!!digits(c.number);
+  ['moncash','natcash'].forEach(function(k){var c=payCfg(k);if(c.enabled===false)return;var ok=!TZ_ADMIN_ONLY||!!digits(c.number);
     h+='<button type="button" class="pmb'+(S.method===k?' on':'')+'" data-p="'+k+'"'+(ok?'':' disabled')+' style="--ac:'+PM[k].c+'"><span class="tick">'+ic('check')+'</span><span class="lg">'+PM[k].l+pmImg(k)+'</span><span><b>'+PM[k].n+'</b><small>'+(ok?PM[k].op+(TZ_ADMIN_ONLY||!(k==='moncash'||k==='natcash')?' · avec preuve':' · paiement en ligne'):'Bientôt disponible')+'</small></span></button>'});
   if((S.cfg.payment||{}).whatsapp_enabled!==false)h+='<button type="button" class="pmb'+(S.method==='whatsapp'?' on':'')+'" data-p="whatsapp" style="--ac:#25d366"><span class="tick">'+ic('check')+'</span><span class="lg">'+ic('wa')+'</span><span><b>WhatsApp</b><small>Paiement hors site · preuve + contact</small></span></button>';
   $('pm').innerHTML=h||'<div class="hint">'+ic('info')+'Aucun mode de paiement disponible pour le moment.</div>';
@@ -903,7 +903,7 @@ function bind(){
     wr('wyk_cart',c);S.cart=c;S.lines=S.lines.map(function(l){var m=c.filter(function(x){return x.key===l.key})[0];if(!m)return null;l.qty=m.qty;return l}).filter(Boolean);renderItems();renderSummary();renderHow()});
   $('mode').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;setMode(b.getAttribute('data-m'));saveForm();renderSummary();renderHow()});
   $('zones').addEventListener('click',function(e){var b=e.target.closest('[data-z]');if(!b)return;S.zoneId=b.getAttribute('data-z');[].forEach.call($('zones').children,function(x){x.classList.toggle('on',x===b)});saveForm();renderSummary();renderHow();$('err').classList.remove('on')});
-  $('pm').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b||b.disabled)return;S.method=b.getAttribute('data-p');[].forEach.call($('pm').children,function(x){x.classList.toggle('on',x===b)});saveForm();renderHow();renderSummary();setTimeout(function(){$('paybox').scrollIntoView({block:'nearest',behavior:'smooth'})},60)});
+  $('pm').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b||b.disabled)return;S.method=b.getAttribute('data-p');try{localStorage.setItem('wyk_pm_user','1')}catch(e){}[].forEach.call($('pm').children,function(x){x.classList.toggle('on',x===b)});saveForm();renderHow();renderSummary();setTimeout(function(){$('paybox').scrollIntoView({block:'nearest',behavior:'smooth'})},60)});
   FIELDS.forEach(function(k){var el=$(k);var fn=function(){saveForm();if(k==='addr'||k==='name'||k==='phone')renderSummary();if(el.parentNode)el.parentNode.classList.remove('bad')};el.addEventListener('input',fn);el.addEventListener('change',fn)});
   $('geo').onclick=function(){if(!navigator.geolocation)return toast('Position non disponible sur cet appareil');var b=$('geo');b.disabled=true;
     navigator.geolocation.getCurrentPosition(function(p){b.disabled=false;S.geo='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);$('geo-t').textContent='Position ajoutée · ±'+Math.round(p.coords.accuracy)+' m';$('geo-ok').classList.add('on');saveForm()},function(){b.disabled=false;toast('Autorisez la localisation pour partager votre position')},{enableHighAccuracy:true,timeout:12000})};
@@ -927,7 +927,7 @@ function themeIcon(){var d=document.documentElement.getAttribute('data-theme')==
   S.lines=S.cart.map(function(c){return{key:c.key,id:c.id,name:clean(c.name),price:Number(c.price)||0,qty:Math.max(1,c.qty|0),img:c.img||null,size:c.size||null,color:c.color||null,pk:c.pk||null,cat:'',gone:false,sku:c.sku||null}});
   renderItems();renderSummary();
   if(S.geo){$('geo-ok').classList.add('on')}
-  if(!db){renderZones();renderMethods();return}
+  if(!db){if(!S.method||S.method==='whatsapp')S.method='moncash';renderZones();renderMethods();renderHow();renderSummary();return}
   var T=function(p){return Promise.race([p,new Promise(function(r){setTimeout(function(){r({data:null})},8000)})]).catch(function(){return{data:null}})};
   var ids=S.cart.map(function(c){return c.id});
   var rs=await Promise.all([
@@ -952,7 +952,8 @@ function themeIcon(){var d=document.documentElement.getAttribute('data-theme')==
     try{var pr=await db.from('profiles').select('name,phone,zone').eq('id',S.user.id).maybeSingle();var d=pr&&pr.data;
       if(d){if(!$('name').value&&d.name)$('name').value=d.name;if(!$('phone').value&&d.phone)setPhone(d.phone);if(!$('addr').value&&d.zone&&S.mode==='livraison')$('addr').value=d.zone}}catch(e){}
   }
-  var cur=['moncash','natcash','whatsapp'];if(S.method&&cur.indexOf(S.method)<0)S.method='';
+  var cur=['moncash','natcash','whatsapp'];if(S.method&&cur.indexOf(S.method)<0)S.method='';try{if(!localStorage.getItem('wyk_pm_user')&&S.method==='whatsapp')S.method=''}catch(e){}
+  if(!S.method&&(S.cfg.payment||{}).moncash&&(S.cfg.payment.moncash||{}).enabled===false){S.method=((S.cfg.payment||{}).natcash||{}).enabled===false?'whatsapp':'natcash'}else if(!S.method){S.method='moncash'}
   renderItems();renderZones();renderMethods();renderHow();renderSummary();
 })();
 })();
@@ -1027,6 +1028,19 @@ window.addEventListener('focus',function(){restore()});
 window.addEventListener('popstate',function(){restore()});
 })();
 </script>
+<style id="wyk-mbar-v2">
+@media (max-width:900px){
+.mbar{padding:14px 18px calc(14px + env(safe-area-inset-bottom))!important;gap:18px!important;border-radius:24px 24px 0 0;border-top:0!important;box-shadow:0 -12px 34px rgba(20,20,26,.14),0 -1px 0 var(--line);align-items:center}
+.mbar .t{flex:none;display:flex;flex-direction:column;gap:3px;min-width:0;padding-right:2px}
+.mbar .t small{font-size:11.5px!important;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--mut);line-height:1}
+.mbar .t b{font:800 21px/1.05 var(--fd)!important;white-space:nowrap;letter-spacing:-.02em}
+.mbar .btn{min-height:54px;padding:0 22px!important;border-radius:18px!important;font-size:16px!important;letter-spacing:.005em;box-shadow:0 10px 24px rgba(232,25,44,.28)!important}
+.mbar .btn .i,.mbar .btn svg{width:20px;height:20px}
+.mbar .btn.mph{box-shadow:none!important;min-height:0}
+main,#main{scroll-padding-bottom:120px}
+}
+@media (max-width:360px){.mbar{gap:12px!important;padding-left:14px!important;padding-right:14px!important}.mbar .t b{font-size:18px!important}.mbar .btn{padding:0 14px!important;font-size:15px!important}}
+</style>
 <style id="wyk-pill-css">
 .wpill{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;will-change:transform,width,height;transform-origin:0 0;box-sizing:border-box}
 .wp-host{isolation:isolate}
@@ -1035,6 +1049,12 @@ window.addEventListener('popstate',function(){restore()});
 <script id="wyk-pill-js">
 (function(){
 if(window.wykPill)return;
+if(/CrOS|[?&]nopill/.test(navigator.userAgent+location.search))return;
+var OFF=false,OBS=[],HITS=0,T0=Date.now();
+function guard(){var n=Date.now();if(n-T0>2000){T0=n;HITS=0}if(++HITS>600){kill();return false}return !OFF}
+function kill(){OFF=true;OBS.forEach(function(o){try{o.disconnect()}catch(e){}});OBS=[];try{document.querySelectorAll('.wp-host').forEach(function(h){h.classList.remove('wp-ready','wp-host')});document.querySelectorAll('.wpill').forEach(function(p){p.remove()});Array.prototype.forEach.call(document.body.children,function(e){if(e.shadowRoot)e.shadowRoot.querySelectorAll('.wp-host,.wpill').forEach(function(n){if(n.classList.contains('wpill'))n.remove();else n.classList.remove('wp-ready','wp-host')})})}catch(e){}}
+function cl(h,c,on){var has=h.classList.contains(c);if(has!==on){if(on)h.classList.add(c);else h.classList.remove(c)}}
+function obs(cb){var o=new MutationObserver(function(m){if(OFF)return;try{cb(m)}catch(e){}});OBS.push(o);return o}
 var EASE='cubic-bezier(.65,0,.35,1)',DUR=520,RM=matchMedia('(prefers-reduced-motion:reduce)').matches,LAST={};
 var ACT='.on,.active,[aria-selected="true"]';
 var CSS='.wpill{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;will-change:transform,width,height;transform-origin:0 0;box-sizing:border-box}.wp-host{isolation:isolate}.wpill.soft{background:rgba(232,25,44,.13);border-radius:14px}.nav>a.on,.nav>details.on>summary{color:var(--red,#e8192c)!important}.bnav{isolation:isolate}';
@@ -1062,15 +1082,18 @@ function init(h,cfg){
   if(h._wp||RM)return;h._wp=1;
   var soft=!!(cfg&&cfg[1]),persist=!!(cfg&&cfg[2]),k=key(h,cfg);
   var p=document.createElement('span');p.className='wpill'+(soft?' soft':'');p.setAttribute('aria-hidden','true');h.appendChild(p);
-  h.classList.add('wp-host');
-  var st={p:p,idx:-1,anim:null,ready:false};
+  cl(h,'wp-host',true);
+  var st={p:p,idx:-1,anim:null,ready:false,t0:Date.now(),n:0,off:false};
   function refresh(anim){
+    if(!guard())return;
+    var nn=Date.now();if(nn-st.t0>1500){st.t0=nn;st.n=0}if(++st.n>40){st.off=true;try{p.remove()}catch(e){}cl(h,'wp-ready',false);cl(h,'wp-host',false);return}
+    if(st.off)return;
     if(!p.isConnected)h.appendChild(p);
     if(persist)markNav(h);
     var its=items(h,soft);
     var a=null,ai=-1;its.forEach(function(i,n){if(!a&&i.matches(ACT)){a=i;ai=n}});
-    if(!a||!a.offsetWidth){p.style.opacity='0';h.classList.remove('wp-ready');st.ready=false;return}
-    if(!soft&&!st.ready){h.classList.remove('wp-ready');style(p,a)}
+    if(!a||!a.offsetWidth){p.style.opacity='0';cl(h,'wp-ready',false);st.ready=false;return}
+    if(!soft&&!st.ready){cl(h,'wp-ready',false);style(p,a)}
     st.ready=true;
     var r=rect(a);p.style.opacity='1';
     var from=null;
@@ -1090,18 +1113,19 @@ function init(h,cfg){
       st.anim=p.animate([frame(from),Object.assign(frame(u),{offset:.45}),frame(r)],{duration:DUR,easing:EASE});
       st.anim.onfinish=function(){st.anim=null};
     }
-    if(!soft)h.classList.add('wp-ready');
+    if(!soft)cl(h,'wp-ready',true);
     st.idx=ai;LAST[k]={i:ai,r:r,fresh:true};
     if(persist){try{sessionStorage.setItem('wyk-wp-'+k,String(ai))}catch(e){}}
   }
   var raf=0;
   function sched(anim){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){refresh(anim)})}
-  new MutationObserver(function(ms){
+  obs(function(ms){
+    if(ms.every(function(m){return m.target===p||(m.type==='childList'&&Array.prototype.every.call(m.addedNodes.length?m.addedNodes:m.removedNodes,function(n){return n===p}))}))return;
     if(ms.some(function(m){return m.type==='childList'&&Array.prototype.some.call(m.addedNodes,function(n){return n!==p})}))st.idx=-1;
     sched(true)}).observe(h,{attributes:true,subtree:true,attributeFilter:['class','aria-selected'],childList:true});
   if(window.ResizeObserver)new ResizeObserver(function(){if(!st.anim)sched(false)}).observe(h);
   window.addEventListener('resize',function(){sched(false)});
-  if(!soft)new MutationObserver(function(){st.ready=false;h.classList.remove('wp-ready');sched(false)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(!soft)obs(function(){st.ready=false;cl(h,'wp-ready',false);sched(false)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){sched(false)});
   requestAnimationFrame(function(){refresh(false);setTimeout(function(){refresh(false)},250)});
 }
@@ -1109,28 +1133,15 @@ function scanRoot(root,list){
   list.forEach(function(c){Array.prototype.forEach.call(root.querySelectorAll(c[0]),function(h){if(h.children.length>1)init(h,c)})})}
 var seen=[];
 function roots(){var out=[document];Array.prototype.forEach.call(document.body.children,function(e){if(e.shadowRoot)out.push(e.shadowRoot)});return out}
-function scan(){roots().forEach(function(r){
+function scan(){if(OFF)return;roots().forEach(function(r){
   if(r!==document&&seen.indexOf(r)<0){seen.push(r);var s=document.createElement('style');s.textContent=CSS;r.insertBefore(s,r.firstChild);
-    new MutationObserver(function(){scanRoot(r,SHA)}).observe(r,{childList:true,subtree:true})}
+    obs(function(){scanRoot(r,SHA)}).observe(r,{childList:true,subtree:true})}
   scanRoot(r,r===document?DOC:SHA)})}
 window.wykPill=function(h){init(h)};
-function boot(){scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});setTimeout(scan,600);setTimeout(scan,1800)}
+function boot(){scan();obs(scan).observe(document.body,{childList:true,subtree:true});setTimeout(scan,600);setTimeout(scan,1800)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
 
-<style id="wyk-mbar-v2">
-@media (max-width:900px){
-.mbar{padding:14px 18px calc(14px + env(safe-area-inset-bottom))!important;gap:18px!important;border-radius:24px 24px 0 0;border-top:0!important;box-shadow:0 -12px 34px rgba(20,20,26,.14),0 -1px 0 var(--line);align-items:center}
-.mbar .t{flex:none;display:flex;flex-direction:column;gap:3px;min-width:0;padding-right:2px}
-.mbar .t small{font-size:11.5px!important;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--mut);line-height:1}
-.mbar .t b{font:800 21px/1.05 var(--fd)!important;white-space:nowrap;letter-spacing:-.02em}
-.mbar .btn{min-height:54px;padding:0 22px!important;border-radius:18px!important;font-size:16px!important;letter-spacing:.005em;box-shadow:0 10px 24px rgba(232,25,44,.28)!important}
-.mbar .btn .i,.mbar .btn svg{width:20px;height:20px}
-.mbar .btn.mph{box-shadow:none!important;min-height:0}
-main,#main{scroll-padding-bottom:120px}
-}
-@media (max-width:360px){.mbar{gap:12px!important;padding-left:14px!important;padding-right:14px!important}.mbar .t b{font-size:18px!important}.mbar .btn{padding:0 14px!important;font-size:15px!important}}
-</style>
 </body>
 </html>

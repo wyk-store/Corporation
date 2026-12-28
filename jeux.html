@@ -2747,7 +2747,39 @@ loadPublicStatus();
 </script>
 
 <script>WYK.mount('games')</script><!--/WYKSHELL-->
-<script>/* nav */document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("[data-adm]");if(!a)return;e.preventDefault();var W=window.WYK;if(!W||!W.ensureDb)return;W.ensureDb().then(function(){return W.db.rpc("admin_path")}).then(function(r){var p=r&&r.data;if(p&&/^[A-Za-z0-9_.\/-]+$/.test(p))location.href=p.charAt(0)==="/"?p:"/"+p;else alert("Accès réservé.")}).catch(function(){alert("Accès réservé.")})},true);</script><style id="wyk-pill-css">
+<script>/* nav */document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("[data-adm]");if(!a)return;e.preventDefault();var W=window.WYK;if(!W||!W.ensureDb)return;W.ensureDb().then(function(){return W.db.rpc("admin_path")}).then(function(r){var p=r&&r.data;if(p&&/^[A-Za-z0-9_.\/-]+$/.test(p))location.href=p.charAt(0)==="/"?p:"/"+p;else alert("Accès réservé.")}).catch(function(){alert("Accès réservé.")})},true);</script><style id="wyk-mag-css">
+.mg{transition:transform .5s cubic-bezier(.22,1,.36,1)!important;will-change:transform}
+.mg .mg-in{display:inherit;align-items:inherit;justify-content:inherit;gap:inherit;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.mg.near,.mg.near .mg-in{transition-duration:.12s!important}
+</style>
+<script id="wyk-mag-js">
+/* Bouton magnétique : le bouton se penche vers la souris, le texte bouge un peu plus que le fond */
+(function(){
+if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var SEL='.nm-btn,.btn-auth-gate,.rb-retry',list=[],R=140,raf=0,ev=null;
+function add(b){if(b._mg)return;b._mg=1;var w=document.createElement('span');w.className='mg-in';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.classList.add('mg');list.push(b)}
+function scan(){document.querySelectorAll(SEL).forEach(add)}
+function move(){raf=0;var e=ev;if(!e)return;
+  list=list.filter(function(b){return b.isConnected});
+  list.forEach(function(b){var s=b.firstElementChild,r=b.getBoundingClientRect();
+    if(!r.width){return}
+    /* on enlève l'effet courant pour mesurer le centre réel */
+    var cx=r.left+r.width/2-(b._tx||0),cy=r.top+r.height/2-(b._ty||0),dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy);
+    var k=Math.max(0,1-d/(R+r.width/2));b.classList.toggle('near',k>0);
+    b._tx=dx*.35*k;b._ty=dy*.4*k;
+    b.style.transform=k>0?'translate('+b._tx+'px,'+b._ty+'px)':'';
+    if(s)s.style.transform=k>0?'translate('+dx*.18*k+'px,'+dy*.2*k+'px)':''})}
+addEventListener('pointermove',function(e){if(e.pointerType&&e.pointerType!=='mouse')return;ev=e;if(!raf)raf=requestAnimationFrame(move)},{passive:true});
+document.addEventListener('pointerleave',function(){ev={clientX:-9999,clientY:-9999};move()});
+function boot(){scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<style id="jx-tabs-brand">
+.tab.on{background:linear-gradient(135deg,#e8192c,#ff4b5c)!important;color:#fff!important;box-shadow:0 10px 22px -10px rgba(232,25,44,.7)!important}
+.tab.on svg{stroke:#fff!important}
+</style>
+<style id="wyk-pill-css">
 .wpill{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;will-change:transform,width,height;transform-origin:0 0;box-sizing:border-box}
 .wp-host{isolation:isolate}
 .wp-host.wp-ready>.on:not(.wp-soft-it),.wp-host.wp-ready>.active:not(.wp-soft-it),.wp-host.wp-ready>[aria-selected=true]:not(.wp-soft-it){background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
@@ -2755,6 +2787,12 @@ loadPublicStatus();
 <script id="wyk-pill-js">
 (function(){
 if(window.wykPill)return;
+if(/CrOS|[?&]nopill/.test(navigator.userAgent+location.search))return;
+var OFF=false,OBS=[],HITS=0,T0=Date.now();
+function guard(){var n=Date.now();if(n-T0>2000){T0=n;HITS=0}if(++HITS>600){kill();return false}return !OFF}
+function kill(){OFF=true;OBS.forEach(function(o){try{o.disconnect()}catch(e){}});OBS=[];try{document.querySelectorAll('.wp-host').forEach(function(h){h.classList.remove('wp-ready','wp-host')});document.querySelectorAll('.wpill').forEach(function(p){p.remove()});Array.prototype.forEach.call(document.body.children,function(e){if(e.shadowRoot)e.shadowRoot.querySelectorAll('.wp-host,.wpill').forEach(function(n){if(n.classList.contains('wpill'))n.remove();else n.classList.remove('wp-ready','wp-host')})})}catch(e){}}
+function cl(h,c,on){var has=h.classList.contains(c);if(has!==on){if(on)h.classList.add(c);else h.classList.remove(c)}}
+function obs(cb){var o=new MutationObserver(function(m){if(OFF)return;try{cb(m)}catch(e){}});OBS.push(o);return o}
 var EASE='cubic-bezier(.65,0,.35,1)',DUR=520,RM=matchMedia('(prefers-reduced-motion:reduce)').matches,LAST={};
 var ACT='.on,.active,[aria-selected="true"]';
 var CSS='.wpill{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;will-change:transform,width,height;transform-origin:0 0;box-sizing:border-box}.wp-host{isolation:isolate}.wpill.soft{background:rgba(232,25,44,.13);border-radius:14px}.nav>a.on,.nav>details.on>summary{color:var(--red,#e8192c)!important}.bnav{isolation:isolate}';
@@ -2782,15 +2820,18 @@ function init(h,cfg){
   if(h._wp||RM)return;h._wp=1;
   var soft=!!(cfg&&cfg[1]),persist=!!(cfg&&cfg[2]),k=key(h,cfg);
   var p=document.createElement('span');p.className='wpill'+(soft?' soft':'');p.setAttribute('aria-hidden','true');h.appendChild(p);
-  h.classList.add('wp-host');
-  var st={p:p,idx:-1,anim:null,ready:false};
+  cl(h,'wp-host',true);
+  var st={p:p,idx:-1,anim:null,ready:false,t0:Date.now(),n:0,off:false};
   function refresh(anim){
+    if(!guard())return;
+    var nn=Date.now();if(nn-st.t0>1500){st.t0=nn;st.n=0}if(++st.n>40){st.off=true;try{p.remove()}catch(e){}cl(h,'wp-ready',false);cl(h,'wp-host',false);return}
+    if(st.off)return;
     if(!p.isConnected)h.appendChild(p);
     if(persist)markNav(h);
     var its=items(h,soft);
     var a=null,ai=-1;its.forEach(function(i,n){if(!a&&i.matches(ACT)){a=i;ai=n}});
-    if(!a||!a.offsetWidth){p.style.opacity='0';h.classList.remove('wp-ready');st.ready=false;return}
-    if(!soft&&!st.ready){h.classList.remove('wp-ready');style(p,a)}
+    if(!a||!a.offsetWidth){p.style.opacity='0';cl(h,'wp-ready',false);st.ready=false;return}
+    if(!soft&&!st.ready){cl(h,'wp-ready',false);style(p,a)}
     st.ready=true;
     var r=rect(a);p.style.opacity='1';
     var from=null;
@@ -2810,18 +2851,19 @@ function init(h,cfg){
       st.anim=p.animate([frame(from),Object.assign(frame(u),{offset:.45}),frame(r)],{duration:DUR,easing:EASE});
       st.anim.onfinish=function(){st.anim=null};
     }
-    if(!soft)h.classList.add('wp-ready');
+    if(!soft)cl(h,'wp-ready',true);
     st.idx=ai;LAST[k]={i:ai,r:r,fresh:true};
     if(persist){try{sessionStorage.setItem('wyk-wp-'+k,String(ai))}catch(e){}}
   }
   var raf=0;
   function sched(anim){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){refresh(anim)})}
-  new MutationObserver(function(ms){
+  obs(function(ms){
+    if(ms.every(function(m){return m.target===p||(m.type==='childList'&&Array.prototype.every.call(m.addedNodes.length?m.addedNodes:m.removedNodes,function(n){return n===p}))}))return;
     if(ms.some(function(m){return m.type==='childList'&&Array.prototype.some.call(m.addedNodes,function(n){return n!==p})}))st.idx=-1;
     sched(true)}).observe(h,{attributes:true,subtree:true,attributeFilter:['class','aria-selected'],childList:true});
   if(window.ResizeObserver)new ResizeObserver(function(){if(!st.anim)sched(false)}).observe(h);
   window.addEventListener('resize',function(){sched(false)});
-  if(!soft)new MutationObserver(function(){st.ready=false;h.classList.remove('wp-ready');sched(false)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(!soft)obs(function(){st.ready=false;cl(h,'wp-ready',false);sched(false)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){sched(false)});
   requestAnimationFrame(function(){refresh(false);setTimeout(function(){refresh(false)},250)});
 }
@@ -2829,12 +2871,12 @@ function scanRoot(root,list){
   list.forEach(function(c){Array.prototype.forEach.call(root.querySelectorAll(c[0]),function(h){if(h.children.length>1)init(h,c)})})}
 var seen=[];
 function roots(){var out=[document];Array.prototype.forEach.call(document.body.children,function(e){if(e.shadowRoot)out.push(e.shadowRoot)});return out}
-function scan(){roots().forEach(function(r){
+function scan(){if(OFF)return;roots().forEach(function(r){
   if(r!==document&&seen.indexOf(r)<0){seen.push(r);var s=document.createElement('style');s.textContent=CSS;r.insertBefore(s,r.firstChild);
-    new MutationObserver(function(){scanRoot(r,SHA)}).observe(r,{childList:true,subtree:true})}
+    obs(function(){scanRoot(r,SHA)}).observe(r,{childList:true,subtree:true})}
   scanRoot(r,r===document?DOC:SHA)})}
 window.wykPill=function(h){init(h)};
-function boot(){scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});setTimeout(scan,600);setTimeout(scan,1800)}
+function boot(){scan();obs(scan).observe(document.body,{childList:true,subtree:true});setTimeout(scan,600);setTimeout(scan,1800)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
