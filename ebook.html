@@ -974,6 +974,23 @@ body .cbtn#spbtn{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
  .xz-go{left:clamp(18px,4vw,40px);right:auto;bottom:16px;padding:11px 18px;font-size:14px}
 }
 </style>
+<style id="wyk-eb-v3">
+/* Ebook v3 : haut de page propre sur PC, bannière Histoire en bas, hero de secours */
+.lb .hsw{margin-top:-106px}
+.lb .hs{min-height:clamp(420px,46vw,620px);background:#21160c}
+.lb .sl.fbh{background:radial-gradient(110% 130% at 12% 10%,#6e2a22,#2a140d 62%,#160c07);grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:6%;padding-left:max(24px,calc((100vw - 1180px)/2 + 24px));padding-right:max(24px,calc((100vw - 1180px)/2 + 24px));min-height:clamp(440px,46vw,620px)}
+.fbh .st h2{font:400 clamp(34px,5vw,64px)/1.02 Georgia,'Times New Roman',serif;letter-spacing:-.03em;color:#fbf1dc}
+.fbh .st p{color:#e8d5b8;font-size:clamp(15px,1.5vw,18px);max-width:46ch}
+.fbh .st .tg{background:rgba(212,178,123,.16);color:#e6c68c;border:1px solid rgba(212,178,123,.35);letter-spacing:.2em;font-weight:800}
+.fbh .st .bt{background:linear-gradient(135deg,#d4a64a,#b88a2d);color:#21160c;font-weight:800;padding:14px 26px;margin-top:6px}
+.fbh .art{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:9px;height:min(300px,30vw)}
+.fbh .art i{width:clamp(26px,3vw,40px);height:var(--h);background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.16),rgba(0,0,0,.3)),var(--c);border-radius:3px 3px 0 0;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 18px 30px -12px rgba(0,0,0,.6)}
+.hs:has(.fbh) .arr,.hsw:has(.fbh) .dots{display:none}
+@media(min-width:900px){body .cbtn,body .cbtn#spbtn{left:24px;right:auto;bottom:24px}body .cbtn#cbtn{left:190px}}
+.xz.xz-end{margin:56px auto 28px}
+@media(min-width:900px){.xz.xz-end a{height:240px;border-radius:30px}.xz.xz-end .xz-in b{font-size:44px}}
+@media(max-width:650px){.lb .sl.fbh{grid-template-columns:1fr!important;height:auto!important;padding:100px 20px 44px!important;text-align:left}.fbh .art{display:none}.xz.xz-end{margin:34px 0 10px}}
+</style>
 </head>
 <body class="no-js">
 <!--PGSK--><style>#pgsk{position:fixed;inset:0;z-index:2147483000;background:#f4f3ef;transition:opacity .5s ease,visibility .5s;overflow:hidden}#pgsk.dk{background:#0d0d0c}#pgsk.off{opacity:0;visibility:hidden;pointer-events:none}
@@ -985,10 +1002,10 @@ body .cbtn#spbtn{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
  <div class="hsw"><div class="hs" id="hs"><div class="hs-track" id="trk"><div class="skhero skx"></div></div><button class="arr l" aria-label="Précédent"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arr r" aria-label="Suivant"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div><div class="dots" id="dots"></div></div>
   <div class="mq" id="mq"></div>
  <div id="po1"></div>
- <section class="xz" aria-label="WYK Histoire"><a href="/histoire"><img src="/assets/histoire/h1.webp" alt="" loading="lazy"><span class="xz-sh"></span><span class="xz-in"><span class="xz-eb">WYK HISTOIRE</span><b>Toussaint Louverture</b><em>Découvrez les grandes histoires qui ont marqué le monde.</em></span><span class="xz-go">Découvrir<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></section>
  <div class="tb" id="list-top"><div class="eds" id="eds"></div><div class="tabs" id="tabs"><i class="skx pill"></i><i class="skx pill"></i><i class="skx pill"></i></div><div class="sr2"><div class="srch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Rechercher un titre, un auteur ou une série" autocomplete="off" aria-label="Rechercher"></div><select id="srt" class="sortsel" aria-label="Trier"><option value="new">Nouveautés</option><option value="az">Titre A–Z</option><option value="pa">Prix croissant</option><option value="pd">Prix décroissant</option></select></div><div class="chips" id="chips"></div></div>
  <div id="list"><div class="sec"><div class="skx" style="height:28px;width:200px;margin-bottom:18px"></div><div class="skg"><div class="skc"><div class="a skx"></div><i class="skx"></i><i class="skx"></i></div><div class="skc"><div class="a skx"></div><i class="skx"></i><i class="skx"></i></div><div class="skc"><div class="a skx"></div><i class="skx"></i><i class="skx"></i></div><div class="skc"><div class="a skx"></div><i class="skx"></i><i class="skx"></i></div><div class="skc"><div class="a skx"></div><i class="skx"></i><i class="skx"></i></div><div class="skc"><div class="a skx"></div><i class="skx"></i><i class="skx"></i></div></div></div></div>
 
+ <section class="xz xz-end" aria-label="WYK Histoire"><a href="/histoire"><img src="/assets/histoire/h1.webp" alt="" loading="lazy"><span class="xz-sh"></span><span class="xz-in"><span class="xz-eb">À DÉCOUVRIR AUSSI · WYK HISTOIRE</span><b>Toussaint Louverture</b><em>Découvrez les grandes histoires qui ont marqué le monde.</em></span><span class="xz-go">Découvrir<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></section>
  <h1 style="position:absolute;left:-9999px">Ebook : livres, bandes dessinées et mangas WYK</h1>
 </main>
 <button class="btn btn-dark edfab lb" id="edfab"></button>
@@ -1064,7 +1081,7 @@ W.cartLine=function(id,size,color,pack){var k=ckey(id,size,color,pack);return W.
 W.cartQty=function(id){return W.getCart().reduce(function(s,i){return s+(i.id===id?i.qty:0)},0)};
 /* fixe EXACTEMENT la quantité d'une ligne (0 = retirer) */
 W.setCart=function(p,qty,size,color,pack){pack=!!(pack&&p._pk);var c=W.getCart(),k=ckey(p.id,size,color,pack),it=c.find(function(x){return x.key===k}),was=!!it;qty=Math.max(0,qty|0);
- if(!qty)c=c.filter(function(x){return x.key!==k});else if(it)it.qty=qty;else c.push({key:k,id:p.id,name:p.name,price:pack?p._pk.price:p.price,img:p._imgs&&p._imgs[0]||null,size:size||null,color:color||null,sku:p.sku||null,cid:p.cat&&p.cat.id||null,cat:p.cat&&p.cat.name||null,qty:qty,pk:pack?{n:p._pk.n,label:p._pk.label}:null});
+ if(!qty)c=c.filter(function(x){return x.key!==k});else if(it)it.qty=qty;else c.push({key:k,id:p.id,name:p.name,price:pack?p._pk.price:p.price,img:p._imgs&&p._imgs[0]||null,size:size||null,color:color||null,sku:p.sku||null,cid:p.cat&&p.cat.id||null,cat:p.cat&&p.cat.name||null,rs:p._resto?1:0,qty:qty,pk:pack?{n:p._pk.n,label:p._pk.label}:null});
  wr('wyk_cart',c);badges();W.toast(!qty?'Retiré du panier':was?'Panier mis à jour':'Ajouté au panier');W.cartFx(qty>0&&!was)};
 W.addToCart=function(p,qty,size,color,pack){pack=!!(pack&&p._pk);var c=W.getCart(),key=ckey(p.id,size,color,pack),it=c.find(function(x){return x.key===key});qty=qty||1;
  if(it)it.qty+=qty;else c.push({key:key,id:p.id,name:p.name,price:pack?p._pk.price:p.price,img:p._imgs&&p._imgs[0]||null,size:size||null,color:color||null,sku:p.sku||null,cid:p.cat&&p.cat.id||null,cat:p.cat&&p.cat.name||null,qty:qty,pk:pack?{n:p._pk.n,label:p._pk.label}:null});
@@ -1336,7 +1353,7 @@ function openD(k){closeDOM();try{var _o=$('#ov');if(_o)_o.setAttribute('data-k',
 W.closeAll=closeAll;
 function plural(n,w){return n+' '+w+(n>1?'s':'')}
 function cartGroup(i){var p=W.byId(i.id),cid=(p&&p.cat&&p.cat.id)||i.cid,cc=cid!=null?(W.cats||[]).find(function(c){return String(c.id)===String(cid)}):null,nm=(cc&&cc.name)||(p&&p.cat&&p.cat.name)||i.cat||'';
- var k=((cc&&cc._resto)||/resto\s*lakay|restolakay/i.test(nm))?'resto':((cc&&cc._ebook)||/^\s*(e-?books?|livres?\s+num[eé]riques?)\s*$/i.test(nm))?'ebook':'cat';
+ var k=((cc&&cc._resto)||(p&&p._resto)||i.rs||/resto\s*lakay|restolakay/i.test(nm))?'resto':((cc&&cc._ebook)||/^\s*(e-?books?|livres?\s+num[eé]riques?)\s*$/i.test(nm))?'ebook':'cat';
  return k==='cat'?{key:'c:'+(cid!=null?cid:nm||'x'),kind:'cat',name:nm||'Boutique',cc:cc,ord:1}:k==='resto'?{key:'resto',kind:'resto',name:'Resto Lakay',cc:cc,ord:2}:{key:'ebook',kind:'ebook',name:'Ebooks & livres',cc:cc,ord:3}}
 W._cgo=W._cgo||{};W.cgBind=function(r){if(!r)return;[].forEach.call(r.querySelectorAll('.cg-h'),function(h){h.onclick=function(){var x=h.parentNode,o=!x.classList.contains('open');x.classList.toggle('open',o);h.setAttribute('aria-expanded',o?'true':'false');W._cgo[x.getAttribute('data-k')]=o}})};
 function groupCart(c,fn){var G={},O=[];c.forEach(function(i){var g=cartGroup(i),x=G[g.key];if(!x){x=G[g.key]=g;g.items=[];O.push(x)}x.items.push(i)});
@@ -1656,8 +1673,8 @@ var ART={book:[['62%','#7b2d26'],['84%','#1f3a5f'],['70%','#d9b53a'],['95%','#2f
 function intro(t,n){var r=ry(t);return'<div class="ry r-'+t+'">'+(r.i?'<div class="rbg" style="background-image:url(\''+E(r.i)+'\')"></div>':'')+'<div class="rt"><span class="rk">Rayon</span><h2>'+E(r.t)+'</h2><p>'+E(r.s)+'</p><div class="ra"><span class="rc">'+n+' titre'+(n>1?'s':'')+'</span>'+(tab===t&&cat==='all'?'':'<button class="btn btn-red" data-t="'+t+'">Entrer dans le rayon</button>')+'</div></div><div class="art">'+ART[t]+'</div></div>'}
 /* ---------- rendu ---------- */
 function render(){EF=null;var X=eff(),sl=X.slides.filter(function(s){return ED||s.active!==false});
- $('#trk').innerHTML=sl.length?sl.map(function(s){return slide(s)}).join(''):'<div class="sl"><div class="st"><h2>Aucun slide</h2></div></div>';
- var h=$('#hs'),h2=h.cloneNode(true);h.parentNode.replaceChild(h2,h);h=h2;h.style.display=(sl.length||ED)?'':'none';$('#dots').innerHTML='';car=W.carousel?W.carousel(h,{ms:6500}):null;
+ $('#trk').innerHTML=sl.length?sl.map(function(s){return slide(s)}).join(''):'<div class="sl fbh"><div class="st"><span class="tg">WYK EBOOK</span><h2>Livres, BD et mangas<br>à portée de main</h2><p>Lisez en ligne, téléchargez les titres gratuits et commandez les autres en quelques secondes sur WhatsApp.</p><a class="btn btn-red bt" href="#list-top">Explorer la librairie</a></div><div class="art">'+ART.book+'</div></div>';
+ var h=$('#hs'),h2=h.cloneNode(true);h.parentNode.replaceChild(h2,h);h=h2;h.style.display='';$('#dots').innerHTML='';car=W.carousel?W.carousel(h,{ms:6500}):null;
  var bs=X.books.filter(function(b){return b.active!==false}),it=bs.map(function(b){return'<div class="it" data-l="'+b.id+'">'+bk(b)+'</div>'});
  if(it.length){it=it.slice(0,12);while(it.length<8)it=it.concat(it);var t=it.join('');$('#mq').innerHTML='<div class="mq-t">'+t+t+'</div>';mqWatch()}else $('#mq').innerHTML='';
  var ps=X.posters.filter(function(p){return ED||p.active!==false});$('#po1').innerHTML=ps[0]?poster(ps[0]):'';ui()}
