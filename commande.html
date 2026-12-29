@@ -515,8 +515,8 @@ function renderItems(){
   if(!L.length){el.innerHTML='<div class="empty"><div class="ei">'+ic('bag')+'</div><b>Votre panier est vide</b><p>Ajoutez des produits pour passer commande.</p><a class="btn" style="width:auto;display:inline-flex;padding:12px 22px" href="/categories">Découvrir la boutique</a></div>';return}
   el.innerHTML=L.map(function(l){
     var chips='';
-    if(l.sku)chips+='<span class="chip sku">Réf. <b>'+esc(l.sku)+'</b></span>';
-    if(l.size)chips+='<span class="chip">Taille <b>'+esc(l.size)+'</b></span>';
+    if(l.sku&&!/^RL-/.test(l.sku))chips+='<span class="chip sku">Réf. <b>'+esc(l.sku)+'</b></span>';
+    if(l.size)chips+='<span class="chip">'+(/^(Réservation|Menu du jour)/.test(l.size)?'':'Taille ')+'<b>'+esc(l.size)+'</b></span>';
     if(l.color)chips+='<span class="chip"><i style="background:'+esc(l.color)+'"></i>'+esc(colorName(l.color))+'</span>';
     if(l.pk)chips+='<span class="chip">'+ic('box')+esc(l.pk.label)+' · '+(l.qty*l.pk.n)+' unités</span>';
     if(l.gone)chips+='<span class="chip warn">Plus disponible</span>';
@@ -528,7 +528,7 @@ function renderItems(){
 }
 
 /* ── rendu : résumé ── */
-function renderSummary(){
+function renderSummary(){if(!S._rv&&S.lines&&S.lines.length&&S.lines.every(function(l){return l.sku==='RL-RESV'})){S._rv=1;try{setMode('retrait');$('mode').style.display='none'}catch(e){}}
   var A=avail(),n=A.reduce(function(s,l){return s+l.qty},0),f=feeNow();
   $('sl-n').textContent='Sous-total · '+n+' article'+(n>1?'s':'');
   $('sub').textContent=fmt(subtotal());
@@ -650,14 +650,14 @@ function fullNotes(){var s=$('slot').value;return((S.mode==='livraison'&&s?'Cré
 
 /* ── message WhatsApp complet ── */
 function lineText(l,i){
-  var fm=[];if(l.size)fm.push('Taille '+l.size);if(l.color)fm.push('Couleur '+colorName(l.color));if(l.pk)fm.push(l.pk.label+' (= '+(l.qty*l.pk.n)+' unités)');
-  return (i+1)+'. *'+l.name+'*'+(l.cat?'  _'+l.cat+'_':'')+'\n'+(l.sku?'    Réf. : *'+l.sku+'*\n':'')+(fm.length?'    Format : '+fm.join(' · ')+'\n':'')+'    '+l.qty+' × '+fmt(l.price)+' = *'+fmt(l.price*l.qty)+'*\n    Voir : '+SITE+'/produit/'+encodeURIComponent(l.id)}
+  var fm=[];if(l.size)fm.push((/^(Réservation|Menu du jour)/.test(l.size)?'':'Taille ')+l.size);if(l.color)fm.push('Couleur '+colorName(l.color));if(l.pk)fm.push(l.pk.label+' (= '+(l.qty*l.pk.n)+' unités)');
+  return (i+1)+'. *'+l.name+'*'+(l.cat?'  _'+l.cat+'_':'')+'\n'+(l.sku&&!/^RL-/.test(l.sku)?'    Réf. : *'+l.sku+'*\n':'')+(fm.length?'    Format : '+fm.join(' · ')+'\n':'')+'    '+l.qty+' × '+fmt(l.price)+' = *'+fmt(l.price*l.qty)+'*\n    Voir : '+SITE+'/produit/'+encodeURIComponent(l.id)}
 /* mise en forme du message (gras mathématique + petites capitales) */
 var SC={a:'ᴀ',b:'ʙ',c:'ᴄ',d:'ᴅ',e:'ᴇ',f:'ғ',g:'ɢ',h:'ʜ',i:'ɪ',j:'ᴊ',k:'ᴋ',l:'ʟ',m:'ᴍ',n:'ɴ',o:'ᴏ',p:'ᴘ',q:'ǫ',r:'ʀ',s:'s',t:'ᴛ',u:'ᴜ',v:'ᴠ',w:'ᴡ',x:'x',y:'ʏ',z:'ᴢ'};
 function sc(t){return String(t).toLowerCase().normalize('NFD').replace(/[a-z]/g,function(c){return SC[c]})}
 function bd(t){return String(t).toUpperCase().normalize('NFD').replace(/[A-Z0-9]/g,function(c){var n=c.charCodeAt(0);return n>=65?String.fromCodePoint(0x1D5D4+n-65):String.fromCodePoint(0x1D7EC+n-48)})}
 function itemText(l,i){
-  var fm=[];if(l.size)fm.push('Taille '+l.size);if(l.color)fm.push(colorName(l.color));if(l.pk)fm.push(l.pk.label+' (= '+(l.qty*l.pk.n)+' u.)');
+  var fm=[];if(l.size)fm.push((/^(Réservation|Menu du jour)/.test(l.size)?'':'Taille ')+l.size);if(l.color)fm.push(colorName(l.color));if(l.pk)fm.push(l.pk.label+' (= '+(l.qty*l.pk.n)+' u.)');
   return String(i+1).padStart(2,'0')+'. *'+l.name+'*'+(l.cat?' — _'+l.cat+'_':'')+'\n'
     +(fm.length?'    '+sc('format')+' : '+fm.join(' · ')+'\n':'')
     +'    '+(l.sku?'`'+l.sku+'` · ':'')+l.qty+' × '+fmt(l.price)+' = *'+fmt(l.price*l.qty)+'*\n'
@@ -744,7 +744,7 @@ async function makeCard(o,noImg){
     c.fillStyle='#fff';rr(c,50,y,W-100,rowH-10,24);c.fill();
     drawContain(c,imgs[i],64,y+9,70,70,14);
     c.fillStyle='#101010';c.font=F(700,27);c.fillText(fit(c,l.name,560),152,y+36);
-    var fm=[];if(l.sku)fm.push(l.sku);if(l.size)fm.push('Taille '+l.size);if(l.color)fm.push(l.colorName||'');if(l.pk)fm.push(l.pk.label+' ('+(l.qty*l.pk.n)+' u.)');
+    var fm=[];if(l.sku)fm.push(l.sku);if(l.size)fm.push((/^(Réservation|Menu du jour)/.test(l.size)?'':'Taille ')+l.size);if(l.color)fm.push(l.colorName||'');if(l.pk)fm.push(l.pk.label+' ('+(l.qty*l.pk.n)+' u.)');
     c.fillStyle='#6b6a64';c.font=F(500,21);c.fillText(fit(c,fm.filter(Boolean).join(' · '),560),152,y+66);
     c.textAlign='right';c.fillStyle='#101010';c.font=F(800,28);c.fillText(fmt(l.price*l.qty),W-76,y+38);
     c.fillStyle='#6b6a64';c.font=F(500,21);c.fillText(l.qty+' × '+fmt(l.price),W-76,y+66);c.textAlign='left';
